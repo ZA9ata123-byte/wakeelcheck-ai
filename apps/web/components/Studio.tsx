@@ -20,6 +20,7 @@ import { citeHost, parseAnswer, type Inline } from '@/lib/answer-format';
 import { pickCause } from '@/lib/cause';
 import { useTurnstile } from '@/components/turnstile';
 import { SUPPORT_EMAIL, legalNav } from '@/lib/legal-copy';
+import { waitlistHref } from '@/lib/waitlist';
 
 // ── الأيقونات: مسارات الحزمة نفسها ─────────────────────────────
 
@@ -364,17 +365,11 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
     go('home');
   }, [clearTimers, go]);
 
+  // قائمة انتظار حتى تُعتمد منصّة الدفع — انظر lib/waitlist.ts.
   const subscribe = useCallback((plan: 'monthly' | 'yearly' = 'monthly') => {
     const target = scan?.profile?.domain ?? (domain !== '' && domain !== '…' ? domain : null);
-    if (target === null) {
-      toast(t.scanFirst);
-      goSection('top');
-      return;
-    }
-    window.location.href = `/api/billing/checkout?domain=${encodeURIComponent(target)}&locale=${locale}${
-      plan === 'yearly' ? '&plan=yearly' : ''
-    }`;
-  }, [domain, goSection, locale, scan, t, toast]);
+    window.location.href = waitlistHref(locale, target, plan);
+  }, [domain, locale, scan]);
 
   // ── مشتقّات التقرير ──────────────────────────────────────────
   const answers: EngineAnswer[] = scan?.answers ?? [];
@@ -683,6 +678,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             <button className="text-button" onClick={() => subscribe('yearly')}>
               {t.yearly}
             </button>
+            <p className="micro">{t.opening}</p>
           </article>
         </div>
       </section>

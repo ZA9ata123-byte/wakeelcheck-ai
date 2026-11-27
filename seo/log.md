@@ -7,3 +7,4 @@
 - 2026-11-11 صور المشاركة والأيقونات من المصمم
 - 2026-11-11 سطر الهيرو يقول صراحةً: أداة تقيس ظهور متجرك في ChatGPT وGoogle AI
 - 2026-11-27 دليل: ما هو OAI-SearchBot؟ — عنوانه يطابق استعلامات Search Console، وزرّه للفاحص المجاني — https://aitchek.online/en/guides/what-is-oai-searchbot
+- 2026-11-27 أدلة الزواحف: GPTBot وClaudeBot وPerplexityBot وGoogle-Extended — صفحة لكلّ سؤال «What is …?» — https://aitchek.online/en/guides/what-is-gptbot

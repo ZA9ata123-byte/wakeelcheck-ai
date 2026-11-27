@@ -7,6 +7,8 @@
  * يُضاف دليلٌ بإضافة عنصرٍ هنا: الصفحة والخريطة والبيانات المنظّمة تتبعه.
  */
 
+import { CRAWLER_GUIDES } from './crawler-guides';
+
 export type GuideBlock =
   | { kind: 'p'; text: string }
   | { kind: 'h2'; text: string }
@@ -376,6 +378,7 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
   },
+  ...CRAWLER_GUIDES,
 ];
 
 export const guideBySlug = (slug: string): Guide | undefined => GUIDES.find((g) => g.slug === slug);

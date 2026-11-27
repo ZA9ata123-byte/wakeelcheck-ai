@@ -80,3 +80,24 @@ test('الدليل بلا وجهةٍ محدّدة يقود إلى الفحص ف�
   assert.equal(guideCta(g, 'ar'), '/');
   assert.equal(guideCta(g, 'en'), '/en');
 });
+
+test('صفحة لكلّ زاحف يُبحث عنه: العنوان هو السؤال، والجواب يقول بحثٌ أم تدريب', async () => {
+  const { guideBySlug, guideCta } = await import('../lib/guides');
+  const cases = [
+    ['what-is-gptbot', 'GPTBot'],
+    ['what-is-claudebot', 'ClaudeBot'],
+    ['what-is-perplexitybot', 'PerplexityBot'],
+    ['what-is-google-extended', 'Google-Extended'],
+  ] as const;
+  for (const [slug, bot] of cases) {
+    const g = guideBySlug(slug);
+    assert.ok(g, slug);
+    assert.ok(g.en.title.startsWith(`What is ${bot}?`), slug);
+    assert.ok(g.ar.title.includes(bot), slug);
+    for (const lang of ['ar', 'en'] as const) {
+      assert.match(g[lang].answer, lang === 'ar' ? /بحث|تدريب/ : /search|train/i, `${slug} ${lang}`);
+    }
+    assert.equal(guideCta(g, 'en'), '/en/tools/ai-crawlers');
+    assert.ok(g.sources.length > 0);
+  }
+});

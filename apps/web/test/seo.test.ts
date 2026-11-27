@@ -37,7 +37,7 @@ test('canonical لكلّ لغة، والعربية افتراضية', () => {
   const en = alternatesFor({ ar: '/terms', en: '/en/terms' }, 'en');
   assert.equal(ar.canonical, `${SITE}/terms`);
   assert.equal(en.canonical, `${SITE}/en/terms`);
-  assert.equal(en.languages['x-default'], `${SITE}/terms`);
+  assert.equal(en.languages['x-default'], `${SITE}/en/terms`);
 });
 
 test('البيانات المنظّمة: السعر الحقيقي، ولا تقييمات ولا FAQ ولا HowTo', () => {
@@ -99,5 +99,13 @@ test('صفحة لكلّ زاحف يُبحث عنه: العنوان هو السؤ
     }
     assert.equal(guideCta(g, 'en'), '/en/tools/ai-crawlers');
     assert.ok(g.sources.length > 0);
+  }
+});
+
+test('اسمٌ واحد للكيان: AITCHEK، والأسماء الأخرى بدائل', () => {
+  for (const lang of ['ar', 'en'] as const) {
+    const org = (jsonLd(lang)['@graph'] as { '@type': string; name?: string; alternateName?: string[] }[]).find((n) => n['@type'] === 'Organization');
+    assert.equal(org?.name, 'AITCHEK');
+    assert.ok(org?.alternateName?.includes('وكيل تشيك'));
   }
 });

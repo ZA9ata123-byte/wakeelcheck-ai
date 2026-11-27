@@ -28,11 +28,14 @@ export const PAGES: readonly { ar: string; en: string; priority: number }[] = [
 
 const abs = (path: string): string => `${SITE}${path === '/' ? '' : path}` || SITE;
 
-/** canonical ولغات بديلة لصفحةٍ بمسارها في اللغتين. العربية هي الافتراضية. */
+/**
+ * canonical ولغات بديلة لصفحةٍ بمسارها في اللغتين. x-default إنجليزي: نستهدف
+ * العالم، وزائرٌ بلغةٍ ليست عندنا (فرنسية، إسبانية…) يقرأ الإنجليزية أغلب الظنّ.
+ */
 export function alternatesFor(page: { ar: string; en: string }, lang: Lang) {
   return {
     canonical: abs(lang === 'ar' ? page.ar : page.en),
-    languages: { ar: abs(page.ar), en: abs(page.en), 'x-default': abs(page.ar) },
+    languages: { ar: abs(page.ar), en: abs(page.en), 'x-default': abs(page.en) },
   };
 }
 
@@ -81,7 +84,7 @@ export function sitemapEntries(now: Date) {
 
 const DESCRIPTION: Record<Lang, string> = {
   ar: 'وكيل تشيك يُري التاجر الإجابة الحرفية التي يعطيها ChatGPT وGoogle AI Mode لزبونه، ومن ذُكر بدلاً منه، والسبب التقني، والإصلاح. فحص مجاني، ومتابعة أسبوعية بـ39 دولاراً شهرياً.',
-  en: 'WakeelCheck shows online stores the verbatim answer ChatGPT and Google AI Mode give their customers, who is named instead of them, the technical cause, and the fix. Free scan; weekly monitoring at $39/month.',
+  en: 'AITCHEK shows online stores the verbatim answer ChatGPT and Google AI Mode give their customers, who is named instead of them, the technical cause, and the fix. Free scan; weekly monitoring at $39/month.',
 };
 
 /**
@@ -96,8 +99,8 @@ export function jsonLd(lang: Lang) {
       {
         '@type': 'Organization',
         '@id': `${SITE}/#org`,
-        name: 'WakeelCheck',
-        alternateName: ['وكيل تشيك', 'AITCHEK'],
+        name: 'AITCHEK',
+        alternateName: ['وكيل تشيك', 'WakeelCheck'],
         url: SITE,
         logo: `${SITE}/brand/logo-512.png`,
         email: 'support@aitchek.online',
@@ -106,13 +109,13 @@ export function jsonLd(lang: Lang) {
         '@type': 'WebSite',
         '@id': `${SITE}/#site`,
         url: SITE,
-        name: lang === 'ar' ? 'وكيل تشيك' : 'WakeelCheck',
+        name: lang === 'ar' ? 'وكيل تشيك' : 'AITCHEK',
         inLanguage: ['ar', 'en'],
         publisher: { '@id': `${SITE}/#org` },
       },
       {
         '@type': 'SoftwareApplication',
-        name: 'WakeelCheck',
+        name: 'AITCHEK',
         url,
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',

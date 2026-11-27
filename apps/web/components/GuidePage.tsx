@@ -25,8 +25,8 @@ export function articleJsonLd(guide: Guide, lang: Lang) {
     datePublished: guide.published,
     dateModified: guide.updated,
     mainEntityOfPage: `${SITE}${guidePath(guide.slug, lang)}`,
-    author: { '@type': 'Organization', name: 'WakeelCheck', url: SITE },
-    publisher: { '@type': 'Organization', name: 'WakeelCheck', logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.png` } },
+    author: { '@type': 'Organization', name: 'AITCHEK', url: SITE },
+    publisher: { '@type': 'Organization', name: 'AITCHEK', logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.png` } },
     image: `${SITE}/brand/og-${lang}.png`,
     citation: guide.sources.map((s) => s.url),
   };

@@ -155,7 +155,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
         {
           h: 'The service',
           p: [
-            'WakeelCheck (aitchek.online) is a tool for online stores. It asks AI assistants — such as ChatGPT and Google AI Mode — the questions shoppers ask, shows the answer exactly as it appeared, who was named in it, and technical checks run on the store’s public pages, with their fixes.',
+            'AITCHEK (aitchek.online) is a tool for online stores. It asks AI assistants — such as ChatGPT and Google AI Mode — the questions shoppers ask, shows the answer exactly as it appeared, who was named in it, and technical checks run on the store’s public pages, with their fixes.',
             'By using or subscribing to the site, you agree to these terms.',
           ],
         },
@@ -182,7 +182,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
         },
         {
           h: 'Ownership',
-          p: ['Your reports are yours to share. The tool, its design and its code belong to WakeelCheck.'],
+          p: ['Your reports are yours to share. The tool, its design and its code belong to AITCHEK.'],
         },
         {
           h: 'Liability',

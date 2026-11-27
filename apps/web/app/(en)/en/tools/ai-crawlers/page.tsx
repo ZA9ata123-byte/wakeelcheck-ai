@@ -23,7 +23,7 @@ const LD = {
   inLanguage: 'en',
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  publisher: { '@type': 'Organization', name: 'WakeelCheck', url: SITE },
+  publisher: { '@type': 'Organization', name: 'AITCHEK', url: SITE },
 };
 
 export default function Page() {

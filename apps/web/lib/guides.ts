@@ -162,7 +162,7 @@ export const GUIDES: readonly Guide[] = [
         },
         {
           kind: 'note',
-          text: 'WakeelCheck does all of this: it asks ChatGPT and Google AI Mode your customers’ questions, shows the answer verbatim and who was named instead of you, checks robots.txt and structured data, and gives you the fix. The first scan is free.',
+          text: 'AITCHEK does all of this: it asks ChatGPT and Google AI Mode your customers’ questions, shows the answer verbatim and who was named instead of you, checks robots.txt and structured data, and gives you the fix. The first scan is free.',
         },
       ],
     },
@@ -260,7 +260,7 @@ export const GUIDES: readonly Guide[] = [
         },
         {
           kind: 'note',
-          text: 'WakeelCheck parses robots.txt by groups following RFC 9309, and separates live-search crawlers from training crawlers in its report — so you are never told you are blocked from ChatGPT when you only blocked training.',
+          text: 'AITCHEK parses robots.txt by groups following RFC 9309, and separates live-search crawlers from training crawlers in its report — so you are never told you are blocked from ChatGPT when you only blocked training.',
         },
       ],
     },

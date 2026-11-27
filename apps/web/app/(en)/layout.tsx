@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
+import LangHint from '@/components/LangHint';
 import '../globals.css';
 import { PAGES, SEO_DESCRIPTION, SITE, alternatesFor } from '@/lib/seo';
 
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'WakeelCheck',
+    siteName: 'AITCHEK',
     locale: 'en_US',
     title: 'AITCHEK — Be the answer.',
     description: SEO_DESCRIPTION.en,
@@ -52,6 +53,7 @@ export default function EnglishLayout({ children }: { children: React.ReactNode 
       <body>
         {children}
         {/* زيارات بلا ملفات تعريف — لا موافقة مطلوبة ولا بيانات شخصية. */}
+        <LangHint lang="en" />
         <Analytics />
       </body>
     </html>

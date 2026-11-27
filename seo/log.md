@@ -6,3 +6,4 @@
 - 2026-11-11 أداة مجانية: فاحص زواحف الذكاء الاصطناعي — https://aitchek.online/tools/ai-crawlers
 - 2026-11-11 صور المشاركة والأيقونات من المصمم
 - 2026-11-11 سطر الهيرو يقول صراحةً: أداة تقيس ظهور متجرك في ChatGPT وGoogle AI
+- 2026-11-27 دليل: ما هو OAI-SearchBot؟ — عنوانه يطابق استعلامات Search Console، وزرّه للفاحص المجاني — https://aitchek.online/en/guides/what-is-oai-searchbot

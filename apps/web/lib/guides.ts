@@ -26,6 +26,8 @@ export interface Guide {
   slug: string;
   published: string;
   updated: string;
+  /** وجهة زرّ آخر الصفحة: الفحص في الرئيسية (الافتراضي)، أو فاحص الزواحف المجاني. */
+  cta?: 'scan' | 'crawler-tool';
   ar: GuideBody;
   en: GuideBody;
   sources: readonly { label: string; url: string }[];
@@ -261,9 +263,132 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
   },
+  {
+    slug: 'what-is-oai-searchbot',
+    published: '2026-11-27',
+    updated: '2026-11-27',
+    cta: 'crawler-tool',
+    sources: [OPENAI_BOTS, OPENAI_SHOPPING],
+    ar: {
+      title: 'ما هو OAI-SearchBot؟ زاحف بحث ChatGPT، وهل تسمح له في متجرك',
+      description:
+        'OAI-SearchBot هو الزاحف الذي يقرأ به ChatGPT المواقع ليظهرها في إجابات البحث. الفرق بينه وبين GPTBot وChatGPT-User، وكيف تسمح له في robots.txt، وكيف تتأكّد أن متجرك لا يحظره.',
+      answer:
+        'OAI-SearchBot هو الزاحف الذي تستعمله OpenAI لاكتشاف المواقع وقراءتها حتى تظهر في إجابات البحث في ChatGPT. ولا يُستعمل لتدريب النماذج — ذاك GPTBot. إن حظره ملف robots.txt في متجرك، فلن يستطيع بحث ChatGPT عرض صفحاتك في إجاباته. والسماح له سطران: User-agent: OAI-SearchBot ثم Allow: /.',
+      blocks: [
+        { kind: 'h2', text: 'ماذا يفعل OAI-SearchBot' },
+        {
+          kind: 'p',
+          text: 'حسب توثيق OpenAI لزواحفها، يقرأ OAI-SearchBot المواقع لتظهر في ميزات البحث في ChatGPT. فحين يسأل زبونٌ ChatGPT عن منتج ويبحث ChatGPT في الويب، يعتمد على ما قرأه هذا الزاحف. والمواقع التي تمنعه لا تُعرض في إجابات البحث.',
+        },
+        { kind: 'h2', text: 'OAI-SearchBot وGPTBot وChatGPT-User: ثلاثة زواحف لثلاثة أغراض' },
+        {
+          kind: 'ul',
+          items: [
+            'OAI-SearchBot — البحث في ChatGPT. هو ما يقرّر ظهورك في الإجابات.',
+            'GPTBot — جمع محتوى لتدريب نماذج OpenAI. منعه لا يُخفيك من بحث ChatGPT.',
+            'ChatGPT-User — يفتح صفحةً بعينها حين يطلب مستخدمٌ من ChatGPT ذلك أثناء المحادثة، لا زحفاً آلياً.',
+          ],
+        },
+        {
+          kind: 'p',
+          text: 'الخلط بين الأوّل والثاني أكثر خطأٍ نراه: متجرٌ يمنع GPTBot يظنّ أنه اختفى من ChatGPT ولم يختفِ، ومتجرٌ يسمح لـGPTBot ويمنع OAI-SearchBot يظنّ أنه ظاهر وهو محجوب عن البحث.',
+        },
+        { kind: 'h2', text: 'كيف تسمح له' },
+        { kind: 'p', text: 'أضف هذه المجموعة إلى ملف robots.txt في جذر متجرك:' },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /' },
+        {
+          kind: 'p',
+          text: 'وإن أردت منع التدريب مع البقاء ظاهراً في البحث، فامنع GPTBot وحده واترك OAI-SearchBot مسموحاً:',
+        },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /' },
+        { kind: 'h2', text: 'كيف تتأكّد أن متجرك لا يحظره' },
+        {
+          kind: 'ol',
+          items: [
+            'افتح yourstore.com/robots.txt بنطاق متجرك، كما هو منشور لا كما في إعداداتك.',
+            'ابحث عن مجموعة باسم OAI-SearchBot؛ فإن لم توجد فالحكم لمجموعة User-agent: *. وتأكّد أن Disallow: / ليست في المجموعة التي تنطبق عليه.',
+            'إن كنت تستعمل Cloudflare، راجع خيارات حظر بوتات الذكاء الاصطناعي: قد تحظر زواحف البحث مع زواحف التدريب.',
+          ],
+        },
+        {
+          kind: 'note',
+          text: 'أو اكتب نطاق متجرك في فاحص الزواحف المجاني أسفل هذه الصفحة: يقرأ robots.txt المنشور بالمجموعات، ويقول لك في ثوانٍ هل OAI-SearchBot مسموح أم محظور.',
+        },
+        { kind: 'h2', text: 'هل السماح له يضمن ظهورك؟' },
+        {
+          kind: 'p',
+          text: 'لا. السماح شرطٌ لا ضمان: بعده يحتاج ChatGPT أن يفهم صفحاتك (محتوى يُقرأ بلا JavaScript، وبيانات منتج منظّمة) وأن يجد ما يجعلك جواباً مناسباً. لكن إن كان محظوراً، فلن يذكرك بحث ChatGPT مهما كان متجرك جيداً.',
+        },
+      ],
+    },
+    en: {
+      title: 'What is OAI-SearchBot? ChatGPT’s search crawler, explained for store owners',
+      description:
+        'OAI-SearchBot is the crawler ChatGPT uses to read websites so they can appear in search answers. How it differs from GPTBot and ChatGPT-User, how to allow it in robots.txt, and how to check your store does not block it.',
+      answer:
+        'OAI-SearchBot is the crawler OpenAI uses to discover and read websites so they can appear in ChatGPT search answers. It is not used to train OpenAI’s models — that is GPTBot. If your store’s robots.txt blocks OAI-SearchBot, ChatGPT search cannot show your pages in its answers. Allowing it takes two lines: User-agent: OAI-SearchBot, then Allow: /.',
+      blocks: [
+        { kind: 'h2', text: 'What OAI-SearchBot does' },
+        {
+          kind: 'p',
+          text: 'According to OpenAI’s crawler documentation, OAI-SearchBot reads websites so they can be surfaced in ChatGPT’s search features. When a shopper asks ChatGPT about a product and ChatGPT searches the web, it relies on what this crawler has read. Sites that block it are not shown in search answers.',
+        },
+        { kind: 'h2', text: 'OAI-SearchBot vs GPTBot vs ChatGPT-User' },
+        {
+          kind: 'ul',
+          items: [
+            'OAI-SearchBot — ChatGPT search. This is the one that decides whether you appear in answers.',
+            'GPTBot — collects content to train OpenAI’s models. Blocking it does not hide you from ChatGPT search.',
+            'ChatGPT-User — opens a specific page when a user asks ChatGPT to during a conversation; it is not automatic crawling.',
+          ],
+        },
+        {
+          kind: 'p',
+          text: 'Mixing up the first two is the most common mistake we see: a store that blocks GPTBot thinks it has vanished from ChatGPT and has not, while a store that allows GPTBot but blocks OAI-SearchBot thinks it is visible and is in fact hidden from search.',
+        },
+        { kind: 'h2', text: 'How to allow it' },
+        { kind: 'p', text: 'Add this group to the robots.txt file at the root of your store:' },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /' },
+        {
+          kind: 'p',
+          text: 'If you want to opt out of training but stay visible in search, block GPTBot alone and leave OAI-SearchBot allowed:',
+        },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /' },
+        { kind: 'h2', text: 'How to check your store does not block it' },
+        {
+          kind: 'ol',
+          items: [
+            'Open https://yourstore/robots.txt as it is published, not as it appears in your settings.',
+            'Look for a group named OAI-SearchBot; if there is none, the User-agent: * group applies. Make sure Disallow: / is not in the group that applies to it.',
+            'If you use Cloudflare, review its AI-bot blocking options: they can block search crawlers along with training crawlers.',
+          ],
+        },
+        {
+          kind: 'note',
+          text: 'Or type your store’s domain into the free crawler checker below: it reads your published robots.txt by groups and tells you in seconds whether OAI-SearchBot is allowed or blocked.',
+        },
+        { kind: 'h2', text: 'Does allowing it guarantee you appear?' },
+        {
+          kind: 'p',
+          text: 'No. Allowing it is a requirement, not a guarantee: ChatGPT still needs to understand your pages (content readable without JavaScript, structured product data) and find a reason to make you the answer. But if it is blocked, ChatGPT search will not name you, however good your store is.',
+        },
+      ],
+    },
+  },
 ];
 
 export const guideBySlug = (slug: string): Guide | undefined => GUIDES.find((g) => g.slug === slug);
 
 export const guidePath = (slug: string, lang: 'ar' | 'en'): string =>
   lang === 'ar' ? `/guides/${slug}` : `/en/guides/${slug}`;
+
+/** وجهة زرّ آخر الدليل. */
+export const guideCta = (guide: Guide, lang: 'ar' | 'en'): string =>
+  guide.cta === 'crawler-tool'
+    ? lang === 'ar'
+      ? '/tools/ai-crawlers'
+      : '/en/tools/ai-crawlers'
+    : lang === 'ar'
+      ? '/'
+      : '/en';

@@ -59,3 +59,24 @@ test('الأدلة في الخريطة بلغتيها، وكلّ دليلٍ بج
     assert.ok(g.sources.length > 0 && g.sources.every((s) => s.url.startsWith('https://')));
   }
 });
+
+test('دليل OAI-SearchBot: عنوانه يطابق ما يبحث عنه الناس، ويقود إلى الفاحص المجاني', async () => {
+  const { guideBySlug, guideCta } = await import('../lib/guides');
+  const g = guideBySlug('what-is-oai-searchbot');
+  assert.ok(g, 'الدليل موجود');
+  // Search Console: «what is oai searchbot» و«oai-searchbot» — العنوان يقول ذلك حرفياً.
+  assert.match(g.en.title, /^What is OAI-SearchBot\?/);
+  assert.match(g.ar.title, /OAI-SearchBot/);
+  // الفرق عن GPTBot هو جوهر الجواب.
+  for (const lang of ['ar', 'en'] as const) assert.match(g[lang].answer, /GPTBot/);
+  assert.equal(guideCta(g, 'ar'), '/tools/ai-crawlers');
+  assert.equal(guideCta(g, 'en'), '/en/tools/ai-crawlers');
+});
+
+test('الدليل بلا وجهةٍ محدّدة يقود إلى الفحص في الرئيسية', async () => {
+  const { guideBySlug, guideCta } = await import('../lib/guides');
+  const g = guideBySlug('appear-in-chatgpt');
+  assert.ok(g);
+  assert.equal(guideCta(g, 'ar'), '/');
+  assert.equal(guideCta(g, 'en'), '/en');
+});

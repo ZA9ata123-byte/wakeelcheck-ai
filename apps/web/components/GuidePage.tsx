@@ -3,15 +3,15 @@
  * بلا JavaScript: ما يقرؤه الزاحف هو ما يراه القارئ.
  */
 
-import { SiteFooter, SiteHeader, homeOf } from '@/components/Chrome';
+import { SiteFooter, SiteHeader } from '@/components/Chrome';
 import { SITE } from '@/lib/seo';
-import { guidePath, type Guide } from '@/lib/guides';
+import { guideCta, guidePath, type Guide } from '@/lib/guides';
 
 type Lang = 'ar' | 'en';
 
 const T = {
-  ar: { short: 'الجواب باختصار', sources: 'المصادر', updated: 'آخر تحديث', cta: 'افحص متجرك مجاناً', guides: 'كلّ الأدلة' },
-  en: { short: 'The short answer', sources: 'Sources', updated: 'Last updated', cta: 'Scan your store for free', guides: 'All guides' },
+  ar: { short: 'الجواب باختصار', sources: 'المصادر', updated: 'آخر تحديث', cta: 'افحص متجرك مجاناً', tool: 'افحص robots.txt لمتجرك مجاناً', guides: 'كلّ الأدلة' },
+  en: { short: 'The short answer', sources: 'Sources', updated: 'Last updated', cta: 'Scan your store for free', tool: 'Check your store’s robots.txt for free', guides: 'All guides' },
 } as const;
 
 export function articleJsonLd(guide: Guide, lang: Lang) {
@@ -73,8 +73,8 @@ export default function GuidePage({ guide, lang }: { guide: Guide; lang: Lang })
             <ul key={i}>{b.items.map((x) => <li key={x}>{x}</li>)}</ul>
           )
         )}
-        <a className="button primary guide-cta" href={homeOf(lang)}>
-          {t.cta}
+        <a className="button primary guide-cta" href={guideCta(guide, lang)}>
+          {guide.cta === 'crawler-tool' ? t.tool : t.cta}
         </a>
         <section className="guide-sources">
           <h2>{t.sources}</h2>

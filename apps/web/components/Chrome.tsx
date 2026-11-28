@@ -4,6 +4,7 @@
  */
 
 import { SUPPORT_EMAIL, legalNav } from '@/lib/legal-copy';
+import { CREEM_PORTAL } from '@/lib/creem-public';
 
 type Lang = 'ar' | 'en';
 
@@ -64,6 +65,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
                 {nav[k]}
               </a>
             ))}
+            <a href={CREEM_PORTAL} rel="noopener">{nav.manage}</a>
             <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
           </nav>
         </div>

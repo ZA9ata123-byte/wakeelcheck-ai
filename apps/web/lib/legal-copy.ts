@@ -22,8 +22,8 @@ export interface LegalDoc {
 export const SUPPORT_EMAIL = 'support@aitchek.online';
 
 export const legalNav = {
-  ar: { terms: 'الشروط', privacy: 'الخصوصية', refund: 'الاسترجاع', contact: 'تواصل معنا', back: 'العودة إلى الرئيسية' },
-  en: { terms: 'Terms', privacy: 'Privacy', refund: 'Refunds', contact: 'Contact', back: 'Back to home' },
+  ar: { terms: 'الشروط', privacy: 'الخصوصية', refund: 'الاسترجاع', manage: 'إدارة الاشتراك أو إلغاؤه', contact: 'تواصل معنا', back: 'العودة إلى الرئيسية' },
+  en: { terms: 'Terms', privacy: 'Privacy', refund: 'Refunds', manage: 'Manage or cancel subscription', contact: 'Contact', back: 'Back to home' },
 } as const;
 
 const AR_UPDATED = 'آخر تحديث: 9 نوفمبر 2026';

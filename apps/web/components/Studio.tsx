@@ -21,6 +21,7 @@ import { pickCause } from '@/lib/cause';
 import { useTurnstile } from '@/components/turnstile';
 import { SUPPORT_EMAIL, legalNav } from '@/lib/legal-copy';
 import { waitlistHref } from '@/lib/waitlist';
+import { CREEM_PORTAL } from '@/lib/creem-public';
 
 // ── الأيقونات: مسارات الحزمة نفسها ─────────────────────────────
 
@@ -268,6 +269,16 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
     throw new Error('timeout');
   }, []);
 
+  // عائدٌ من صفحة الدفع: شكرٌ مرّة، ثم يُزال الوسم من الرابط.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('subscribed') !== '1') return;
+    toast(t.subscribed);
+    params.delete('subscribed');
+    const rest = params.toString();
+    window.history.replaceState(null, '', `${window.location.pathname}${rest === '' ? '' : `?${rest}`}`);
+  }, [t, toast]);
+
   // رابط تقرير `?r=`: يُفتح بلا فحصٍ جديد ولا كلفة.
   useEffect(() => {
     const id = reportIdFrom(window.location.search);
@@ -365,11 +376,30 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
     go('home');
   }, [clearTimers, go]);
 
-  // قائمة انتظار حتى تُعتمد منصّة الدفع — انظر lib/waitlist.ts.
-  const subscribe = useCallback((plan: 'monthly' | 'yearly' = 'monthly') => {
-    const target = scan?.profile?.domain ?? (domain !== '' && domain !== '…' ? domain : null);
-    window.location.href = waitlistHref(locale, target, plan);
-  }, [domain, locale, scan]);
+  // الدفع عبر Creem؛ وإن لم يُضبط بعد (503) أو تعطّل، فقائمة الانتظار — lib/waitlist.ts.
+  const subscribe = useCallback(
+    async (plan: 'monthly' | 'yearly' = 'monthly') => {
+      const target = scan?.profile?.domain ?? (domain !== '' && domain !== '…' ? domain : null);
+      if (target === null) {
+        toast(t.scanFirst);
+        goSection('top');
+        return;
+      }
+      try {
+        const q = new URLSearchParams({ domain: target, locale, ...(plan === 'yearly' ? { plan } : {}) });
+        const res = await fetch(`/api/billing/creem/checkout?${q.toString()}`);
+        const body = (await res.json().catch(() => null)) as { url?: unknown } | null;
+        if (res.ok && typeof body?.url === 'string') {
+          window.location.href = body.url;
+          return;
+        }
+      } catch {
+        // الشبكة: نسقط إلى قائمة الانتظار.
+      }
+      window.location.href = waitlistHref(locale, target, plan);
+    },
+    [domain, goSection, locale, scan, t, toast]
+  );
 
   // ── مشتقّات التقرير ──────────────────────────────────────────
   const answers: EngineAnswer[] = scan?.answers ?? [];
@@ -478,6 +508,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
                 {legalNav[locale][k]}
               </a>
             ))}
+            <a href={CREEM_PORTAL} rel="noopener">{legalNav[locale].manage}</a>
             <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
           </nav>
         </div>
@@ -671,14 +702,13 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             <div className="price-number">$39</div>
             <span className="micro">{t.paidUnit}</span>
             <p>{t.paidDesc}</p>
-            <button className="button primary" onClick={() => subscribe('monthly')}>
+            <button className="button primary" onClick={() => void subscribe('monthly')}>
               {t.subscribe}
               {arrow}
             </button>
-            <button className="text-button" onClick={() => subscribe('yearly')}>
+            <button className="text-button" onClick={() => void subscribe('yearly')}>
               {t.yearly}
             </button>
-            <p className="micro">{t.opening}</p>
           </article>
         </div>
       </section>

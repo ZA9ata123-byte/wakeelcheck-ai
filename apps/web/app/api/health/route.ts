@@ -13,6 +13,7 @@ import { isDemo, llmKeys } from '@/lib/llm-env';
  * - `archive: true` ← التقارير تبقى دائماً، وروابطها لا تنتهي.
  * - `monitoring: true` ← القاعدة و`CRON_SECRET` معاً: المتابعة الأسبوعية تعمل.
  * - `billing: true` ← رابط الدفع وسرّ الإشعار والقاعدة معاً: الاشتراك يفتح المتابعة.
+ * - `creem: true` ← مفتاح Creem وسرّ إشعاره والمنتج الشهري والقاعدة: الاشتراك عبر Creem يعمل.
  * - `mail: true` ← مفتاح Resend وعنوان المرسِل: النشرة الأسبوعية تُرسل.
  *
  * لا قيمة متغيّر هنا ولا جزءٌ منها — القاعدة 01. اسم المخزن فقط.
@@ -30,6 +31,11 @@ export function GET() {
       subscriptions !== null &&
       (process.env['LEMONSQUEEZY_WEBHOOK_SECRET'] ?? '') !== '' &&
       checkoutTarget(process.env['LEMONSQUEEZY_CHECKOUT_URL'], 'example.com', 'ar') !== null,
+    creem:
+      subscriptions !== null &&
+      (process.env['CREEM_API_KEY'] ?? '') !== '' &&
+      (process.env['CREEM_WEBHOOK_SECRET'] ?? '') !== '' &&
+      (process.env['CREEM_PRODUCT_MONTHLY'] ?? '') !== '',
     mail: mailer !== null,
   });
 }

@@ -13,3 +13,6 @@
 - 2026-11-28 /llms.txt لموقعنا — https://aitchek.online/llms.txt
 - 2026-11-28 أداة مجانية 2: فاحص ومولّد llms.txt («llms.txt» 3,600 + «llms.txt generator» 390) — https://aitchek.online/en/tools/llms-txt
 - 2026-11-28 مقارنة: Profound وPeec AI وOtterly وAITCHEK («profound ai» 6,600 · «peec ai» 2,900 · «otterly ai» 880) — https://aitchek.online/en/guides/ai-visibility-tools-compared
+- 2026-11-28 كلّ دليل: «أدلّة مرتبطة» (3، من مجموعته أولاً) + BreadcrumbList
+- 2026-11-28 دليل: Google AI Mode وAI Overviews («google ai mode» 450,000 · «ai overviews» 165,000 +102%) — https://aitchek.online/en/guides/google-ai-mode-and-ai-overviews
+- 2026-11-28 صفحة «من نحن» — https://aitchek.online/en/about

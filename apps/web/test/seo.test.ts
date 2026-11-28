@@ -153,3 +153,47 @@ test('صفحة المقارنة: أسماء المنافسين في العنوا
     assert.match(all, lang === 'ar' ? /أقلّ|لا نقدّم/ : /fewer|do not offer/);
   }
 });
+
+test('أدلّةٌ مرتبطة: ثلاثة غير الدليل نفسه، ومن مجموعته أولاً', async () => {
+  const { GUIDES, relatedGuides } = await import('../lib/guides');
+  for (const g of GUIDES) {
+    const rel = relatedGuides(g.slug);
+    assert.equal(rel.length, 3, g.slug);
+    assert.ok(rel.every((r) => r.slug !== g.slug));
+    assert.equal(new Set(rel.map((r) => r.slug)).size, 3);
+  }
+  const rel = relatedGuides('what-is-gptbot');
+  assert.equal(rel[0]?.cta, 'crawler-tool', 'دليل زاحف يقترح زواحف أخرى أولاً');
+});
+
+test('مسار الصفحة (BreadcrumbList): الرئيسية ← الأدلة ← الدليل، بروابط مطلقة بلغته', async () => {
+  const { breadcrumbJsonLd } = await import('../lib/seo');
+  const { guideBySlug } = await import('../lib/guides');
+  const g = guideBySlug('what-is-gptbot');
+  assert.ok(g);
+  const ld = breadcrumbJsonLd(g, 'en');
+  assert.equal(ld['@type'], 'BreadcrumbList');
+  assert.deepEqual(
+    ld.itemListElement.map((i) => i.item),
+    [`${SITE}/en`, `${SITE}/en/guides`, `${SITE}/en/guides/what-is-gptbot`]
+  );
+  assert.deepEqual(ld.itemListElement.map((i) => i.position), [1, 2, 3]);
+});
+
+test('دليل Google AI Mode وAI Overviews: الاسمان في العنوان، والمصدر توثيق Google', async () => {
+  const { guideBySlug } = await import('../lib/guides');
+  const g = guideBySlug('google-ai-mode-and-ai-overviews');
+  assert.ok(g);
+  for (const lang of ['ar', 'en'] as const) {
+    assert.match(g[lang].title, /AI Mode/);
+    assert.match(g[lang].title, /AI Overviews/);
+    assert.match(g[lang].answer, /Googlebot/);
+  }
+  assert.ok(g.sources.every((s) => s.url.startsWith('https://developers.google.com/') || s.url.startsWith('https://blog.google/')));
+});
+
+test('صفحة «من نحن» في الخريطة بلغتيها', () => {
+  const urls = sitemapEntries(new Date()).map((e) => e.url);
+  assert.ok(urls.includes(`${SITE}/about`));
+  assert.ok(urls.includes(`${SITE}/en/about`));
+});

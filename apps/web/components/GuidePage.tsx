@@ -4,14 +4,14 @@
  */
 
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
-import { SITE } from '@/lib/seo';
-import { guideCta, guidePath, type Guide } from '@/lib/guides';
+import { SITE, breadcrumbJsonLd } from '@/lib/seo';
+import { guideCta, guidePath, relatedGuides, type Guide } from '@/lib/guides';
 
 type Lang = 'ar' | 'en';
 
 const T = {
-  ar: { short: 'الجواب باختصار', sources: 'المصادر', updated: 'آخر تحديث', cta: 'افحص متجرك مجاناً', tool: 'افحص robots.txt لمتجرك مجاناً', guides: 'كلّ الأدلة' },
-  en: { short: 'The short answer', sources: 'Sources', updated: 'Last updated', cta: 'Scan your store for free', tool: 'Check your store’s robots.txt for free', guides: 'All guides' },
+  ar: { short: 'الجواب باختصار', sources: 'المصادر', updated: 'آخر تحديث', related: 'أدلّة مرتبطة', cta: 'افحص متجرك مجاناً', tool: 'افحص robots.txt لمتجرك مجاناً', guides: 'كلّ الأدلة' },
+  en: { short: 'The short answer', sources: 'Sources', updated: 'Last updated', related: 'Related guides', cta: 'Scan your store for free', tool: 'Check your store’s robots.txt for free', guides: 'All guides' },
 } as const;
 
 export function articleJsonLd(guide: Guide, lang: Lang) {
@@ -40,6 +40,10 @@ export default function GuidePage({ guide, lang }: { guide: Guide; lang: Lang })
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(guide, lang)).replace(/</g, '\\u003c') }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(guide, lang)).replace(/</g, '\\u003c') }}
       />
       <SiteHeader lang={lang} other={guidePath(guide.slug, lang === 'ar' ? 'en' : 'ar')} />
       <main id="main" className="container legal-page guide-page">
@@ -76,6 +80,16 @@ export default function GuidePage({ guide, lang }: { guide: Guide; lang: Lang })
         <a className="button primary guide-cta" href={guideCta(guide, lang)}>
           {guide.cta === 'crawler-tool' ? t.tool : t.cta}
         </a>
+        <nav className="guide-related" aria-label={t.related}>
+          <h2>{t.related}</h2>
+          <ul>
+            {relatedGuides(guide.slug).map((r) => (
+              <li key={r.slug}>
+                <a href={guidePath(r.slug, lang)}>{r[lang].title}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <section className="guide-sources">
           <h2>{t.sources}</h2>
           <ol>

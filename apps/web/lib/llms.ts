@@ -53,6 +53,7 @@ export function llmsTxt(): string {
     '## Optional',
     '',
     `- Arabic versions: the same paths without /en (for example ${SITE}/guides)`,
+    `- [About](${SITE}/en/about)`,
     `- [Terms](${SITE}/en/terms)`,
     `- [Privacy](${SITE}/en/privacy)`,
     `- [Refunds](${SITE}/en/refund)`,

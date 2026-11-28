@@ -9,7 +9,7 @@
  * كلّ ما هنا بيانات خالصة، يُختبر بلا Next.
  */
 
-import { GUIDES, guidePath } from './guides';
+import { GUIDES, guidePath, type Guide } from './guides';
 
 export const SITE = 'https://aitchek.online';
 
@@ -22,6 +22,7 @@ export const PAGES: readonly { ar: string; en: string; priority: number }[] = [
   { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9 },
   { ar: '/guides', en: '/en/guides', priority: 0.8 },
   ...GUIDES.map((g) => ({ ar: guidePath(g.slug, 'ar'), en: guidePath(g.slug, 'en'), priority: 0.8 })),
+  { ar: '/about', en: '/en/about', priority: 0.5 },
   { ar: '/terms', en: '/en/terms', priority: 0.3 },
   { ar: '/privacy', en: '/en/privacy', priority: 0.3 },
   { ar: '/refund', en: '/en/refund', priority: 0.3 },
@@ -144,3 +145,18 @@ export function jsonLd(lang: Lang) {
 }
 
 export const SEO_DESCRIPTION = DESCRIPTION;
+
+/** مسار الدليل لـGoogle: الرئيسية ← الأدلة ← الدليل. */
+export function breadcrumbJsonLd(guide: Guide, lang: Lang) {
+  const home = abs(lang === 'ar' ? '/' : '/en');
+  const items = [
+    { name: lang === 'ar' ? 'الرئيسية' : 'Home', item: home },
+    { name: lang === 'ar' ? 'الأدلة' : 'Guides', item: abs(lang === 'ar' ? '/guides' : '/en/guides') },
+    { name: guide[lang].title, item: abs(guidePath(guide.slug, lang)) },
+  ];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: x.item })),
+  };
+}

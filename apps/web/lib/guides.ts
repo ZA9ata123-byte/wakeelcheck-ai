@@ -394,6 +394,96 @@ export const GUIDES: readonly Guide[] = [
     },
   },
   {
+    slug: 'google-ai-mode-and-ai-overviews',
+    published: '2026-11-28',
+    updated: '2026-11-28',
+    sources: [GOOGLE_AI_FEATURES, GOOGLE_CRAWLERS],
+    ar: {
+      title: 'Google AI Mode وAI Overviews: كيف يظهر متجرك في إجابات Google الذكية (2026)',
+      description:
+        'ما الفرق بين AI Overviews وAI Mode، وما الذي يجعل صفحتك رابطاً داعماً في جوابهما حسب توثيق Google، وكيف تتحكّم في ذلك وتقيسه.',
+      answer:
+        'AI Overviews ملخّصٌ يكتبه Google أعلى بعض نتائج البحث، وAI Mode وضع بحثٍ محادِث للأسئلة المركّبة، وكلاهما يعرض روابط لصفحاتٍ استند إليها. وحسب Google، لا تحتاج صفحتك تحسيناً خاصاً لتظهر فيهما: أن يقرأها Googlebot، وأن تُفهرس وتكون مؤهّلة لعرض مقتطف في البحث. وGoogle-Extended لا يؤثّر في ذلك.',
+      blocks: [
+        { kind: 'h2', text: 'الفرق بين الاثنين' },
+        {
+          kind: 'ul',
+          items: [
+            'AI Overviews — ملخّصٌ يظهر أعلى صفحة النتائج العادية لبعض الأسئلة، مع روابط للمصادر.',
+            'AI Mode — تبويبٌ يحوّل البحث إلى محادثة. يقسّم السؤال إلى أسئلةٍ فرعية ويبحث فيها معاً (ما يسمّيه Google «query fan-out»)، فيظهر فيه طيفٌ أوسع من الصفحات.',
+          ],
+        },
+        { kind: 'h2', text: 'ما الذي يجعل صفحتك رابطاً في الجواب' },
+        {
+          kind: 'ol',
+          items: [
+            'أن يقرأها Googlebot: لا تحظره في robots.txt، ولا تحجب الصفحة بتسجيل دخول.',
+            'أن تكون مفهرسة ومؤهّلة لعرض مقتطف: لا noindex ولا nosnippet عليها.',
+            'أن يكون المحتوى المهمّ نصّاً ظاهراً في الصفحة، لا داخل صور أو JavaScript وحده.',
+            'أن تطابق البيانات المنظّمة ما يظهر في الصفحة: السعر في Product هو السعر الظاهر.',
+            'أن تجيب الصفحة عن السؤال نفسه: صفحة منتجٍ واضحة، وصفحات تجيب عن أسئلة زبونك قبل الشراء.',
+          ],
+        },
+        { kind: 'h2', text: 'كيف تتحكّم فيما يُعرض' },
+        {
+          kind: 'p',
+          text: 'الظهور في الميزات الذكية جزءٌ من بحث Google، فيُضبط بأدوات البحث نفسها: nosnippet وdata-nosnippet وmax-snippet تحدّ ما يُقتبس، وnoindex يُخرج الصفحة. أمّا Google-Extended فيتعلّق بتدريب نماذج Gemini، ولا يُخرجك من AI Overviews ولا AI Mode.',
+        },
+        { kind: 'h2', text: 'كيف تقيسه' },
+        {
+          kind: 'p',
+          text: 'يقول Google إن الزيارات من الميزات الذكية تُحسب ضمن تقرير الأداء في Search Console، في نوع البحث «Web»، مع باقي البحث. لكنه لا يفصلها، فلا يقول لك هل ذُكرت في الجواب ولا من ذُكر بدلاً منك.',
+        },
+        {
+          kind: 'note',
+          text: 'لهذا بنينا AITCHEK: يسأل Google AI Mode أسئلة زبونك من بلد متجرك، ويعرض الجواب حرفياً ومن ذُكر فيه، ويقارنه بـChatGPT. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'Google AI Mode and AI Overviews: how your store gets cited in Google’s AI answers (2026)',
+      description:
+        'How AI Overviews and AI Mode differ, what makes your page a supporting link in their answers according to Google’s documentation, and how to control and measure it.',
+      answer:
+        'AI Overviews is a summary Google writes at the top of some search results, and AI Mode is a conversational search mode for complex questions; both show links to pages they relied on. According to Google, your page needs no special optimization to appear in them: Googlebot must be able to crawl it, and it must be indexed and eligible to show a snippet in Search. Google-Extended does not affect this.',
+      blocks: [
+        { kind: 'h2', text: 'How the two differ' },
+        {
+          kind: 'ul',
+          items: [
+            'AI Overviews — a summary at the top of the regular results page for some queries, with links to sources.',
+            'AI Mode — a tab that turns search into a conversation. It splits the question into subtopics and searches them together (what Google calls “query fan-out”), so a wider range of pages can appear.',
+          ],
+        },
+        { kind: 'h2', text: 'What makes your page a link in the answer' },
+        {
+          kind: 'ol',
+          items: [
+            'Googlebot can read it: do not block it in robots.txt, and do not put the page behind a login.',
+            'It is indexed and eligible for a snippet: no noindex or nosnippet on it.',
+            'The important content is visible text on the page, not only inside images or JavaScript.',
+            'Structured data matches what the page shows: the price in Product is the price on the page.',
+            'The page answers the actual question: clear product pages, and pages that answer your customers’ pre-purchase questions.',
+          ],
+        },
+        { kind: 'h2', text: 'How to control what is shown' },
+        {
+          kind: 'p',
+          text: 'Appearing in AI features is part of Google Search, so it is controlled with the same tools: nosnippet, data-nosnippet and max-snippet limit what is quoted, and noindex removes the page. Google-Extended is about training Gemini models, and does not remove you from AI Overviews or AI Mode.',
+        },
+        { kind: 'h2', text: 'How to measure it' },
+        {
+          kind: 'p',
+          text: 'Google says traffic from AI features is counted in the Search Console Performance report, under the “Web” search type, together with the rest of Search. But it is not broken out, so it does not tell you whether you were named in the answer, or who was named instead.',
+        },
+        {
+          kind: 'note',
+          text: 'That is why we built AITCHEK: it asks Google AI Mode your customers’ questions from your store’s country, shows the answer verbatim and who was named, and compares it with ChatGPT. The first scan is free.',
+        },
+      ],
+    },
+  },
+  {
     slug: 'ai-visibility-tools-compared',
     published: '2026-11-28',
     updated: '2026-11-28',
@@ -596,3 +686,15 @@ export const guideCta = (guide: Guide, lang: 'ar' | 'en'): string =>
     : lang === 'ar'
       ? '/'
       : '/en';
+
+/**
+ * أدلّةٌ يقترحها الدليل في آخره — من مجموعته أولاً (أدلّة الزواحف معاً)، ثم
+ * الباقي بترتيبه. ربطٌ داخلي يوزّع ما يصل إلى صفحةٍ على أخواتها.
+ */
+export function relatedGuides(slug: string, n = 3): Guide[] {
+  const self = guideBySlug(slug);
+  const others = GUIDES.filter((g) => g.slug !== slug);
+  const same = others.filter((g) => g.cta === self?.cta);
+  const rest = others.filter((g) => g.cta !== self?.cta);
+  return [...same, ...rest].slice(0, n);
+}

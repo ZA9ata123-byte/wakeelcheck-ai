@@ -213,3 +213,14 @@ test('صفحات المنصّات: اسم المنصّة في العنوان، �
     assert.equal(guideCta(g, 'ar'), '/');
   }
 });
+
+test('الخريطة: تاريخ التعديل الحقيقي لكلّ صفحة لا «الآن» — وإلا تجاهله Google', async () => {
+  const { GUIDES, guidePath } = await import('../lib/guides');
+  const later = new Date('2030-01-01T00:00:00Z');
+  const entries = sitemapEntries(later);
+  for (const g of GUIDES) {
+    const e = entries.find((x) => x.url === `${SITE}${guidePath(g.slug, 'en')}`);
+    assert.equal(new Date(e?.lastModified ?? 0).toISOString().slice(0, 10), g.updated, g.slug);
+  }
+  assert.ok(entries.every((e) => new Date(e.lastModified).getTime() < later.getTime()), 'لا صفحة بتاريخ اليوم');
+});

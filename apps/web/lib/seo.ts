@@ -15,17 +15,20 @@ export const SITE = 'https://aitchek.online';
 
 export type Lang = 'ar' | 'en';
 
-/** الصفحات القابلة للفهرسة — المسار العربيّ والإنجليزيّ لكلّ واحدة. */
-export const PAGES: readonly { ar: string; en: string; priority: number }[] = [
-  { ar: '/', en: '/en', priority: 1 },
-  { ar: '/tools/ai-crawlers', en: '/en/tools/ai-crawlers', priority: 0.9 },
-  { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9 },
-  { ar: '/guides', en: '/en/guides', priority: 0.8 },
-  ...GUIDES.map((g) => ({ ar: guidePath(g.slug, 'ar'), en: guidePath(g.slug, 'en'), priority: 0.8 })),
-  { ar: '/about', en: '/en/about', priority: 0.5 },
-  { ar: '/terms', en: '/en/terms', priority: 0.3 },
-  { ar: '/privacy', en: '/en/privacy', priority: 0.3 },
-  { ar: '/refund', en: '/en/refund', priority: 0.3 },
+/**
+ * الصفحات القابلة للفهرسة — المسار العربيّ والإنجليزيّ لكلّ واحدة، وتاريخ آخر
+ * تعديلٍ حقيقيّ: Google يتجاهل lastmod إن كان «الآن» دائماً.
+ */
+export const PAGES: readonly { ar: string; en: string; priority: number; updated: string }[] = [
+  { ar: '/', en: '/en', priority: 1, updated: '2026-11-28' },
+  { ar: '/tools/ai-crawlers', en: '/en/tools/ai-crawlers', priority: 0.9, updated: '2026-11-11' },
+  { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9, updated: '2026-11-28' },
+  { ar: '/guides', en: '/en/guides', priority: 0.8, updated: GUIDES.map((g) => g.updated).sort().at(-1) ?? '2026-11-11' },
+  ...GUIDES.map((g) => ({ ar: guidePath(g.slug, 'ar'), en: guidePath(g.slug, 'en'), priority: 0.8, updated: g.updated })),
+  { ar: '/about', en: '/en/about', priority: 0.5, updated: '2026-11-28' },
+  { ar: '/terms', en: '/en/terms', priority: 0.3, updated: '2026-11-28' },
+  { ar: '/privacy', en: '/en/privacy', priority: 0.3, updated: '2026-11-28' },
+  { ar: '/refund', en: '/en/refund', priority: 0.3, updated: '2026-11-28' },
 ];
 
 const abs = (path: string): string => `${SITE}${path === '/' ? '' : path}` || SITE;
@@ -76,7 +79,7 @@ export function sitemapEntries(now: Date) {
   return PAGES.flatMap((page) =>
     (['ar', 'en'] as const).map((lang) => ({
       url: abs(lang === 'ar' ? page.ar : page.en),
-      lastModified: now,
+      lastModified: new Date(Math.min(Date.parse(`${page.updated}T00:00:00Z`), now.getTime())),
       changeFrequency: 'weekly' as const,
       priority: page.priority,
       alternates: { languages: { ar: abs(page.ar), en: abs(page.en) } },

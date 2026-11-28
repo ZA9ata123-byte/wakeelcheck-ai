@@ -19,7 +19,7 @@ import type { NotifyResult } from './notify';
 /** أسبوع: ما تَعِد به المتابعة. */
 export const MONITOR_INTERVAL_DAYS = 7;
 
-function authorized(req: Request, secret: string): boolean {
+export function authorized(req: Request, secret: string): boolean {
   const given = Buffer.from(req.headers.get('authorization') ?? '');
   const expected = Buffer.from(`Bearer ${secret}`);
   return given.length === expected.length && timingSafeEqual(given, expected);

@@ -19,3 +19,4 @@
 - 2026-11-28 صفحة منصّة: Shopify (robots.txt.liquid + Agentic Storefronts) — https://aitchek.online/en/guides/shopify-ai-visibility
 - 2026-11-28 صفحة منصّة: سلة («سلة» 450,000 · «متجر سلة» 14,800 في السعودية) — https://aitchek.online/guides/salla-ai-visibility
 - 2026-11-28 IndexNow يومياً (06:15 UTC) لما تغيّر في يومين + تواريخ حقيقية في sitemap.xml
+- 2026-11-28 أداة مجانية 3: مولّد robots.txt للذكاء الاصطناعي («robots.txt generator» 480) — https://aitchek.online/en/tools/robots-txt-generator

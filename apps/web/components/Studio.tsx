@@ -507,6 +507,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             <a href={ar ? '/guides' : '/en/guides'}>{ar ? 'الأدلة' : 'Guides'}</a>
             <a href={ar ? '/tools/ai-crawlers' : '/en/tools/ai-crawlers'}>{ar ? 'فاحص زواحف الذكاء الاصطناعي' : 'AI crawler checker'}</a>
             <a href={ar ? '/tools/llms-txt' : '/en/tools/llms-txt'}>{ar ? 'فاحص llms.txt' : 'llms.txt checker'}</a>
+            <a href={ar ? '/tools/robots-txt-generator' : '/en/tools/robots-txt-generator'}>{ar ? 'مولّد robots.txt' : 'robots.txt generator'}</a>
             <a href={ar ? '/about' : '/en/about'}>{ar ? 'من نحن' : 'About'}</a>
             {(['terms', 'privacy', 'refund'] as const).map((k) => (
               <a key={k} href={ar ? `/${k}` : `/en/${k}`}>

@@ -734,9 +734,10 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
               {t.subscribe}
               {arrow}
             </button>
-            <button className="text-button" onClick={() => void subscribe('yearly')}>
+            <button className="button secondary yearly-cta" onClick={() => void subscribe('yearly')}>
               {t.yearly}
             </button>
+            <p className="micro yearly-note">{t.yearlyNote}</p>
           </article>
         </div>
       </section>

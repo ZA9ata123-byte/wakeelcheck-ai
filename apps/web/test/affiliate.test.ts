@@ -25,5 +25,5 @@ test('الرمز يُضاف إلى رابط دفع Creem وحده، ولا يُ�
 
 test('البرنامج: عمولةٌ معلنة، ورابط انضمام من Creem أو بريد الشركاء', () => {
   assert.ok(AFFILIATE.commission > 0 && AFFILIATE.commission <= 100);
-  assert.ok(AFFILIATE.joinUrl.startsWith('https://') || AFFILIATE.joinUrl.startsWith('mailto:'));
+  assert.equal(AFFILIATE.joinUrl, 'https://affiliates.creem.io/join/aitchek');
 });

@@ -153,16 +153,22 @@ function date(v: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** ما يلزمنا من الحدث: الاشتراك وحالته ونطاقه — من `checkout.completed` أو `subscription.*`. */
+/**
+ * ما يلزمنا من الحدث: الاشتراك وحالته ونطاقه — من `checkout.completed` أو
+ * `subscription.*`. في `checkout.completed` قد يصل الاشتراك كائناً أو معرّفاً
+ * نصّياً وحده؛ فإن غابت حالته كُتب `pending` — يحفظ النطاق للاشتراك، ولا يفتح
+ * شيئاً ولا يغلقه، والحالة تصل في `subscription.*` بعده.
+ */
 function readEvent(event: string, o: Obj) {
-  const sub = event === 'checkout.completed' ? obj(o['subscription']) : o;
-  if (sub === null) return null;
+  const checkout = event === 'checkout.completed';
+  const subRaw = checkout ? o['subscription'] : o;
+  const sub = obj(subRaw) ?? {};
   const meta = obj(o['metadata']) ?? obj(sub['metadata']) ?? {};
   const customer = obj(o['customer']) ?? obj(sub['customer']);
   const email = str(customer?.['email'])?.trim() ?? null;
   return {
-    id: idOf(sub['id']),
-    status: str(sub['status']),
+    id: idOf(subRaw),
+    status: str(sub['status']) ?? (checkout ? 'pending' : null),
     domain: typeof meta['domain'] === 'string' ? domainOf(meta['domain']) : null,
     locale: meta['locale'] === 'en' ? ('en' as const) : meta['locale'] === 'ar' ? ('ar' as const) : null,
     product: idOf(o['product']) ?? idOf(sub['product']) ?? '',
@@ -216,8 +222,14 @@ export async function handleCreemWebhook(req: Request, deps: CreemWebhookDeps): 
 
   const e = readEvent(event, o);
   const updatedAt = date(payload?.['created_at']);
-  if (e === null || e.id === null || e.status === null || updatedAt === null) {
-    return Response.json({ ignored: 'malformed' });
+  // أسماء الحقول الناقصة وحدها — لا قيمة من الحدث في الردّ (فيه بريد العميل).
+  const missing = [
+    ...(e.id === null ? ['subscription.id'] : []),
+    ...(e.status === null ? ['status'] : []),
+    ...(updatedAt === null ? ['created_at'] : []),
+  ];
+  if (e.id === null || e.status === null || updatedAt === null) {
+    return Response.json({ ignored: 'malformed', missing });
   }
 
   if (deps.ledger === null || deps.registry === null) {
@@ -244,6 +256,10 @@ export async function handleCreemWebhook(req: Request, deps: CreemWebhookDeps): 
       locale: e.locale ?? known?.locale ?? 'ar',
     });
 
+    // دفعٌ بلا حالة اشتراكٍ بعد: النطاق محفوظ، والقرار ينتظر subscription.*.
+    if (stored.status === 'pending') {
+      return Response.json({ subscription: stored.id, status: 'pending' });
+    }
     // يُحكم بالمحفوظ لا بالوارد: إشعارٌ قديم وصل متأخراً لا يُعيد ما أُغلق.
     const entitled = ENTITLED.has(stored.status);
     if (entitled) {

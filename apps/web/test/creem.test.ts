@@ -313,3 +313,25 @@ test('وضع الاختبار يُحفظ كما هو', async () => {
   await handleCreemWebhook(signedRequest(ev), { secret: SECRET, ledger, registry: fakeRegistry() });
   assert.equal(ledger.applied[0]?.testMode, true);
 });
+
+test('إتمام دفعٍ باشتراكٍ نصّيّ بلا حالة: يُحفظ النطاق «معلّقاً» ولا يُفتح ولا يُغلق شيء', async () => {
+  const ledger = fakeLedger();
+  const registry = fakeRegistry();
+  const ev = { ...checkoutCompleted, object: { ...checkoutCompleted.object, subscription: 'sub_9' } };
+  const res = await handleCreemWebhook(signedRequest(ev), { secret: SECRET, ledger, registry });
+  assert.equal(res.status, 200);
+  assert.equal(ledger.applied[0]?.id, 'sub_9');
+  assert.equal(ledger.applied[0]?.status, 'pending');
+  assert.equal(ledger.applied[0]?.domain, 'shop.example');
+  assert.equal(registry.enrolled.length + registry.deactivated.length, 0);
+});
+
+test('حدثٌ ناقص يقول أيّ حقلٍ نقص — بالاسم وحده، بلا قيمة من الحدث', async () => {
+  const ledger = fakeLedger();
+  const ev = { id: 'evt_x', eventType: 'subscription.paid', object: { object: 'subscription', customer: { email: 'owner@shop.example' } } };
+  const res = await handleCreemWebhook(signedRequest(ev), { secret: SECRET, ledger, registry: fakeRegistry() });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body, { ignored: 'malformed', missing: ['subscription.id', 'status', 'created_at'] });
+  assert.doesNotMatch(JSON.stringify(body), /@/);
+});

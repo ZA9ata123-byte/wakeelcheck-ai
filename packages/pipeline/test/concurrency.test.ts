@@ -137,7 +137,9 @@ test('المجانيّ: سؤالاه معاً على ChatGPT — والكامل 
 });
 
 test('الزمن يقارب أبطأ مسار لا مجموع النداءات', async () => {
-  const perCall = 10;
+  // 40ms لا 10: الحدّ أدناه بالزمن الحقيقي، وعلى آلةٍ مشغولة (pnpm verify
+  // يشغّل الاختبارات والبناء) قد يضيع 40ms في الجدولة وحدها فيسقط حدّ 80ms.
+  const perCall = 40;
   const started = Date.now();
 
   await runScan(
@@ -154,7 +156,7 @@ test('الزمن يقارب أبطأ مسار لا مجموع النداءات',
   const sequential = QUESTIONS.length * PLANS.full.engines.length * perCall;
   const oneLane = QUESTIONS.length * perCall;
 
-  // المتسلسل 160ms والمسار الواحد 40ms. الحدُّ سخيٌّ عمداً حتى لا يتذبذب
+  // المتسلسل 640ms والمسار الواحد 160ms. الحدُّ سخيٌّ عمداً حتى لا يتذبذب
   // الاختبار على آلةٍ مشغولة، ويبقى قاطعاً في التفريق بين الشكلين.
   assert.ok(
     spent < sequential / 2,

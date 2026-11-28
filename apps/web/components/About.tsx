@@ -4,7 +4,7 @@
 
 import { SUPPORT_EMAIL } from '@/lib/legal-copy';
 import { ABOUT } from '@/lib/about-copy';
-import { SITE } from '@/lib/seo';
+import { SITE, SOCIAL } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
 
 export function aboutJsonLd(lang: 'ar' | 'en') {
@@ -38,6 +38,13 @@ export default function About({ lang }: { lang: 'ar' | 'en' }) {
         ))}
         <p>
           {c.contact}: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+        </p>
+        <p className="social-links">
+          {SOCIAL.map((x) => (
+            <a key={x.name} href={x.url} rel="me noopener" target="_blank">
+              {x.name}
+            </a>
+          ))}
         </p>
       </main>
       <SiteFooter lang={lang} />

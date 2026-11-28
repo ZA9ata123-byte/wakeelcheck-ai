@@ -16,6 +16,18 @@ export const SITE = 'https://aitchek.online';
 export type Lang = 'ar' | 'en';
 
 /**
+ * حسابات AITCHEK الرسمية — في sameAs ليعرف Google والنماذج أنها الكيان نفسه.
+ * روابط الحساب نفسه، بلا وسوم تتبّع ولا روابط مشاركة.
+ */
+export const SOCIAL: readonly { name: string; url: string }[] = [
+  { name: 'X', url: 'https://x.com/aitchek4_' },
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/in/aitchek-ait-421a82452' },
+  { name: 'Instagram', url: 'https://www.instagram.com/aitchek_' },
+  { name: 'TikTok', url: 'https://www.tiktok.com/@aitchek_vv' },
+  { name: 'Reddit', url: 'https://www.reddit.com/user/aitchek' },
+];
+
+/**
  * الصفحات القابلة للفهرسة — المسار العربيّ والإنجليزيّ لكلّ واحدة، وتاريخ آخر
  * تعديلٍ حقيقيّ: Google يتجاهل lastmod إن كان «الآن» دائماً.
  */
@@ -110,6 +122,7 @@ export function jsonLd(lang: Lang) {
         url: SITE,
         logo: `${SITE}/brand/logo-512.png`,
         email: 'support@aitchek.online',
+        sameAs: SOCIAL.map((x) => x.url),
       },
       {
         '@type': 'WebSite',

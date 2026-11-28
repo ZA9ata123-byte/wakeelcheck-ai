@@ -255,4 +255,73 @@ export const CRAWLER_GUIDES: readonly Guide[] = [
       ],
     },
   },
+  {
+    slug: 'what-is-chatgpt-user',
+    published: '2026-11-28',
+    updated: '2026-11-28',
+    cta: 'crawler-tool',
+    sources: [OPENAI_BOTS],
+    ar: {
+      title: 'ما هو ChatGPT-User؟ ولماذا يزور متجرك وكيف يختلف عن OAI-SearchBot',
+      description:
+        'ChatGPT-User ليس زاحفاً آلياً: يفتح صفحة حين يطلبها مستخدمٌ في محادثة. ما الفرق بينه وبين OAI-SearchBot وGPTBot، وماذا يعني ظهوره في سجلّات متجرك.',
+      answer:
+        'ChatGPT-User هو الوكيل الذي يفتح به ChatGPT صفحةً بعينها حين يطلب منه مستخدمٌ ذلك أثناء المحادثة، أو حين يعمل GPT مخصّص لحسابه. ليس زاحف بحث يجمع الصفحات آلياً (ذاك OAI-SearchBot)، ولا زاحف تدريب (ذاك GPTBot). فظهوره في سجلّات متجرك يعني غالباً أن شخصاً سأل ChatGPT عنك أو عن منتجك.',
+      blocks: [
+        { kind: 'h2', text: 'ثلاثة وكلاء عند OpenAI' },
+        {
+          kind: 'ul',
+          items: [
+            'OAI-SearchBot — يقرأ المواقع آلياً لتظهر في بحث ChatGPT.',
+            'GPTBot — يجمع محتوى قد يُستعمل في تدريب النماذج.',
+            'ChatGPT-User — يفتح صفحة واحدة بطلب مستخدم، لحظة طلبها.',
+          ],
+        },
+        { kind: 'h2', text: 'هل يحترم robots.txt؟' },
+        {
+          kind: 'p',
+          text: 'يذكر توثيق OpenAI أن زيارات ChatGPT-User يبدؤها مستخدم، ولذلك قد لا تنطبق عليها قواعد robots.txt. وليس هو ما يقرّر ظهورك في بحث ChatGPT؛ ذاك OAI-SearchBot. فإن أردت الظهور، فالأهمّ ألّا يُحظر OAI-SearchBot.',
+        },
+        { kind: 'h2', text: 'ماذا يعني لمتجرك' },
+        {
+          kind: 'p',
+          text: 'حين يسأل زبونٌ ChatGPT «قارن لي هذا المنتج» أو «افتح هذه الصفحة»، يفتحها ChatGPT-User ويقرأ ما فيها في تلك اللحظة. فصفحةٌ تُقرأ بلا JavaScript، وسعرٌ وتوفّرٌ واضحان في HTML وفي بيانات Product المنظّمة، تجعل ما يقوله ChatGPT عنك صحيحاً.',
+        },
+        { kind: 'h2', text: 'كيف تتأكّد من إعداد متجرك' },
+        { kind: 'ol', items: checkAr('OAI-SearchBot أو ChatGPT-User') },
+        { kind: 'note', text: TOOL_NOTE_AR },
+      ],
+    },
+    en: {
+      title: 'What is ChatGPT-User? Why it visits your store, and how it differs from OAI-SearchBot',
+      description:
+        'ChatGPT-User is not an automatic crawler: it opens a page when a user asks for it in a conversation. How it differs from OAI-SearchBot and GPTBot, and what it means when it shows up in your logs.',
+      answer:
+        'ChatGPT-User is the agent ChatGPT uses to open a specific page when a user asks it to during a conversation, or when a custom GPT acts for them. It is not a search crawler that collects pages automatically (that is OAI-SearchBot), nor a training crawler (that is GPTBot). Seeing it in your store’s logs usually means someone asked ChatGPT about you or your product.',
+      blocks: [
+        { kind: 'h2', text: 'Three agents at OpenAI' },
+        {
+          kind: 'ul',
+          items: [
+            'OAI-SearchBot — reads sites automatically so they can appear in ChatGPT search.',
+            'GPTBot — collects content that may be used to train models.',
+            'ChatGPT-User — opens one page at a user’s request, at the moment they ask.',
+          ],
+        },
+        { kind: 'h2', text: 'Does it follow robots.txt?' },
+        {
+          kind: 'p',
+          text: 'OpenAI’s documentation notes that ChatGPT-User visits are initiated by a user, so robots.txt rules may not apply to them. It is also not what decides whether you appear in ChatGPT search — OAI-SearchBot is. If you want to appear, what matters most is that OAI-SearchBot is not blocked.',
+        },
+        { kind: 'h2', text: 'What it means for your store' },
+        {
+          kind: 'p',
+          text: 'When a shopper asks ChatGPT to “compare this product” or “open this page”, ChatGPT-User fetches it and reads what is there right then. A page that reads without JavaScript, with price and availability clear in the HTML and in Product structured data, makes what ChatGPT says about you accurate.',
+        },
+        { kind: 'h2', text: 'How to check your store’s setup' },
+        { kind: 'ol', items: checkEn('OAI-SearchBot or ChatGPT-User') },
+        { kind: 'note', text: TOOL_NOTE_EN },
+      ],
+    },
+  },
 ];

@@ -49,6 +49,14 @@ const OPENAI_SHOPPING = {
   url: 'https://help.openai.com/en/articles/11128490-improving-the-visibility-of-your-store-in-chatgpt-shopping',
 };
 const SCHEMA_PRODUCT = { label: 'Schema.org — Product', url: 'https://schema.org/Product' };
+const GEO_PAPER = {
+  label: 'Aggarwal et al. — GEO: Generative Engine Optimization (arXiv:2311.09735)',
+  url: 'https://arxiv.org/abs/2311.09735',
+};
+const GOOGLE_AI_FEATURES = {
+  label: 'Google Search Central — AI features and your website',
+  url: 'https://developers.google.com/search/docs/appearance/ai-features',
+};
 
 export const GUIDES: readonly Guide[] = [
   {
@@ -374,6 +382,100 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'p',
           text: 'No. Allowing it is a requirement, not a guarantee: ChatGPT still needs to understand your pages (content readable without JavaScript, structured product data) and find a reason to make you the answer. But if it is blocked, ChatGPT search will not name you, however good your store is.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'generative-engine-optimization',
+    published: '2026-11-28',
+    updated: '2026-11-28',
+    sources: [GEO_PAPER, GOOGLE_AI_FEATURES, OPENAI_BOTS, SCHEMA_PRODUCT],
+    ar: {
+      title: 'ما هو GEO (تحسين محرّكات الذكاء الاصطناعي)؟ الدليل العملي للمتاجر',
+      description:
+        'GEO أو Generative Engine Optimization: أن يذكرك ChatGPT وPerplexity وGoogle AI في إجاباتهم. الفرق بينه وبين SEO، والخطوات العملية، وكيف تقيسه بدل أن تخمّنه.',
+      answer:
+        'GEO (Generative Engine Optimization) هو العمل على أن يذكرك ChatGPT وPerplexity وإجابات Google الذكية حين يُسألون عمّا تبيع. يختلف عن SEO في أن النتيجة ليست ترتيباً في قائمة روابط، بل اسمك داخل جوابٍ مكتوب — أو غيابه. ويُسمّى أيضاً AEO (تحسين محرّكات الإجابة) وLLM SEO.',
+      blocks: [
+        { kind: 'h2', text: 'من أين جاء المصطلح' },
+        {
+          kind: 'p',
+          text: 'صاغه بحثٌ أكاديمي نُشر في نوفمبر 2023 بعنوان «GEO: Generative Engine Optimization»، درس كيف تختار محرّكات الإجابة التوليدية ما تقتبسه، وكيف يغيّر شكلُ المحتوى فرصَ اقتباسه.',
+        },
+        { kind: 'h2', text: 'SEO وGEO: ما الذي يتغيّر' },
+        {
+          kind: 'ul',
+          items: [
+            'SEO: يرى الزبون عشرة روابط ويختار. GEO: يقرأ جواباً واحداً، وفيه اسمٌ أو اثنان.',
+            'SEO: تُقاس بالمركز في الصفحة الأولى. GEO: تُقاس بهل ذُكرت، وبأيّ صفة، ومن ذُكر بدلاً منك.',
+            'الأساس واحد: صفحاتٌ تُقرأ، ومحتوى يجيب عن السؤال، وثقةٌ من مواقع أخرى. GEO لا يلغي SEO بل يبني عليه.',
+          ],
+        },
+        { kind: 'h2', text: 'الخطوات العملية لمتجر' },
+        {
+          kind: 'ol',
+          items: [
+            'اسمح لزواحف البحث: OAI-SearchBot (ChatGPT)، وClaude-SearchBot، وPerplexityBot، وGooglebot، وBingbot. منع زواحف التدريب لا يُخفيك، ومنع هذه يُخفيك.',
+            'اجعل صفحاتك تُقرأ بلا JavaScript: الاسم والسعر والوصف في HTML الخام.',
+            'أضف بيانات Product وOffer المنظّمة، بسعرٍ يطابق الصفحة.',
+            'اكتب الجواب في أوّل فقرة: المحرّكات تقتبس فقرات لا صفحات كاملة.',
+            'اسمٌ واحد لعلامتك في كلّ مكان: موقعك، وملفاتك، والأدلة التي تذكرك.',
+            'كن مذكوراً حيث تبحث المحرّكات: مقالات المقارنة، والمراجعات، والنقاشات في مجالك.',
+          ],
+        },
+        { kind: 'h2', text: 'كيف تقيسه بدل أن تخمّنه' },
+        {
+          kind: 'p',
+          text: 'اسأل المحرّكات أسئلة زبونك الحقيقية — «أين أشتري عطراً عربياً في الكويت؟» — وانظر هل ذُكرت، ومن ذُكر بدلاً منك، وما المصادر التي استند إليها الجواب. ثم كرّر القياس أسبوعياً: الإجابات تتغيّر، والتحسّن لا يُرى إلا بالمقارنة.',
+        },
+        {
+          kind: 'note',
+          text: 'هذا ما يفعله AITCHEK: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، والسبب التقني والإصلاح. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'What is Generative Engine Optimization (GEO)? A practical guide for online stores',
+      description:
+        'GEO, or Generative Engine Optimization: getting named by ChatGPT, Perplexity and Google’s AI answers. How it differs from SEO, the practical steps, and how to measure it instead of guessing.',
+      answer:
+        'Generative Engine Optimization (GEO) is the work of getting ChatGPT, Perplexity and Google’s AI answers to name you when they are asked about what you sell. Unlike SEO, the result is not a rank in a list of links but your name inside a written answer — or its absence. It is also called AEO (answer engine optimization) or LLM SEO.',
+      blocks: [
+        { kind: 'h2', text: 'Where the term comes from' },
+        {
+          kind: 'p',
+          text: 'It was coined in an academic paper published in November 2023, “GEO: Generative Engine Optimization”, which studied how generative answer engines choose what to cite, and how the form of content changes its chances of being cited.',
+        },
+        { kind: 'h2', text: 'SEO vs GEO: what changes' },
+        {
+          kind: 'ul',
+          items: [
+            'SEO: the shopper sees ten links and chooses. GEO: they read one answer, with one or two names in it.',
+            'SEO is measured by position on page one. GEO is measured by whether you were named, how, and who was named instead.',
+            'The foundation is the same: readable pages, content that answers the question, and trust from other sites. GEO does not replace SEO; it builds on it.',
+          ],
+        },
+        { kind: 'h2', text: 'Practical steps for a store' },
+        {
+          kind: 'ol',
+          items: [
+            'Allow the search crawlers: OAI-SearchBot (ChatGPT), Claude-SearchBot, PerplexityBot, Googlebot and Bingbot. Blocking training crawlers does not hide you; blocking these does.',
+            'Make your pages readable without JavaScript: name, price and description in the raw HTML.',
+            'Add Product and Offer structured data, with a price that matches the page.',
+            'Put the answer in the first paragraph: engines quote paragraphs, not whole pages.',
+            'Use one name for your brand everywhere: your site, your profiles, and the guides that mention you.',
+            'Be mentioned where engines look: comparison articles, reviews and discussions in your niche.',
+          ],
+        },
+        { kind: 'h2', text: 'How to measure it instead of guessing' },
+        {
+          kind: 'p',
+          text: 'Ask the engines your customers’ real questions — “where can I buy Arabic perfume in Kuwait?” — and look at whether you were named, who was named instead, and which sources the answer relied on. Then repeat it weekly: answers change, and progress only shows by comparison.',
+        },
+        {
+          kind: 'note',
+          text: 'This is what AITCHEK does: it asks ChatGPT and Google AI Mode your customers’ questions, shows the answer verbatim and who was named instead of you, with the technical cause and the fix. The first scan is free.',
         },
       ],
     },

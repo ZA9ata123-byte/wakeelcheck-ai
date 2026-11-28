@@ -8,3 +8,6 @@
 - 2026-11-11 سطر الهيرو يقول صراحةً: أداة تقيس ظهور متجرك في ChatGPT وGoogle AI
 - 2026-11-27 دليل: ما هو OAI-SearchBot؟ — عنوانه يطابق استعلامات Search Console، وزرّه للفاحص المجاني — https://aitchek.online/en/guides/what-is-oai-searchbot
 - 2026-11-27 أدلة الزواحف: GPTBot وClaudeBot وPerplexityBot وGoogle-Extended — صفحة لكلّ سؤال «What is …?» — https://aitchek.online/en/guides/what-is-gptbot
+- 2026-11-28 دليل: ما هو ChatGPT-User؟ (3,600 بحث شهرياً في أمريكا) — https://aitchek.online/en/guides/what-is-chatgpt-user
+- 2026-11-28 دليل: ما هو GEO؟ (GEO 4,400 + AEO 2,400) — https://aitchek.online/en/guides/generative-engine-optimization
+- 2026-11-28 /llms.txt لموقعنا — https://aitchek.online/llms.txt

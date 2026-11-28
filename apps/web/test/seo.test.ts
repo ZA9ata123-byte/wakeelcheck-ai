@@ -88,6 +88,7 @@ test('صفحة لكلّ زاحف يُبحث عنه: العنوان هو السؤ
     ['what-is-claudebot', 'ClaudeBot'],
     ['what-is-perplexitybot', 'PerplexityBot'],
     ['what-is-google-extended', 'Google-Extended'],
+    ['what-is-chatgpt-user', 'ChatGPT-User'],
   ] as const;
   for (const [slug, bot] of cases) {
     const g = guideBySlug(slug);
@@ -108,4 +109,27 @@ test('اسمٌ واحد للكيان: AITCHEK، والأسماء الأخرى ب
     assert.equal(org?.name, 'AITCHEK');
     assert.ok(org?.alternateName?.includes('وكيل تشيك'));
   }
+});
+
+test('دليل GEO: الاسم الذي يُبحث عنه في العنوان، والجواب يعرّفه في أوّل فقرة', async () => {
+  const { guideBySlug, guideCta } = await import('../lib/guides');
+  const g = guideBySlug('generative-engine-optimization');
+  assert.ok(g);
+  assert.match(g.en.title, /Generative Engine Optimization/);
+  assert.match(g.en.title, /GEO/);
+  assert.match(g.ar.title, /GEO/);
+  for (const lang of ['ar', 'en'] as const) assert.match(g[lang].answer, /ChatGPT/);
+  assert.equal(guideCta(g, 'en'), '/en', 'يقود إلى الفحص: هو قياس GEO');
+  assert.ok(g.sources.some((s) => s.url.includes('arxiv.org')), 'مصدر المصطلح');
+});
+
+test('llms.txt: اسمٌ واحد، ووصف، وكلّ دليلٍ وأداةٍ برابطه المطلق', async () => {
+  const { llmsTxt } = await import('../lib/llms');
+  const { GUIDES, guidePath } = await import('../lib/guides');
+  const text = llmsTxt();
+  assert.ok(text.startsWith('# AITCHEK\n'), 'عنوانٌ واحد في أوّل سطر');
+  assert.match(text, /^> /m, 'ملخّص');
+  for (const g of GUIDES) assert.ok(text.includes(`${SITE}${guidePath(g.slug, 'en')}`), g.slug);
+  assert.ok(text.includes(`${SITE}/en/tools/ai-crawlers`));
+  assert.doesNotMatch(text, /WakeelCheck/);
 });

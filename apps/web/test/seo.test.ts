@@ -224,3 +224,17 @@ test('الخريطة: تاريخ التعديل الحقيقي لكلّ صفحة
   }
   assert.ok(entries.every((e) => new Date(e.lastModified).getTime() < later.getTime()), 'لا صفحة بتاريخ اليوم');
 });
+
+test('دليل التجارة بالوكلاء: البروتوكولات الثلاثة بأسمائها، وكلٌّ بمصدر صاحبه', async () => {
+  const { guideBySlug } = await import('../lib/guides');
+  const g = guideBySlug('agentic-commerce');
+  assert.ok(g);
+  assert.match(g.en.title, /agentic commerce/i);
+  for (const lang of ['ar', 'en'] as const) {
+    const all = JSON.stringify(g[lang]);
+    for (const p of ['ACP', 'UCP', 'AP2']) assert.ok(all.includes(p), `${lang} ${p}`);
+  }
+  for (const host of ['openai.com', 'stripe.com', 'developers.google.com', 'cloud.google.com']) {
+    assert.ok(g.sources.some((s) => s.url.includes(host)), host);
+  }
+});

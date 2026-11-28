@@ -57,6 +57,10 @@ const SHOPIFY_ROBOTS = { label: 'Shopify Dev — Customize robots.txt (robots.tx
 const SHOPIFY_AGENTIC = { label: 'Shopify — Agentic commerce momentum (Agentic Storefronts)', url: 'https://shopify.com/news/agentic-commerce-momentum' };
 const SALLA_SEO = { label: 'Salla Help Center — Improve your store’s SEO', url: 'https://help.salla.sa/en/article/improve-store-seo/gmzx0xblr3ajerkciyoxke1e' };
 const SALLA_GSC = { label: 'مركز مساعدة سلة — تحسين ظهور متجرك عبر Google Search Console', url: 'https://help.salla.sa/article/820644222' };
+const OPENAI_INSTANT = { label: 'OpenAI — Buy it in ChatGPT: Instant Checkout and the Agentic Commerce Protocol', url: 'https://openai.com/index/buy-it-in-chatgpt/' };
+const STRIPE_ACP = { label: 'Stripe — Instant Checkout in ChatGPT and the Agentic Commerce Protocol', url: 'https://stripe.com/newsroom/news/stripe-openai-instant-checkout' };
+const GOOGLE_UCP = { label: 'Google Developers — Universal Commerce Protocol', url: 'https://developers.google.com/merchant/ucp' };
+const GOOGLE_AP2 = { label: 'Google Cloud — Announcing the Agent Payments Protocol (AP2)', url: 'https://cloud.google.com/blog/products/ai-machine-learning/announcing-agents-to-payments-ap2-protocol' };
 const PROFOUND_PRICING = { label: 'Profound — Pricing', url: 'https://www.tryprofound.com/pricing' };
 const PROFOUND_CHANGE = {
   label: 'eclincher — Profound alternatives after Profound’s pricing change',
@@ -393,6 +397,94 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'p',
           text: 'No. Allowing it is a requirement, not a guarantee: ChatGPT still needs to understand your pages (content readable without JavaScript, structured product data) and find a reason to make you the answer. But if it is blocked, ChatGPT search will not name you, however good your store is.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'agentic-commerce',
+    published: '2026-11-28',
+    updated: '2026-11-28',
+    sources: [OPENAI_INSTANT, STRIPE_ACP, GOOGLE_UCP, GOOGLE_AP2, SHOPIFY_AGENTIC],
+    ar: {
+      title: 'ما هي التجارة بالوكلاء (Agentic Commerce)؟ ACP وUCP وAP2 للمتاجر (2026)',
+      description:
+        'حين يشتري المساعد الذكي بدل الزبون: ما هي بروتوكولات ACP (OpenAI وStripe) وUCP وAP2 (Google)، وأين تعمل اليوم، وما الذي يُعدّه متجرك من الآن.',
+      answer:
+        'التجارة بالوكلاء أن يبحث المساعد الذكي — ChatGPT أو Gemini أو AI Mode — عن المنتج ويقارن ويُتمّ الشراء نيابةً عن الزبون. ولها ثلاثة بروتوكولات مفتوحة: ACP من OpenAI وStripe للشراء داخل ChatGPT، وUCP من Google للشراء في AI Mode وGemini، وAP2 من Google لإثبات ما أذن به المستخدم في الدفع. وأغلبها اليوم لتجّار الولايات المتحدة.',
+      blocks: [
+        { kind: 'h2', text: 'البروتوكولات الثلاثة' },
+        {
+          kind: 'ul',
+          items: [
+            'ACP (Agentic Commerce Protocol) — أعلنته OpenAI مع Stripe في سبتمبر 2025 مع «Instant Checkout» في ChatGPT. ينقل الطلب من ChatGPT إلى نظام التاجر، ويبقى التاجر من يقبل الطلب ويقبض ويشحن.',
+            'UCP (Universal Commerce Protocol) — من Google، يتيح الشراء المباشر في AI Mode وتطبيق Gemini، والتاجر يبقى البائع المسجّل. وتقول Google إن الميزة متاحة لتجّار مختارين في الولايات المتحدة حالياً.',
+            'AP2 (Agent Payments Protocol) — من Google في سبتمبر 2025: «تفويضات» موقّعة رقمياً تثبت ما أذن به المستخدم للوكيل أن يشتريه، ليُحاسَب كلّ طرف على ما فعل.',
+          ],
+        },
+        { kind: 'note', text: 'الإعلانات تتطوّر بسرعة: تقارير مارس 2026 قالت إن تكامل Shopify مع ChatGPT صار يُتمّ الشراء في متجر التاجر لا داخل المحادثة. راجع المصادر أسفل الصفحة قبل أن تبني عليها.' },
+        { kind: 'h2', text: 'ماذا يعني لمتجرك' },
+        {
+          kind: 'p',
+          text: 'قبل أن يشتري الوكيل، عليه أن يجد منتجك ويفهمه ويختاره. والشراء نفسه آخر خطوة؛ والخطوات قبله هي ما يملكه التاجر اليوم، أينما كان بلده.',
+        },
+        {
+          kind: 'ol',
+          items: [
+            'بيانات منتجٍ يقرؤها الوكيل: الاسم والسعر والعملة والتوفّر والشحن، في بيانات Product المنظّمة وفي كتالوج المنصّة (Shopify Catalog، أو Google Merchant Center لـUCP).',
+            'صفحاتٌ تُقرأ: لا تحظر زواحف البحث (OAI-SearchBot وGooglebot)، واجعل المحتوى نصّاً لا JavaScript وحده.',
+            'أن تكون الجواب: الوكيل يقارن، ويختار من يذكره الويب ويثق به. متجرٌ لا يُذكر لا يُشترى منه.',
+          ],
+        },
+        { kind: 'h2', text: 'وفي العالم العربي؟' },
+        {
+          kind: 'p',
+          text: 'الشراء المباشر عبر هذه البروتوكولات ما زال في أغلبه لتجّار الولايات المتحدة. لكن البحث بالوكيل يعمل اليوم في كلّ مكان: زبونٌ في الرياض يسأل ChatGPT «أين أشتري…؟» فيذكر متجراً أو اثنين. من يُذكر الآن هو من سيُشترى منه حين يصل الشراء المباشر.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK يقيس هذه الخطوة: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، ويفحص بيانات منتجك وزواحف البحث. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'What is agentic commerce? ACP, UCP and AP2 explained for online stores (2026)',
+      description:
+        'When the AI assistant buys for the shopper: what the ACP (OpenAI and Stripe), UCP and AP2 (Google) protocols are, where they work today, and what your store should prepare now.',
+      answer:
+        'Agentic commerce is when an AI assistant — ChatGPT, Gemini or AI Mode — finds a product, compares options and completes the purchase on the shopper’s behalf. It has three open protocols: ACP from OpenAI and Stripe for buying inside ChatGPT, UCP from Google for buying in AI Mode and Gemini, and AP2 from Google for proving what a user authorized an agent to pay for. Most of it is limited to US merchants today.',
+      blocks: [
+        { kind: 'h2', text: 'The three protocols' },
+        {
+          kind: 'ul',
+          items: [
+            'ACP (Agentic Commerce Protocol) — announced by OpenAI with Stripe in September 2025, alongside Instant Checkout in ChatGPT. It passes the order from ChatGPT to the merchant’s systems; the merchant still accepts the order, charges and fulfils it.',
+            'UCP (Universal Commerce Protocol) — from Google, enabling direct purchases in AI Mode and the Gemini app, with the merchant staying merchant of record. Google says the checkout feature is available to select US merchants for now.',
+            'AP2 (Agent Payments Protocol) — from Google in September 2025: cryptographically signed “mandates” that prove what a user authorized an agent to buy, so each party is accountable for what it did.',
+          ],
+        },
+        { kind: 'note', text: 'These announcements move fast: reports in March 2026 said Shopify’s ChatGPT integration now completes purchases on the merchant’s own store rather than inside the chat. Check the sources at the bottom before building on them.' },
+        { kind: 'h2', text: 'What it means for your store' },
+        {
+          kind: 'p',
+          text: 'Before an agent can buy, it has to find your product, understand it and choose it. The purchase is the last step; the steps before it are what any merchant controls today, wherever they are.',
+        },
+        {
+          kind: 'ol',
+          items: [
+            'Product data an agent can read: name, price, currency, availability and shipping, in Product structured data and in your platform’s catalog (Shopify Catalog, or Google Merchant Center for UCP).',
+            'Readable pages: do not block search crawlers (OAI-SearchBot, Googlebot), and keep content as text, not only JavaScript.',
+            'Being the answer: the agent compares, and picks who the web names and trusts. A store that is not named is not bought from.',
+          ],
+        },
+        { kind: 'h2', text: 'Outside the US?' },
+        {
+          kind: 'p',
+          text: 'Direct purchase through these protocols is still mostly for US merchants. But agent-led search already works everywhere: a shopper in Dubai asks ChatGPT “where can I buy…?” and it names one or two stores. Whoever is named now is who will be bought from when direct purchase arrives.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK measures that step: it asks ChatGPT and Google AI Mode your customers’ questions, shows the answer verbatim and who was named instead of you, and checks your product data and search crawlers. The first scan is free.',
         },
       ],
     },

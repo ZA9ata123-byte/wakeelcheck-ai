@@ -3,8 +3,8 @@ import Partners from '@/components/Partners';
 import { alternatesFor } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'برنامج الشركاء — AITCHEK',
-  description: 'اربح عمولة من كلّ مبيعةٍ تأتي عبر رابطك. برنامج شركاء AITCHEK عبر Creem، مجاناً.',
+  title: 'برنامج التسويق بالعمولة — 25٪ عمولة | AITCHEK',
+  description: 'برنامج تسويق بالعمولة (أفلييت) لأدوات الظهور في ChatGPT وGoogle AI: اربح 25٪ من كلّ مبيعةٍ عبر رابطك. انضمام مجاني عبر Creem، ولوحة أرباح، وسحب بتحويل بنكي.',
   alternates: alternatesFor({ ar: '/partners', en: '/en/partners' }, 'ar'),
 };
 

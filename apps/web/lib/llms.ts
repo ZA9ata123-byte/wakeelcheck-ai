@@ -44,6 +44,7 @@ export function llmsTxt(): string {
     '',
     `- [AITCHEK — AI visibility scan](${SITE}/en): free scan of a store in ChatGPT and Google AI Mode`,
     `- [AI crawler checker](${SITE}/en/tools/ai-crawlers): free tool that reads a site’s robots.txt and lists which AI search and training crawlers are allowed`,
+    `- [llms.txt checker and generator](${SITE}/en/tools/llms-txt): free tool that checks a site’s llms.txt against the llmstxt.org format and generates one`,
     '',
     '## Guides',
     '',

@@ -60,6 +60,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <nav className="footer-links" aria-label={nav.terms}>
             <a href={guidesOf(lang)}>{NAV[lang].guides}</a>
             <a href={lang === 'ar' ? '/tools/ai-crawlers' : '/en/tools/ai-crawlers'}>{NAV[lang].tool}</a>
+            <a href={lang === 'ar' ? '/tools/llms-txt' : '/en/tools/llms-txt'}>{lang === 'ar' ? 'فاحص llms.txt' : 'llms.txt checker'}</a>
             {(['terms', 'privacy', 'refund'] as const).map((k) => (
               <a key={k} href={legalOf(lang, k)}>
                 {nav[k]}

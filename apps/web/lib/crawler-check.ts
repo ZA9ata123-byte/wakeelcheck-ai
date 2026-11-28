@@ -116,7 +116,7 @@ export interface CrawlerCheckDeps {
 
 export const CRAWLER_CHECKS_PER_HOUR = 30;
 
-function clientIp(req: Request): string {
+export function clientIp(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for');
   return forwarded?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || '0.0.0.0';
 }

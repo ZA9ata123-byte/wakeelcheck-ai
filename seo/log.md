@@ -11,3 +11,4 @@
 - 2026-11-28 دليل: ما هو ChatGPT-User؟ (3,600 بحث شهرياً في أمريكا) — https://aitchek.online/en/guides/what-is-chatgpt-user
 - 2026-11-28 دليل: ما هو GEO؟ (GEO 4,400 + AEO 2,400) — https://aitchek.online/en/guides/generative-engine-optimization
 - 2026-11-28 /llms.txt لموقعنا — https://aitchek.online/llms.txt
+- 2026-11-28 أداة مجانية 2: فاحص ومولّد llms.txt («llms.txt» 3,600 + «llms.txt generator» 390) — https://aitchek.online/en/tools/llms-txt

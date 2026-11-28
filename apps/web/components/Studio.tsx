@@ -506,6 +506,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
           <nav className="footer-links" aria-label={legalNav[locale].terms}>
             <a href={ar ? '/guides' : '/en/guides'}>{ar ? 'الأدلة' : 'Guides'}</a>
             <a href={ar ? '/tools/ai-crawlers' : '/en/tools/ai-crawlers'}>{ar ? 'فاحص زواحف الذكاء الاصطناعي' : 'AI crawler checker'}</a>
+            <a href={ar ? '/tools/llms-txt' : '/en/tools/llms-txt'}>{ar ? 'فاحص llms.txt' : 'llms.txt checker'}</a>
             {(['terms', 'privacy', 'refund'] as const).map((k) => (
               <a key={k} href={ar ? `/${k}` : `/en/${k}`}>
                 {legalNav[locale][k]}

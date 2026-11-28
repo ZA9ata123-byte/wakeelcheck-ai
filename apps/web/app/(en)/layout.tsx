@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import LangHint from '@/components/LangHint';
+import AffiliateCapture from '@/components/AffiliateCapture';
 import '../globals.css';
 import { PAGES, SEO_DESCRIPTION, SITE, alternatesFor } from '@/lib/seo';
 
@@ -54,6 +55,7 @@ export default function EnglishLayout({ children }: { children: React.ReactNode 
         {children}
         {/* زيارات بلا ملفات تعريف — لا موافقة مطلوبة ولا بيانات شخصية. */}
         <LangHint lang="en" />
+        <AffiliateCapture />
         <Analytics />
       </body>
     </html>

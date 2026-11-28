@@ -39,6 +39,7 @@ export const PAGES: readonly { ar: string; en: string; priority: number; updated
   { ar: '/guides', en: '/en/guides', priority: 0.8, updated: GUIDES.map((g) => g.updated).sort().at(-1) ?? '2026-11-11' },
   ...GUIDES.map((g) => ({ ar: guidePath(g.slug, 'ar'), en: guidePath(g.slug, 'en'), priority: 0.8, updated: g.updated })),
   { ar: '/about', en: '/en/about', priority: 0.5, updated: '2026-11-28' },
+  { ar: '/partners', en: '/en/partners', priority: 0.5, updated: '2026-11-28' },
   { ar: '/terms', en: '/en/terms', priority: 0.3, updated: '2026-11-28' },
   { ar: '/privacy', en: '/en/privacy', priority: 0.3, updated: '2026-11-28' },
   { ar: '/refund', en: '/en/refund', priority: 0.3, updated: '2026-11-28' },

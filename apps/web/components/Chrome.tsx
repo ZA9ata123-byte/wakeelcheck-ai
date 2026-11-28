@@ -63,6 +63,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
             <a href={lang === 'ar' ? '/tools/llms-txt' : '/en/tools/llms-txt'}>{lang === 'ar' ? 'فاحص llms.txt' : 'llms.txt checker'}</a>
             <a href={lang === 'ar' ? '/tools/robots-txt-generator' : '/en/tools/robots-txt-generator'}>{lang === 'ar' ? 'مولّد robots.txt' : 'robots.txt generator'}</a>
             <a href={lang === 'ar' ? '/about' : '/en/about'}>{lang === 'ar' ? 'من نحن' : 'About'}</a>
+            <a href={lang === 'ar' ? '/partners' : '/en/partners'}>{lang === 'ar' ? 'الشركاء' : 'Partners'}</a>
             {(['terms', 'privacy', 'refund'] as const).map((k) => (
               <a key={k} href={legalOf(lang, k)}>
                 {nav[k]}

@@ -21,6 +21,7 @@ import { pickCause } from '@/lib/cause';
 import { useTurnstile } from '@/components/turnstile';
 import { SUPPORT_EMAIL, legalNav } from '@/lib/legal-copy';
 import { waitlistHref } from '@/lib/waitlist';
+import { REF_KEY, withCreemRef } from '@/lib/affiliate';
 import { CREEM_PORTAL } from '@/lib/creem-public';
 
 // ── الأيقونات: مسارات الحزمة نفسها ─────────────────────────────
@@ -393,7 +394,13 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
         const res = await fetch(`/api/billing/creem/checkout?${q.toString()}`);
         const body = (await res.json().catch(() => null)) as { url?: unknown } | null;
         if (res.ok && typeof body?.url === 'string') {
-          window.location.href = body.url;
+          let ref: string | null = null;
+          try {
+            ref = localStorage.getItem(REF_KEY);
+          } catch {
+            ref = null;
+          }
+          window.location.href = withCreemRef(body.url, ref);
           return;
         }
       } catch {
@@ -509,6 +516,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             <a href={ar ? '/tools/llms-txt' : '/en/tools/llms-txt'}>{ar ? 'فاحص llms.txt' : 'llms.txt checker'}</a>
             <a href={ar ? '/tools/robots-txt-generator' : '/en/tools/robots-txt-generator'}>{ar ? 'مولّد robots.txt' : 'robots.txt generator'}</a>
             <a href={ar ? '/about' : '/en/about'}>{ar ? 'من نحن' : 'About'}</a>
+            <a href={ar ? '/partners' : '/en/partners'}>{ar ? 'الشركاء' : 'Partners'}</a>
             {(['terms', 'privacy', 'refund'] as const).map((k) => (
               <a key={k} href={ar ? `/${k}` : `/en/${k}`}>
                 {legalNav[locale][k]}

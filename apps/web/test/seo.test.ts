@@ -131,5 +131,6 @@ test('llms.txt: اسمٌ واحد، ووصف، وكلّ دليلٍ وأداةٍ 
   assert.match(text, /^> /m, 'ملخّص');
   for (const g of GUIDES) assert.ok(text.includes(`${SITE}${guidePath(g.slug, 'en')}`), g.slug);
   assert.ok(text.includes(`${SITE}/en/tools/ai-crawlers`));
-  assert.doesNotMatch(text, /WakeelCheck/);
+  assert.doesNotMatch(text, /WakeelCheck|Lemon Squeezy|days free/, 'لا اسمٌ قديم ولا منصّة مغلقة ولا تجربة مجانية انتهت');
+  assert.match(text, /\$1 \(monthly\)/, 'السعر كما في صفحة الأسعار');
 });

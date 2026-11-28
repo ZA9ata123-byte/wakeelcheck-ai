@@ -26,8 +26,8 @@ export const legalNav = {
   en: { terms: 'Terms', privacy: 'Privacy', refund: 'Refunds', manage: 'Manage or cancel subscription', contact: 'Contact', back: 'Back to home' },
 } as const;
 
-const AR_UPDATED = 'آخر تحديث: 9 نوفمبر 2026';
-const EN_UPDATED = 'Last updated: November 9, 2026';
+const AR_UPDATED = 'آخر تحديث: 28 نوفمبر 2026';
+const EN_UPDATED = 'Last updated: November 28, 2026';
 
 export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
   ar: {
@@ -59,7 +59,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
         {
           h: 'الاشتراك والدفع',
           p: [
-            'الاشتراك في المتابعة الأسبوعية بـ39 دولاراً شهرياً أو 390 دولاراً سنوياً، وأول 14 يوماً مجاناً. تتولّى مزوّدة الدفع عملية الدفع بصفتها البائع المسجّل (Merchant of Record)، وتحتسب الضرائب المستحقّة وتصدر الإيصالات. يظهر اسمها في صفحة الدفع وفي الإيصال.',
+            'الاشتراك في المتابعة الأسبوعية بـ39 دولاراً شهرياً أو 390 دولاراً سنوياً. وتبدأ بتجربة 14 يوماً بدولار واحد للشهري و10 دولارات للسنوي. تتولّى مزوّدة الدفع عملية الدفع بصفتها البائع المسجّل (Merchant of Record)، وتحتسب الضرائب المستحقّة وتصدر الإيصالات. يظهر اسمها في صفحة الدفع وفي الإيصال.',
             'يتجدّد الاشتراك تلقائياً في نهاية كلّ فترة (شهر أو سنة)، ويمكنك إلغاؤه في أيّ وقت من رابط إدارة الاشتراك في إيصال الدفع؛ وتبقى الخدمة متاحةً حتى نهاية الفترة المدفوعة.',
           ],
         },
@@ -126,12 +126,12 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
       sections: [
         {
           h: 'التجربة المجانية',
-          p: ['أول 14 يوماً من الاشتراك مجانية. ألغِ قبل نهايتها ولن يُخصم منك شيء.'],
+          p: ['أول 14 يوماً تجربة: بدولار واحد للشهري و10 دولارات للسنوي، تُدفع عند الاشتراك ولا تُسترجع. ألغِ قبل نهايتها ولن يُخصم منك السعر الكامل.'],
         },
         {
           h: 'استرجاع أوّل دفعة',
           p: [
-            `إن دُفع اشتراكك ولم تجد فيه ما توقّعت، راسلنا على ${SUPPORT_EMAIL} خلال 14 يوماً من أوّل خصم، ونعيد المبلغ كاملاً بلا أسئلة.`,
+            `إن دُفع اشتراكك ولم تجد فيه ما توقّعت، راسلنا على ${SUPPORT_EMAIL} خلال 14 يوماً من أوّل خصمٍ بالسعر الكامل بعد التجربة، ونعيد المبلغ كاملاً بلا أسئلة.`,
           ],
         },
         {
@@ -176,7 +176,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
         {
           h: 'Subscription and payment',
           p: [
-            'Weekly monitoring costs $39 per month or $390 per year, with the first 14 days free. Payments are handled by our payment provider as Merchant of Record, which calculates applicable taxes and issues receipts. Its name appears on the checkout page and on your receipt.',
+            'Weekly monitoring costs $39 per month or $390 per year. It starts with a 14-day trial for $1 (monthly) or $10 (yearly). Payments are handled by our payment provider as Merchant of Record, which calculates applicable taxes and issues receipts. Its name appears on the checkout page and on your receipt.',
             'The subscription renews at the end of each period (month or year). You can cancel at any time from the subscription management link in your payment receipt; the service stays active until the end of the paid period.',
           ],
         },
@@ -243,12 +243,12 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
       sections: [
         {
           h: 'Free trial',
-          p: ['The first 14 days of your subscription are free. Cancel before they end and you will not be charged.'],
+          p: ['Your first 14 days are a trial: $1 for the monthly plan and $10 for the yearly plan, paid when you subscribe and not refundable. Cancel before they end and you will not be charged the full price.'],
         },
         {
           h: 'Refund of your first payment',
           p: [
-            `If you were charged and the service is not what you expected, email ${SUPPORT_EMAIL} within 14 days of your first charge and we will refund it in full, no questions asked.`,
+            `If you were charged and the service is not what you expected, email ${SUPPORT_EMAIL} within 14 days of your first full-price charge after the trial and we will refund it in full, no questions asked.`,
           ],
         },
         {

@@ -53,6 +53,13 @@ const GEO_PAPER = {
   label: 'Aggarwal et al. — GEO: Generative Engine Optimization (arXiv:2311.09735)',
   url: 'https://arxiv.org/abs/2311.09735',
 };
+const PROFOUND_PRICING = { label: 'Profound — Pricing', url: 'https://www.tryprofound.com/pricing' };
+const PROFOUND_CHANGE = {
+  label: 'eclincher — Profound alternatives after Profound’s pricing change',
+  url: 'https://www.eclincher.com/articles/profound-alternatives-8-ai-visibility-tools-after-profounds-pricing-change',
+};
+const PEEC_PRICING = { label: 'Peec AI — Pricing', url: 'https://peec.ai/pricing' };
+const OTTERLY_PRICING = { label: 'Otterly.AI — Plans and pricing', url: 'https://help.otterly.ai/pricing-of-otterlyai' };
 const GOOGLE_AI_FEATURES = {
   label: 'Google Search Central — AI features and your website',
   url: 'https://developers.google.com/search/docs/appearance/ai-features',
@@ -382,6 +389,98 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'p',
           text: 'No. Allowing it is a requirement, not a guarantee: ChatGPT still needs to understand your pages (content readable without JavaScript, structured product data) and find a reason to make you the answer. But if it is blocked, ChatGPT search will not name you, however good your store is.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'ai-visibility-tools-compared',
+    published: '2026-11-28',
+    updated: '2026-11-28',
+    sources: [PROFOUND_PRICING, PROFOUND_CHANGE, PEEC_PRICING, OTTERLY_PRICING],
+    ar: {
+      title: 'Profound وPeec AI وOtterly وAITCHEK: مقارنة أدوات قياس الظهور في الذكاء الاصطناعي للمتاجر (2026)',
+      description:
+        'مقارنة صادقة لأدوات قياس ظهورك في ChatGPT وGoogle AI: الأسعار المعلنة في نوفمبر 2026، وعدد الأسئلة، ولمن تصلح كلّ أداة — ومتى لا نكون نحن الخيار الأنسب.',
+      answer:
+        'لفرقٍ تسويقية تريد مئات الأسئلة ولوحات للعملاء: Peec AI (من 95$ شهرياً لـ50 سؤالاً) أو Otterly (من 29$ لـ15 سؤالاً). وللشركات الكبيرة: Profound بعرض سعرٍ خاص. ولمتجرٍ واحد يريد أن يرى الجواب حرفياً، بالعربية أو الإنجليزية، مع السبب التقني والإصلاح: AITCHEK بـ39$ شهرياً وفحصٍ أوّل مجاني.',
+      blocks: [
+        { kind: 'h2', text: 'الأسعار كما أُعلنت في نوفمبر 2026' },
+        {
+          kind: 'ul',
+          items: [
+            'Otterly.AI — Lite 29$ شهرياً (15 سؤالاً)، وStandard 189$ (100 سؤال)، وPremium أعلى منه. Google AI Mode وGemini إضافةٌ مدفوعة.',
+            'Peec AI — Starter 95$ شهرياً (50 سؤالاً)، وPro 245$ (150)، وAdvanced 495$ (350). ثلاثة محرّكات في الخطط العادية، وPerplexity إضافة.',
+            'Profound — حذفت خطّتيها الذاتيتين (99$ و399$) في سبتمبر 2026 حسب تقارير منشورة؛ والأسعار الآن بعرضٍ من فريق المبيعات.',
+            'AITCHEK — فحصٌ أوّل مجاني بلا تسجيل. والمتابعة 39$ شهرياً أو 390$ سنوياً: متجرٌ واحد، 3 أسئلة على 4 محرّكات كلّ أسبوع، ونشرة بالبريد.',
+          ],
+        },
+        { kind: 'note', text: 'الأسعار تتغيّر: راجع صفحة كلّ أداة قبل الشراء. الروابط في المصادر أسفل الصفحة.' },
+        { kind: 'h2', text: 'متى تختار غيرنا' },
+        {
+          kind: 'ul',
+          items: [
+            'إن كنت تتابع عشرات أو مئات الأسئلة: نحن نتابع 3 أسئلة لكلّ متجر — أقلّ بكثير من Peec وOtterly.',
+            'إن كنت وكالةً تدير عملاء كثيرين: لا نقدّم لوحات وكالات ولا واجهة برمجة بعد.',
+            'إن كنت شركة كبيرة تريد تقارير مخصّصة وفريق دعم: هذا ما تبيعه Profound.',
+          ],
+        },
+        { kind: 'h2', text: 'متى نكون الأنسب' },
+        {
+          kind: 'ul',
+          items: [
+            'متجرٌ عربي أو خليجي أو مغاربي: نسأل بلغة متجرك ومن بلده، والواجهة والتقرير بالعربية كاملين.',
+            'تريد الدليل لا الرقم: نعرض جواب ChatGPT وGoogle AI Mode حرفياً، ومن ذُكر بدلاً منك.',
+            'تريد أن تعرف لماذا: نفحص الزواحف المسموحة وبيانات المنتج واتّساق الأسعار، ونعطيك الإصلاح جاهزاً.',
+            'تريد أن تجرّب قبل أن تدفع: الفحص الأوّل مجاني، والتجربة 14 يوماً بدولار.',
+          ],
+        },
+        {
+          kind: 'p',
+          text: 'كتبنا هذه المقارنة ونحن طرفٌ فيها، فاعتمدنا ما أعلنته كلّ أداة عن نفسها وذكرنا مصدره، وقلنا أين نقصر.',
+        },
+      ],
+    },
+    en: {
+      title: 'Profound vs Peec AI vs Otterly vs AITCHEK: AI visibility tools for online stores compared (2026)',
+      description:
+        'An honest comparison of tools that measure your visibility in ChatGPT and Google AI: prices as published in November 2026, prompt limits, who each tool fits — and when we are not the right choice.',
+      answer:
+        'For marketing teams that want hundreds of prompts and client dashboards: Peec AI (from $95/month for 50 prompts) or Otterly (from $29 for 15 prompts). For large companies: Profound, priced by quote. For a single store that wants to see the answer verbatim, in Arabic or English, with the technical cause and the fix: AITCHEK at $39/month with a free first scan.',
+      blocks: [
+        { kind: 'h2', text: 'Prices as published in November 2026' },
+        {
+          kind: 'ul',
+          items: [
+            'Otterly.AI — Lite $29/month (15 prompts), Standard $189 (100 prompts), Premium above that. Google AI Mode and Gemini are paid add-ons.',
+            'Peec AI — Starter $95/month (50 prompts), Pro $245 (150), Advanced $495 (350). Three engines on standard plans; Perplexity is an add-on.',
+            'Profound — removed its self-serve plans ($99 and $399) in September 2026 according to published reports; pricing is now by quote from sales.',
+            'AITCHEK — free first scan with no signup. Monitoring is $39/month or $390/year: one store, 3 questions across 4 engines every week, and an email digest.',
+          ],
+        },
+        { kind: 'note', text: 'Prices change: check each tool’s page before buying. Links are in the sources at the bottom of this page.' },
+        { kind: 'h2', text: 'When to choose someone else' },
+        {
+          kind: 'ul',
+          items: [
+            'If you track dozens or hundreds of prompts: we track 3 questions per store — far fewer than Peec or Otterly.',
+            'If you are an agency running many clients: we do not offer agency dashboards or an API yet.',
+            'If you are a large company that wants custom reporting and a support team: that is what Profound sells.',
+          ],
+        },
+        { kind: 'h2', text: 'When we are the best fit' },
+        {
+          kind: 'ul',
+          items: [
+            'An Arabic, Gulf or Maghreb store: we ask in your store’s language and from its country, and the whole interface and report are in Arabic.',
+            'You want the evidence, not a score: we show the ChatGPT and Google AI Mode answer verbatim, and who was named instead of you.',
+            'You want to know why: we check which crawlers are allowed, your product data and price consistency, and give you the fix ready to paste.',
+            'You want to try before you pay: the first scan is free, and the trial is 14 days for $1.',
+          ],
+        },
+        {
+          kind: 'p',
+          text: 'We wrote this comparison as one of the tools in it, so we relied on what each tool publishes about itself, cited the source, and said where we fall short.',
         },
       ],
     },

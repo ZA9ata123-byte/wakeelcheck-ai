@@ -134,3 +134,22 @@ test('llms.txt: اسمٌ واحد، ووصف، وكلّ دليلٍ وأداةٍ 
   assert.doesNotMatch(text, /WakeelCheck|Lemon Squeezy|days free/, 'لا اسمٌ قديم ولا منصّة مغلقة ولا تجربة مجانية انتهت');
   assert.match(text, /\$1 \(monthly\)/, 'السعر كما في صفحة الأسعار');
 });
+
+test('صفحة المقارنة: أسماء المنافسين في العنوان، ومصادرها صفحات أسعارهم، وتاريخٌ لأنّ الأسعار تتغيّر', async () => {
+  const { guideBySlug } = await import('../lib/guides');
+  const g = guideBySlug('ai-visibility-tools-compared');
+  assert.ok(g);
+  for (const name of ['Profound', 'Peec AI', 'Otterly']) {
+    assert.ok(g.en.title.includes(name), name);
+    assert.ok(g.ar.title.includes(name), name);
+  }
+  for (const host of ['tryprofound.com', 'peec.ai', 'otterly.ai']) {
+    assert.ok(g.sources.some((s) => s.url.includes(host)), host);
+  }
+  for (const lang of ['ar', 'en'] as const) {
+    const all = JSON.stringify(g[lang]);
+    assert.match(all, /2026/, 'تاريخ الأسعار');
+    // الصدق: نقول ما ينقصنا، لا ما نتفوّق فيه وحده.
+    assert.match(all, lang === 'ar' ? /أقلّ|لا نقدّم/ : /fewer|do not offer/);
+  }
+});

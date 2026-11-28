@@ -153,6 +153,8 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
 
   const [page, setPage] = useState<Page>('home');
   const [input, setInput] = useState('');
+  // رابط المتجر في بطاقة الأسعار — للاشتراك بلا فحصٍ قبله.
+  const [storeInput, setStoreInput] = useState('');
   const [domainError, setDomainError] = useState('');
   const [domain, setDomain] = useState('');
   const [step, setStep] = useState(0);
@@ -379,10 +381,11 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
   // الدفع عبر Creem؛ وإن لم يُضبط بعد (503) أو تعطّل، فقائمة الانتظار — lib/waitlist.ts.
   const subscribe = useCallback(
     async (plan: 'monthly' | 'yearly' = 'monthly') => {
-      const target = scan?.profile?.domain ?? (domain !== '' && domain !== '…' ? domain : null);
+      const known = scan?.profile?.domain ?? (domain !== '' && domain !== '…' ? domain : null);
+      const target = known ?? cleanDomain(storeInput) ?? cleanDomain(input);
       if (target === null) {
-        toast(t.scanFirst);
-        goSection('top');
+        toast(t.storeFirst);
+        document.getElementById('store-domain')?.focus();
         return;
       }
       try {
@@ -398,7 +401,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
       }
       window.location.href = waitlistHref(locale, target, plan);
     },
-    [domain, goSection, locale, scan, t, toast]
+    [domain, input, locale, scan, storeInput, t, toast]
   );
 
   // ── مشتقّات التقرير ──────────────────────────────────────────
@@ -702,6 +705,31 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             <div className="price-number">$39</div>
             <span className="micro">{t.paidUnit}</span>
             <p>{t.paidDesc}</p>
+            {scan?.profile?.domain ?? (domain !== '' && domain !== '…' ? domain : null) ? (
+              <p className="micro store-for">
+                {t.storeFor} <bdi>{scan?.profile?.domain ?? domain}</bdi>
+              </p>
+            ) : (
+              <div className="store-field">
+                <label htmlFor="store-domain">{t.storeLabel}</label>
+                <input
+                  id="store-domain"
+                  type="text"
+                  inputMode="url"
+                  autoComplete="url"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={253}
+                  dir="ltr"
+                  value={storeInput}
+                  onChange={(e) => setStoreInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') void subscribe('monthly');
+                  }}
+                  placeholder="yourstore.com"
+                />
+              </div>
+            )}
             <button className="button primary" onClick={() => void subscribe('monthly')}>
               {t.subscribe}
               {arrow}

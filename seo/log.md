@@ -21,3 +21,4 @@
 - 2026-11-28 IndexNow يومياً (06:15 UTC) لما تغيّر في يومين + تواريخ حقيقية في sitemap.xml
 - 2026-11-28 أداة مجانية 3: مولّد robots.txt للذكاء الاصطناعي («robots.txt generator» 480) — https://aitchek.online/en/tools/robots-txt-generator
 - 2026-11-28 دليل: التجارة بالوكلاء — ACP وUCP وAP2 («agentic commerce» 5,400) — https://aitchek.online/en/guides/agentic-commerce
+- 2026-11-28 دليل: ما هو AI SEO؟ («ai seo» 6,600 · «ai seo tool» 1,900) — https://aitchek.online/en/guides/ai-seo

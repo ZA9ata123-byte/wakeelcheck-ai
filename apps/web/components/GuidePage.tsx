@@ -67,6 +67,12 @@ export default function GuidePage({ guide, lang }: { guide: Guide; lang: Lang })
             <pre key={i}>
               <code>{b.text}</code>
             </pre>
+          ) : b.kind === 'link' ? (
+            <p key={i}>
+              <a className="text-button" href={b.href}>
+                {b.text}
+              </a>
+            </p>
           ) : b.kind === 'note' ? (
             <p key={i} className="guide-note">
               {b.text}

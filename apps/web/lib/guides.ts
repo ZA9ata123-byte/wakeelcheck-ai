@@ -14,7 +14,8 @@ export type GuideBlock =
   | { kind: 'h2'; text: string }
   | { kind: 'ul' | 'ol'; items: readonly string[] }
   | { kind: 'code'; text: string }
-  | { kind: 'note'; text: string };
+  | { kind: 'note'; text: string }
+  | { kind: 'link'; text: string; href: string };
 
 export interface GuideBody {
   title: string;
@@ -829,6 +830,86 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'p',
           text: 'We wrote this comparison as one of the tools in it, so we relied on what each tool publishes about itself, cited the source, and said where we fall short.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'ai-seo',
+    published: '2026-11-28',
+    updated: '2026-11-28',
+    sources: [GOOGLE_AI_FEATURES, OPENAI_BOTS, GEO_PAPER],
+    ar: {
+      title: 'ما هو AI SEO؟ معنيان مختلفان، وما يجب أن تقيسه أداة AI SEO (2026)',
+      description:
+        'AI SEO قد يعني استعمال الذكاء الاصطناعي في السيو، أو تحسين ظهورك في إجابات الذكاء الاصطناعي. الفرق بينهما، وسبعة أشياء تسأل عنها قبل أن تشتري أداة AI SEO.',
+      answer:
+        'لـ«AI SEO» معنيان: استعمال الذكاء الاصطناعي لأداء أعمال السيو المعتادة (كتابة، وبحث كلمات، وتحليل)، أو تحسين ظهورك داخل إجابات ChatGPT وGoogle AI وPerplexity — ويُسمّى أيضاً GEO. الأوّل يوفّر الوقت؛ والثاني يقرّر هل يذكرك المساعد الذكي حين يسأله زبونك. وأداة AI SEO الجيّدة للمعنى الثاني تريك الجواب نفسه، لا رقماً وحده.',
+      blocks: [
+        { kind: 'h2', text: 'المعنى الأوّل: الذكاء الاصطناعي يعمل لسيوك' },
+        {
+          kind: 'p',
+          text: 'كتابة المسوّدات، واقتراح العناوين، وتجميع الكلمات، وقراءة تقارير Search Console. مفيد، لكنه سيو تقليدي بأداة أسرع: الهدف ما زال الترتيب في صفحة نتائج Google.',
+        },
+        { kind: 'h2', text: 'المعنى الثاني: سيوك يعمل للذكاء الاصطناعي' },
+        {
+          kind: 'p',
+          text: 'أن تُقرأ صفحاتك وتُفهم وتُقتبس حين يكتب ChatGPT أو Google AI Mode جواباً. هذا ما يُسمّى GEO أو AEO.',
+        },
+        { kind: 'link', text: 'اقرأ الدليل: ما هو GEO؟', href: '/guides/generative-engine-optimization' },
+        { kind: 'h2', text: 'سبعة أشياء تسأل عنها قبل أن تشتري أداة AI SEO' },
+        {
+          kind: 'ol',
+          items: [
+            'هل تريني الجواب حرفياً؟ رقمٌ مثل «ظهورك 42٪» بلا الجواب الذي بُني عليه لا يُراجع.',
+            'هل تريني من ذُكر بدلاً منّي؟ المنافس المذكور هو ما تحتاج أن تعرفه.',
+            'هل تسأل من بلدي وبلغة زبوني؟ جواب ChatGPT لزبونٍ في الكويت غير جوابه لزبونٍ في أمريكا.',
+            'هل تريني المصادر التي استند إليها الجواب؟ هناك تعرف أين يجب أن تُذكر.',
+            'هل تفحص الأسباب التقنية؟ زواحف البحث المحظورة وبيانات المنتج تُفسّر الغياب أكثر من أيّ رقم.',
+            'هل تقيس عبر الزمن؟ الإجابات تتغيّر من أسبوع لآخر؛ القياس الواحد صورةٌ لا اتجاه.',
+            'هل تقول ما لا تقيسه؟ بعض الإجابات لا واجهة عامة لها؛ أداةٌ تدّعي أنها تقيس كلّ شيء تخمّن.',
+          ],
+        },
+        {
+          kind: 'note',
+          text: 'بنينا AITCHEK على هذه السبعة: الجواب حرفياً، ومن ذُكر، ومن بلد متجرك وبلغته، والمصادر، والسبب التقني، ومتابعة أسبوعية — ونقول ما لا نقيسه. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'What is AI SEO? Two different meanings, and what an AI SEO tool should measure (2026)',
+      description:
+        'AI SEO can mean using AI to do SEO, or optimizing to appear in AI answers. How they differ, and seven questions to ask before you buy an AI SEO tool.',
+      answer:
+        '“AI SEO” has two meanings: using AI to do the usual SEO work (writing, keyword research, analysis), or optimizing your visibility inside ChatGPT, Google AI and Perplexity answers — also called GEO. The first saves time; the second decides whether the assistant names you when your customer asks. A good AI SEO tool for the second meaning shows you the answer itself, not just a score.',
+      blocks: [
+        { kind: 'h2', text: 'Meaning one: AI working for your SEO' },
+        {
+          kind: 'p',
+          text: 'Drafting content, suggesting titles, clustering keywords, reading Search Console reports. Useful, but it is classic SEO with a faster tool: the goal is still ranking on Google’s results page.',
+        },
+        { kind: 'h2', text: 'Meaning two: your SEO working for AI' },
+        {
+          kind: 'p',
+          text: 'Making your pages readable, understood and quoted when ChatGPT or Google AI Mode writes an answer. This is what is called GEO or AEO.',
+        },
+        { kind: 'link', text: 'Read the guide: what is Generative Engine Optimization?', href: '/en/guides/generative-engine-optimization' },
+        { kind: 'h2', text: 'Seven questions to ask before buying an AI SEO tool' },
+        {
+          kind: 'ol',
+          items: [
+            'Does it show me the answer verbatim? A number like “42% visibility” without the answer behind it cannot be checked.',
+            'Does it show who was named instead of me? The competitor being named is what you need to know.',
+            'Does it ask from my country and in my customer’s language? ChatGPT’s answer for a shopper in Kuwait is not its answer for one in the US.',
+            'Does it show the sources the answer relied on? That is where you learn where you need to be mentioned.',
+            'Does it check the technical causes? Blocked search crawlers and product data explain absence better than any score.',
+            'Does it measure over time? Answers change week to week; one measurement is a snapshot, not a trend.',
+            'Does it say what it does not measure? Some answers have no public interface; a tool that claims to measure everything is guessing.',
+          ],
+        },
+        {
+          kind: 'note',
+          text: 'We built AITCHEK around these seven: the answer verbatim, who was named, from your store’s country and language, the sources, the technical cause, and weekly monitoring — and we say what we do not measure. The first scan is free.',
         },
       ],
     },

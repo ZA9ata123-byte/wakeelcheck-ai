@@ -238,3 +238,16 @@ test('دليل التجارة بالوكلاء: البروتوكولات الث�
     assert.ok(g.sources.some((s) => s.url.includes(host)), host);
   }
 });
+
+test('دليل AI SEO: يفرّق بين المعنيين، ويقول ما يجب أن تقيسه الأداة — ويربط بدليل GEO لا يكرّره', async () => {
+  const { guideBySlug } = await import('../lib/guides');
+  const g = guideBySlug('ai-seo');
+  assert.ok(g);
+  assert.match(g.en.title, /AI SEO/);
+  assert.match(g.ar.title, /AI SEO/);
+  for (const lang of ['ar', 'en'] as const) {
+    const all = JSON.stringify(g[lang]);
+    assert.match(all, /GEO/);
+    assert.ok(g[lang].blocks.some((b) => b.kind === 'link' && b.href.endsWith('/guides/generative-engine-optimization')), 'رابطٌ إلى دليل GEO');
+  }
+});

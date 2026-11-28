@@ -11,7 +11,7 @@
 
 export const AFFILIATE = {
   /** نسبة العمولة المعلنة في صفحة الشركاء — تطابق إعداد Creem. */
-  commission: 30,
+  commission: 25,
   /** رابط الانضمام العامّ من Creem حين يُنشأ البرنامج؛ وإلى ذلك بريد الشركاء. */
   joinUrl: 'mailto:support@aitchek.online?subject=AITCHEK%20partner%20program',
   cookieDays: 60,

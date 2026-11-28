@@ -220,6 +220,11 @@ export async function handleCreemWebhook(req: Request, deps: CreemWebhookDeps): 
     return Response.json({ ignored: event ?? 'unknown' });
   }
 
+  // شراءٌ لمرّة واحدة (بلا اشتراك) لا يفتح متابعة — ونحن لا نبيع غير الاشتراك.
+  if (event === 'checkout.completed' && (o['subscription'] === undefined || o['subscription'] === null)) {
+    return Response.json({ ignored: 'no_subscription' });
+  }
+
   const e = readEvent(event, o);
   const updatedAt = date(payload?.['created_at']);
   // أسماء الحقول الناقصة وحدها — لا قيمة من الحدث في الردّ (فيه بريد العميل).

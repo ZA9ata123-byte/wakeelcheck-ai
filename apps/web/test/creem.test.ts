@@ -335,3 +335,15 @@ test('حدثٌ ناقص يقول أيّ حقلٍ نقص — بالاسم وحد�
   assert.deepEqual(body, { ignored: 'malformed', missing: ['subscription.id', 'status', 'created_at'] });
   assert.doesNotMatch(JSON.stringify(body), /@/);
 });
+
+test('إتمام دفعٍ بلا اشتراك (شراء لمرّة) يُقبل ولا يُكتب — ليس «ناقصاً»', async () => {
+  const ledger = fakeLedger();
+  const { subscription: _omit, ...oneTime } = checkoutCompleted.object;
+  const res = await handleCreemWebhook(signedRequest({ ...checkoutCompleted, object: oneTime }), {
+    secret: SECRET,
+    ledger,
+    registry: fakeRegistry(),
+  });
+  assert.deepEqual(await res.json(), { ignored: 'no_subscription' });
+  assert.equal(ledger.applied.length, 0);
+});

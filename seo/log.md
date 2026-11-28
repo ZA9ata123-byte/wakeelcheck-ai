@@ -16,3 +16,5 @@
 - 2026-11-28 كلّ دليل: «أدلّة مرتبطة» (3، من مجموعته أولاً) + BreadcrumbList
 - 2026-11-28 دليل: Google AI Mode وAI Overviews («google ai mode» 450,000 · «ai overviews» 165,000 +102%) — https://aitchek.online/en/guides/google-ai-mode-and-ai-overviews
 - 2026-11-28 صفحة «من نحن» — https://aitchek.online/en/about
+- 2026-11-28 صفحة منصّة: Shopify (robots.txt.liquid + Agentic Storefronts) — https://aitchek.online/en/guides/shopify-ai-visibility
+- 2026-11-28 صفحة منصّة: سلة («سلة» 450,000 · «متجر سلة» 14,800 في السعودية) — https://aitchek.online/guides/salla-ai-visibility

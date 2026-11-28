@@ -197,3 +197,19 @@ test('صفحة «من نحن» في الخريطة بلغتيها', () => {
   assert.ok(urls.includes(`${SITE}/about`));
   assert.ok(urls.includes(`${SITE}/en/about`));
 });
+
+test('صفحات المنصّات: اسم المنصّة في العنوان، ومصدرها الرسمي، وتقود إلى الفحص', async () => {
+  const { guideBySlug, guideCta } = await import('../lib/guides');
+  const cases = [
+    ['shopify-ai-visibility', 'Shopify', 'Shopify', ['shopify.dev', 'shopify.com']],
+    ['salla-ai-visibility', 'سلة', 'Salla', ['help.salla.sa']],
+  ] as const;
+  for (const [slug, ar, en, hosts] of cases) {
+    const g = guideBySlug(slug);
+    assert.ok(g, slug);
+    assert.ok(g.ar.title.includes(ar), slug);
+    assert.ok(g.en.title.includes(en), slug);
+    for (const h of hosts) assert.ok(g.sources.some((s) => s.url.includes(h)), `${slug} ${h}`);
+    assert.equal(guideCta(g, 'ar'), '/');
+  }
+});

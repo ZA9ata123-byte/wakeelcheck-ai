@@ -53,6 +53,10 @@ const GEO_PAPER = {
   label: 'Aggarwal et al. — GEO: Generative Engine Optimization (arXiv:2311.09735)',
   url: 'https://arxiv.org/abs/2311.09735',
 };
+const SHOPIFY_ROBOTS = { label: 'Shopify Dev — Customize robots.txt (robots.txt.liquid)', url: 'https://shopify.dev/docs/storefronts/themes/seo/robots-txt' };
+const SHOPIFY_AGENTIC = { label: 'Shopify — Agentic commerce momentum (Agentic Storefronts)', url: 'https://shopify.com/news/agentic-commerce-momentum' };
+const SALLA_SEO = { label: 'Salla Help Center — Improve your store’s SEO', url: 'https://help.salla.sa/en/article/improve-store-seo/gmzx0xblr3ajerkciyoxke1e' };
+const SALLA_GSC = { label: 'مركز مساعدة سلة — تحسين ظهور متجرك عبر Google Search Console', url: 'https://help.salla.sa/article/820644222' };
 const PROFOUND_PRICING = { label: 'Profound — Pricing', url: 'https://www.tryprofound.com/pricing' };
 const PROFOUND_CHANGE = {
   label: 'eclincher — Profound alternatives after Profound’s pricing change',
@@ -389,6 +393,168 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'p',
           text: 'No. Allowing it is a requirement, not a guarantee: ChatGPT still needs to understand your pages (content readable without JavaScript, structured product data) and find a reason to make you the answer. But if it is blocked, ChatGPT search will not name you, however good your store is.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'shopify-ai-visibility',
+    published: '2026-11-28',
+    updated: '2026-11-28',
+    sources: [SHOPIFY_ROBOTS, SHOPIFY_AGENTIC, OPENAI_BOTS],
+    ar: {
+      title: 'متجرك على Shopify في ChatGPT وGoogle AI: ما تفعله Shopify عنك، وما يبقى عليك',
+      description:
+        'Shopify تضع منتجاتك في ChatGPT عبر Agentic Storefronts وتولّد robots.txt تلقائياً. ما الذي يعنيه ذلك لظهورك في الإجابات، وما الذي تتحقّق منه بنفسك.',
+      answer:
+        'Shopify تفعل جزءاً كبيراً عنك: تولّد robots.txt تلقائياً، وتتيح منتجات المتاجر المؤهّلة لمستخدمي ChatGPT عبر Agentic Storefronts. لكن أن يكون منتجك في كتالوج ChatGPT غير أن يُذكر متجرك حين يُسأل «ما أفضل متجر لـ…؟». تحقّق بنفسك من ثلاثة: robots.txt المنشور، وبيانات المنتج، وهل تُذكر فعلاً.',
+      blocks: [
+        { kind: 'h2', text: 'ما تفعله Shopify عنك' },
+        {
+          kind: 'ul',
+          items: [
+            'robots.txt: تولّده Shopify لكلّ متجر. ويمكن تخصيصه بإضافة قالب robots.txt.liquid إلى الثيم، فيحلّ محلّ الملف المولَّد.',
+            'ChatGPT: منذ مارس 2026 أعلنت Shopify أن منتجات المتاجر المؤهّلة تصير قابلةً للاكتشاف في ChatGPT عبر Agentic Storefronts، للمتاجر الموجودة في Shopify Catalog التي تبيع لمشترين في الولايات المتحدة. وتختار أيّ شركاء الذكاء الاصطناعي يصلهم كتالوجك.',
+          ],
+        },
+        { kind: 'h2', text: 'ما يبقى عليك' },
+        {
+          kind: 'ol',
+          items: [
+            'افتح yourstore.com/robots.txt كما هو منشور: التقارير مختلفة حول ما تحظره القواعد الافتراضية من زواحف الذكاء الاصطناعي، وتطبيقاتٌ تعدّل الملف. المهمّ ألّا يُحظر OAI-SearchBot وGooglebot وBingbot وPerplexityBot.',
+            'إن خصّصت robots.txt.liquid، لا تضع OAI-SearchBot مع GPTBot في قائمة الحظر نفسها: الأوّل للبحث والثاني للتدريب.',
+            'تحقّق من بيانات المنتج المنظّمة في ثيمك: الاسم والسعر والتوفّر، بسعرٍ يطابق الصفحة.',
+            'جدار حماية أو تطبيق حماية من البوتات قد يرفض زواحف الذكاء الاصطناعي حتى لو سمح بها robots.txt.',
+          ],
+        },
+        { kind: 'h2', text: 'الكتالوج ليس الجواب' },
+        {
+          kind: 'p',
+          text: 'Agentic Storefronts يجعل منتجك متاحاً لـChatGPT ليعرضه ويُشترى. لكن حين يسأل زبونٌ سؤالاً مفتوحاً — «أين أشتري عطراً عربياً أصلياً؟» — يكتب ChatGPT جواباً يذكر فيه متجراً أو اثنين، ويختارهما من مصادر الويب. هنا لا يكفي أن تكون في الكتالوج: يجب أن تكون الجواب.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK يسأل ChatGPT وGoogle AI Mode أسئلة زبونك، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، ويفحص robots.txt وبيانات المنتج في متجرك على Shopify. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'Your Shopify store in ChatGPT and Google AI: what Shopify does for you, and what is left to you',
+      description:
+        'Shopify puts products in ChatGPT through Agentic Storefronts and generates robots.txt automatically. What that means for your visibility in AI answers, and what to check yourself.',
+      answer:
+        'Shopify does a lot for you: it generates robots.txt automatically, and makes eligible stores’ products available to ChatGPT users through Agentic Storefronts. But having your product in ChatGPT’s catalog is not the same as your store being named when someone asks “what is the best store for…?”. Check three things yourself: your published robots.txt, your product data, and whether you are actually named.',
+      blocks: [
+        { kind: 'h2', text: 'What Shopify does for you' },
+        {
+          kind: 'ul',
+          items: [
+            'robots.txt: Shopify generates it for every store. You can customize it by adding a robots.txt.liquid template to your theme, which replaces the generated file.',
+            'ChatGPT: since March 2026 Shopify has said eligible stores’ products become discoverable in ChatGPT through Agentic Storefronts, for stores in Shopify Catalog that sell to US buyers. You choose which AI partners receive your catalog.',
+          ],
+        },
+        { kind: 'h2', text: 'What is left to you' },
+        {
+          kind: 'ol',
+          items: [
+            'Open yourstore.com/robots.txt as it is published: reports differ on which AI crawlers the default rules block, and apps can change the file. What matters is that OAI-SearchBot, Googlebot, Bingbot and PerplexityBot are not blocked.',
+            'If you customize robots.txt.liquid, do not put OAI-SearchBot in the same block list as GPTBot: the first is for search, the second for training.',
+            'Check your theme’s product structured data: name, price and availability, with a price that matches the page.',
+            'A firewall or bot-protection app can reject AI crawlers even when robots.txt allows them.',
+          ],
+        },
+        { kind: 'h2', text: 'The catalog is not the answer' },
+        {
+          kind: 'p',
+          text: 'Agentic Storefronts makes your product available for ChatGPT to show and sell. But when a shopper asks an open question — “where can I buy authentic Arabic perfume?” — ChatGPT writes an answer that names one or two stores, chosen from web sources. Being in the catalog is not enough there: you have to be the answer.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK asks ChatGPT and Google AI Mode your customers’ questions, shows the answer verbatim and who was named instead of you, and checks robots.txt and product data on your Shopify store. The first scan is free.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'salla-ai-visibility',
+    published: '2026-11-28',
+    updated: '2026-11-28',
+    sources: [SALLA_SEO, SALLA_GSC, OPENAI_BOTS],
+    ar: {
+      title: 'متجرك على سلة في ChatGPT وGoogle AI: الإعدادات خطوةً بخطوة',
+      description:
+        'أين تجد ملف robots.txt وخريطة الموقع وإعدادات SEO في لوحة سلة، وكيف تتأكّد أن ChatGPT وGoogle يستطيعان قراءة متجرك وذكره.',
+      answer:
+        'في سلة، إعدادات الظهور في لوحة التحكم: أدوات التسويق ← تحسين محركات البحث، وفيها تحسينات الصفحة الرئيسية وخريطة الموقع وملف Robots.txt. تأكّد أن الملف لا يحظر زواحف البحث (OAI-SearchBot لـChatGPT، وGooglebot، وBingbot)، واربط متجرك بـGoogle Search Console، وأكمل عنوان كلّ منتج ووصفه.',
+      blocks: [
+        { kind: 'h2', text: 'أين الإعدادات في لوحة سلة' },
+        {
+          kind: 'ol',
+          items: [
+            'من القائمة الجانبية للوحة التحكم: أدوات التسويق ← تحسين محركات البحث.',
+            'تحت الإعدادات العامة: تحسينات الصفحة الرئيسية (العنوان والوصف)، وخريطة الموقع، وملف Robots.txt.',
+            'لكلّ تصنيف: زرّ (...) في صفّه ← تحسينات SEO. وللمنتجات إعداداتها كذلك.',
+          ],
+        },
+        { kind: 'note', text: 'أسماء القوائم من مركز مساعدة سلة، وقد تتغيّر مع تحديث اللوحة. وتذكر أدلّة غير رسمية أن بعض إعدادات SEO المتقدّمة تحتاج باقةً أعلى — راجع باقتك.' },
+        { kind: 'h2', text: 'robots.txt: ما يجب ألّا يحظره' },
+        {
+          kind: 'p',
+          text: 'افتح «ملف Robots.txt» في إعدادات سلة، وتأكّد أن زواحف البحث غير محظورة: OAI-SearchBot (بحث ChatGPT)، وGooglebot (Google وإجاباته الذكية)، وBingbot (Bing وCopilot)، وPerplexityBot. أمّا GPTBot وClaudeBot فللتدريب: منعها قرارك، ولا يُخفيك من الإجابات.',
+        },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: Googlebot\nAllow: /' },
+        { kind: 'h2', text: 'Google Search Console' },
+        {
+          kind: 'p',
+          text: 'يشرح مركز مساعدة سلة ربط المتجر بـGoogle Search Console: تضيف نطاق متجرك بلا https://، وتتحقّق من الملكية بسجلّ DNS في إعدادات نطاق المتجر. بعدها ترى ما يُظهرك Google له، وتطلب فهرسة صفحاتك الجديدة.',
+        },
+        { kind: 'h2', text: 'ثم: هل تُذكر فعلاً؟' },
+        {
+          kind: 'p',
+          text: 'الإعدادات تجعل متجرك قابلاً للقراءة، لكنها لا تقول لك هل يذكرك ChatGPT حين يسأله زبونٌ سعودي «أين أشتري…؟»، ولا من يذكر بدلاً منك. هذا يُقاس بسؤاله فعلاً.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK يسأل ChatGPT وGoogle AI Mode أسئلة زبونك من بلد متجرك، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، ويفحص robots.txt وبيانات المنتج في متجرك على سلة. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'Your Salla store in ChatGPT and Google AI: the settings, step by step',
+      description:
+        'Where to find robots.txt, the sitemap and SEO settings in the Salla dashboard, and how to make sure ChatGPT and Google can read and name your store.',
+      answer:
+        'In Salla, visibility settings live in the dashboard under Marketing tools → Search engine optimization, with Home page improvements, Sitemap and Robots.txt file. Make sure the file does not block search crawlers (OAI-SearchBot for ChatGPT, Googlebot, Bingbot), connect your store to Google Search Console, and complete every product’s title and description.',
+      blocks: [
+        { kind: 'h2', text: 'Where the settings are in Salla' },
+        {
+          kind: 'ol',
+          items: [
+            'From the dashboard side menu: Marketing tools → Search engine optimization.',
+            'Under general settings: Home page improvements (title and description), Sitemap, and Robots.txt file.',
+            'For each category: the (...) button on its row → SEO improvements. Products have their own settings too.',
+          ],
+        },
+        { kind: 'note', text: 'Menu names are from the Salla Help Center and may change with dashboard updates. Unofficial guides say some advanced SEO settings need a higher plan — check yours.' },
+        { kind: 'h2', text: 'robots.txt: what it must not block' },
+        {
+          kind: 'p',
+          text: 'Open “Robots.txt file” in Salla’s settings and make sure search crawlers are not blocked: OAI-SearchBot (ChatGPT search), Googlebot (Google and its AI answers), Bingbot (Bing and Copilot), and PerplexityBot. GPTBot and ClaudeBot are for training: blocking them is your call and does not hide you from answers.',
+        },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: Googlebot\nAllow: /' },
+        { kind: 'h2', text: 'Google Search Console' },
+        {
+          kind: 'p',
+          text: 'The Salla Help Center explains connecting your store to Google Search Console: add your store domain without https://, and verify ownership with a DNS record in your store’s domain settings. Then you can see what Google shows you for, and request indexing for new pages.',
+        },
+        { kind: 'h2', text: 'Then: are you actually named?' },
+        {
+          kind: 'p',
+          text: 'The settings make your store readable, but they do not tell you whether ChatGPT names you when a Saudi shopper asks “where can I buy…?”, or who it names instead. That is measured by actually asking it.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK asks ChatGPT and Google AI Mode your customers’ questions from your store’s country, shows the answer verbatim and who was named instead of you, and checks robots.txt and product data on your Salla store. The first scan is free.',
         },
       ],
     },

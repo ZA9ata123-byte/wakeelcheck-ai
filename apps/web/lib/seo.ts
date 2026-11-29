@@ -25,6 +25,7 @@ export const SOCIAL: readonly { name: string; url: string }[] = [
   { name: 'Instagram', url: 'https://www.instagram.com/aitchek_' },
   { name: 'TikTok', url: 'https://www.tiktok.com/@aitchek_vv' },
   { name: 'Reddit', url: 'https://www.reddit.com/user/aitchek' },
+  { name: 'YouTube', url: 'https://www.youtube.com/@aitchekait' },
 ];
 
 /**

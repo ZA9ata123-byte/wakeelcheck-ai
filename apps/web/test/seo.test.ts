@@ -255,7 +255,7 @@ test('دليل AI SEO: يفرّق بين المعنيين، ويقول ما يج
 test('الكيان مربوطٌ بحساباته الرسمية (sameAs) — روابط نظيفة بلا وسوم تتبّع', () => {
   const org = (jsonLd('en')['@graph'] as { '@type': string; sameAs?: string[] }[]).find((n) => n['@type'] === 'Organization');
   const same = org?.sameAs ?? [];
-  for (const host of ['x.com', 'instagram.com', 'tiktok.com', 'linkedin.com', 'reddit.com']) {
+  for (const host of ['x.com', 'instagram.com', 'tiktok.com', 'linkedin.com', 'reddit.com', 'youtube.com']) {
     assert.ok(same.some((u) => new URL(u).hostname.endsWith(host)), host);
   }
   for (const u of same) {

@@ -104,7 +104,7 @@ export function sitemapEntries(now: Date) {
 
 const DESCRIPTION: Record<Lang, string> = {
   ar: 'وكيل تشيك يُري التاجر الإجابة الحرفية التي يعطيها ChatGPT وGoogle AI Mode لزبونه، ومن ذُكر بدلاً منه، والسبب التقني، والإصلاح. فحص مجاني، ومتابعة أسبوعية بـ39 دولاراً شهرياً.',
-  en: 'AITCHEK shows online stores the verbatim answer ChatGPT and Google AI Mode give their customers, who is named instead of them, the technical cause, and the fix. Free scan; weekly monitoring at $39/month.',
+  en: 'AITCHEK is an AI visibility tracker for online stores: it shows the verbatim answer ChatGPT and Google AI Mode give their customers, who is named instead of them, the technical cause, and the fix. Free scan; weekly monitoring at $39/month.',
 };
 
 /**

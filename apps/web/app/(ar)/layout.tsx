@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import LangHint from '@/components/LangHint';
 import AffiliateCapture from '@/components/AffiliateCapture';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
 import '../globals.css';
 import { PAGES, SEO_DESCRIPTION, SITE, alternatesFor } from '@/lib/seo';
 
@@ -63,6 +64,7 @@ export default function ArabicLayout({ children }: { children: React.ReactNode }
         <LangHint lang="ar" />
         <AffiliateCapture />
         <Analytics />
+        <GoogleAnalytics />
       </body>
     </html>
   );

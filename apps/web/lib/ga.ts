@@ -1,5 +1,5 @@
 /**
- * Google Analytics 4 — اختياريّ، يعمل فقط إذا وُضع `NEXT_PUBLIC_GA_ID` في البيئة.
+ * Google Analytics 4 — معرّف AITCHEK ثابت هنا، و`NEXT_PUBLIC_GA_ID` يتجاوزه.
  *
  * الخصوصية: في الاتحاد الأوروبي والمنطقة الاقتصادية الأوروبية وبريطانيا وسويسرا
  * تبدأ الموافقة «مرفوضة»، فلا ملفّات ارتباط، وGoogle يرسل إشارات مجهولة فقط
@@ -13,6 +13,9 @@ export const GA_CONSENT_REGIONS = [
   'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
   'IS', 'LI', 'NO', 'GB', 'CH',
 ] as const;
+
+/** معرّف AITCHEK في GA4 — عامّ بطبيعته (يظهر في كلّ صفحة). البيئة تتجاوزه إن وُضعت. */
+export const GA_ID = 'G-WNLZXCVJS9';
 
 /** معرّف القياس عامّ بطبيعته (يظهر في الصفحة)، لكنّا لا نحقن إلا ما يطابق صيغته. */
 export function gaId(raw: string | undefined): string | null {

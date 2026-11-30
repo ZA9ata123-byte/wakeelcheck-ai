@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gaBootstrap, gaId } from '../lib/ga';
+import { GA_ID, gaBootstrap, gaId } from '../lib/ga';
 
 /**
  * Google Analytics: لا يُحقن إلا معرّفٌ بصيغة GA4، والموافقة الافتراضية تسبق
@@ -10,6 +10,7 @@ import { gaBootstrap, gaId } from '../lib/ga';
 test('المعرّف: صيغة GA4 وحدها، وغيابه = لا تحليلات', () => {
   assert.equal(gaId('G-ABC123XYZ'), 'G-ABC123XYZ');
   assert.equal(gaId('  G-ABC123XYZ \n'), 'G-ABC123XYZ');
+  assert.equal(gaId(GA_ID), GA_ID);
   assert.equal(gaId(undefined), null);
   assert.equal(gaId(''), null);
   assert.equal(gaId('UA-12345-1'), null);

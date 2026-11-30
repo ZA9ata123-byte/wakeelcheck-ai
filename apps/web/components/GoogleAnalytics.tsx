@@ -1,9 +1,9 @@
 import Script from 'next/script';
-import { gaBootstrap, gaId } from '@/lib/ga';
+import { GA_ID, gaBootstrap, gaId } from '@/lib/ga';
 
-/** لا شيء يُحمَّل بلا معرّف صحيح في البيئة. */
+/** معرّف البيئة إن وُجد وصحّ، وإلا معرّف AITCHEK. */
 export default function GoogleAnalytics() {
-  const id = gaId(process.env.NEXT_PUBLIC_GA_ID);
+  const id = gaId(process.env.NEXT_PUBLIC_GA_ID) ?? gaId(GA_ID);
   if (id === null) return null;
   return (
     <>

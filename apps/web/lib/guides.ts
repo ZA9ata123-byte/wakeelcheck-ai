@@ -69,6 +69,14 @@ const PROFOUND_CHANGE = {
 };
 const PEEC_PRICING = { label: 'Peec AI — Pricing', url: 'https://peec.ai/pricing' };
 const OTTERLY_PRICING = { label: 'Otterly.AI — Plans and pricing', url: 'https://help.otterly.ai/pricing-of-otterlyai' };
+const GOOGLE_FEATURED_SNIPPETS = {
+  label: 'Google Search Central — Featured snippets and your website',
+  url: 'https://developers.google.com/search/docs/appearance/featured-snippets',
+};
+const GOOGLE_FAQ_CHANGE = {
+  label: 'Google Search Central Blog — Changes to HowTo and FAQ rich results (August 2023)',
+  url: 'https://developers.google.com/search/blog/2023/08/howto-faq-changes',
+};
 const GOOGLE_AI_FEATURES = {
   label: 'Google Search Central — AI features and your website',
   url: 'https://developers.google.com/search/docs/appearance/ai-features',
@@ -1084,6 +1092,124 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'note',
           text: 'This is what AITCHEK does: it asks ChatGPT and Google AI Mode your customers’ questions, shows the answer verbatim and who was named instead of you, with the technical cause and the fix. The first scan is free.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'aeo-vs-geo',
+    published: '2026-11-30',
+    updated: '2026-11-30',
+    sources: [GEO_PAPER, GOOGLE_FEATURED_SNIPPETS, GOOGLE_FAQ_CHANGE, GOOGLE_AI_FEATURES, OPENAI_BOTS],
+    ar: {
+      title: 'AEO وGEO: ما الفرق بينهما، وأيّهما يحتاجه متجرك؟',
+      description:
+        'AEO أن تكون الجواب المباشر في Google والمساعدات الصوتية، وGEO أن يذكرك ChatGPT وPerplexity وGoogle AI في جوابٍ يكتبونه. الفرق بجدول، وما يشتركان فيه، وخطوات المتجر لكليهما.',
+      answer:
+        'AEO (Answer Engine Optimization) هو أن تكون صفحتك الجوابَ المباشر الذي يعرضه محرّكٌ أو مساعدٌ صوتي، مثل المقتطف المميّز في Google. وGEO (Generative Engine Optimization) هو أن يذكرك ويقتبسك ChatGPT وPerplexity وGoogle AI حين يكتبون جواباً من عدّة مصادر. الأوّل يسأل: هل أنا الجواب؟ والثاني: هل أنا في الجواب، وهل يثق بي؟ ويشتركان في الأساس نفسه.',
+      blocks: [
+        { kind: 'h2', text: 'الفرق في جدول مختصر' },
+        {
+          kind: 'ul',
+          items: [
+            'الهدف — AEO: أن تكون أنت الجواب. GEO: أن تُذكر وتُقتبس داخل جوابٍ مكتوب.',
+            'أين — AEO: المقتطفات المميّزة في Google، وSiri وAlexa ومساعد Google. GEO: ChatGPT وPerplexity وGemini وClaude وGoogle AI Mode وAI Overviews.',
+            'كيف يختار المحرّك — AEO: صفحةٌ واحدة تجيب عن السؤال بوضوح. GEO: يجمع من عدّة مصادر، ويقتبس ما يثق به ويتكرّر في مواقع مستقلّة.',
+            'ما تقيسه — AEO: هل ظهرت صفحتك جواباً. GEO: هل ذُكر اسمك، وبأيّ صفة، ومن ذُكر بدلاً منك.',
+            'العمر — AEO: مع المقتطفات المميّزة والبحث الصوتي في العقد الماضي. GEO: صاغه بحثٌ أكاديمي في نوفمبر 2023.',
+          ],
+        },
+        { kind: 'h2', text: 'ما يشتركان فيه' },
+        {
+          kind: 'p',
+          text: 'كلاهما يبدأ من صفحةٍ تُقرأ وتجيب. المحرّك — تقليدياً كان أو توليدياً — لا يقتبس ما لا يستطيع زاحفه قراءته، ولا ما يدفن الجواب في الفقرة العاشرة. لهذا يُستعمل الاسمان أحياناً بمعنى واحد. والفرق الحقيقي في الخطوة الأخيرة: AEO يكسب بالوضوح، وGEO يحتاج الوضوح ثم الثقة — أن يذكرك آخرون.',
+        },
+        { kind: 'h2', text: 'ما يرجّح الاقتباس في GEO — من البحث' },
+        {
+          kind: 'p',
+          text: 'البحث الذي صاغ المصطلح اختبر طرقاً لتعديل المحتوى، ووجد أن إضافة الأرقام، والاقتباسات، والإحالة إلى مصادر موثوقة رفعت ظهور المحتوى في أجوبة المحرّكات التوليدية حتى 40٪ في تجاربه. واختلف الأثر من مجالٍ إلى آخر. أمّا حشو الكلمات المفتاحية — الحيلة القديمة — فلم يُفد.',
+        },
+        { kind: 'h2', text: 'تنبيهٌ عن FAQ' },
+        {
+          kind: 'p',
+          text: 'كان FAQ Schema أداة AEO الأشهر. منذ أغسطس 2023 قصرت Google نتائج FAQ الموسّعة على مواقع حكومية وصحّية معروفة. صياغة الصفحة سؤالاً وجواباً ما زالت تنفع لأن المحرّكات تقرأ النصّ، لكن لا تنتظر شكلاً خاصّاً في نتائج Google من الـSchema وحده.',
+        },
+        { kind: 'h2', text: 'خطوات المتجر: واحدةٌ تخدم الاثنين' },
+        {
+          kind: 'ol',
+          items: [
+            'اسمح لزواحف البحث: Googlebot وBingbot وOAI-SearchBot وPerplexityBot. منعها يُخفيك من الاثنين معاً.',
+            'اجعل الاسم والسعر والوصف في HTML الخام، لا بعد تشغيل JavaScript.',
+            'اكتب عنوان الصفحة بصيغة السؤال، والجواب في أوّل فقرة بجملتين أو ثلاث. (AEO)',
+            'ضع رقماً أو معلومة لها مصدر لا توجد في صفحات منافسيك. (GEO)',
+            'أضف بيانات Product وOffer المنظّمة بسعرٍ يطابق الصفحة.',
+            'اسمٌ واحد لعلامتك في كلّ مكان، وكن مذكوراً في المقارنات والمراجعات والنقاشات في مجالك. (GEO)',
+          ],
+        },
+        { kind: 'h2', text: 'أيّهما يحتاجه متجرك؟' },
+        {
+          kind: 'p',
+          text: 'الاثنان، بالترتيب: AEO أوّلاً لأنه الأساس ويُنجز في صفحاتك، ثم GEO لأنه يبني على الأساس ويحتاج وقتاً. والطلب على الاثنين يصعد: في أمريكا، «generative engine optimization» نحو 4,400 بحث شهرياً (+45٪)، و«answer engine optimization» نحو 2,400 (+51٪) — حسب بيانات Google Ads عبر DataForSEO، نوفمبر 2026.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK يقيس الجانبين: هل تُقرأ صفحاتك (AEO)، وهل يذكرك ChatGPT وGoogle AI Mode ومن ذكروا بدلاً منك (GEO) — بالجواب حرفياً. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'AEO vs GEO: what is the difference, and which does your store need?',
+      description:
+        'AEO is becoming the direct answer in Google and voice assistants; GEO is getting named by ChatGPT, Perplexity and Google AI inside an answer they write. The difference in one table, what they share, and the steps for a store.',
+      answer:
+        'AEO (Answer Engine Optimization) is making your page the direct answer an engine or voice assistant shows, like a Google featured snippet. GEO (Generative Engine Optimization) is getting ChatGPT, Perplexity and Google AI to name and cite you when they write an answer from several sources. AEO asks “am I the answer?”; GEO asks “am I in the answer, and is it trusting me?” Both rest on the same foundation.',
+      blocks: [
+        { kind: 'h2', text: 'The difference at a glance' },
+        {
+          kind: 'ul',
+          items: [
+            'Goal — AEO: be the answer. GEO: be named and cited inside a written answer.',
+            'Where — AEO: Google featured snippets, Siri, Alexa and Google Assistant. GEO: ChatGPT, Perplexity, Gemini, Claude, Google AI Mode and AI Overviews.',
+            'How the engine picks — AEO: one page that answers the question clearly. GEO: it gathers from several sources and cites what it trusts and sees repeated on independent sites.',
+            'What you measure — AEO: did your page show as the answer. GEO: was your name mentioned, how, and who was named instead.',
+            'Age — AEO: grew with featured snippets and voice search over the past decade. GEO: coined in an academic paper in November 2023.',
+          ],
+        },
+        { kind: 'h2', text: 'What they share' },
+        {
+          kind: 'p',
+          text: 'Both start from a page that can be read and that answers. No engine, classic or generative, quotes what its crawler cannot read, or an answer buried in the tenth paragraph. That is why the two names are sometimes used interchangeably. The real difference is the last step: AEO wins on clarity; GEO needs clarity and then trust — other people mentioning you.',
+        },
+        { kind: 'h2', text: 'What makes GEO citations more likely — from the research' },
+        {
+          kind: 'p',
+          text: 'The paper that coined the term tested ways of rewriting content and found that adding statistics, quotations and citations to credible sources raised content visibility in generative engine answers by up to 40% in its experiments. The effect varied by field. Keyword stuffing — the old trick — did not help.',
+        },
+        { kind: 'h2', text: 'A note on FAQ markup' },
+        {
+          kind: 'p',
+          text: 'FAQ schema used to be the best-known AEO tool. Since August 2023 Google shows FAQ rich results only for well-known, authoritative government and health sites. Writing pages as question and answer still helps, because engines read the text — but do not expect a special Google result from the schema alone.',
+        },
+        { kind: 'h2', text: 'Store steps: one list that serves both' },
+        {
+          kind: 'ol',
+          items: [
+            'Allow the search crawlers: Googlebot, Bingbot, OAI-SearchBot and PerplexityBot. Blocking them hides you from both at once.',
+            'Put the name, price and description in the raw HTML, not only after JavaScript runs.',
+            'Title the page as the question, and answer it in the first paragraph in two or three sentences. (AEO)',
+            'Add a number or fact, with its source, that your competitors’ pages do not have. (GEO)',
+            'Add Product and Offer structured data with a price that matches the page.',
+            'Use one brand name everywhere, and get mentioned in comparisons, reviews and discussions in your niche. (GEO)',
+          ],
+        },
+        { kind: 'h2', text: 'Which one does your store need?' },
+        {
+          kind: 'p',
+          text: 'Both, in order: AEO first, because it is the foundation and happens on your own pages; then GEO, because it builds on that foundation and takes time. Demand for both is rising: in the US, “generative engine optimization” gets about 4,400 searches a month (+45%) and “answer engine optimization” about 2,400 (+51%), per Google Ads data via DataForSEO, November 2026.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK measures both sides: whether your pages can be read (AEO), and whether ChatGPT and Google AI Mode name you and who they name instead (GEO) — with the answer verbatim. The first scan is free.',
         },
       ],
     },

@@ -835,6 +835,86 @@ export const GUIDES: readonly Guide[] = [
     },
   },
   {
+    slug: 'ai-citations',
+    published: '2026-11-30',
+    updated: '2026-11-30',
+    sources: [OPENAI_BOTS, OPENAI_SHOPPING, GOOGLE_AI_FEATURES, GEO_PAPER],
+    ar: {
+      title: 'AI citations: كيف يقتبس ChatGPT وGoogle AI صفحتك ويضعان رابطها في الجواب',
+      description:
+        'الاقتباس في إجابات الذكاء الاصطناعي هو الرابط تحت الجواب. من أين تأتي هذه الروابط، وما الذي يجعل صفحتك واحدةً منها، وكيف تعرف هل اقتُبست.',
+      answer:
+        'الاقتباس (citation) في إجابات الذكاء الاصطناعي هو الرابط الذي يضعه ChatGPT أو Google AI تحت الجواب أو داخله، ليقول من أين جاءت المعلومة. لا يأتي من فراغ: يبحث المحرّك في الويب، ويقرأ صفحات، ويقتبس منها. فلتُقتبس، يجب أن تقرأ زواحفُ بحثه صفحتك، وأن تجيب صفحتك عن السؤال بوضوح، وأن يكون فيها ما لا يوجد في غيرها.',
+      blocks: [
+        { kind: 'h2', text: 'من أين تأتي الروابط في الجواب' },
+        {
+          kind: 'ul',
+          items: [
+            'ChatGPT: حين يبحث في الويب، يقرأ صفحاتٍ يصل إليها زاحفه OAI-SearchBot ويعرضها مصادرَ للجواب. الموقع الذي يحظر OAI-SearchBot لا يُعرض في إجابات البحث.',
+            'Google AI Overviews وAI Mode: يعرضان روابط داعمة من صفحاتٍ مفهرسة في بحث Google ومؤهّلة لعرض مقتطف.',
+          ],
+        },
+        { kind: 'h2', text: 'ما الذي يجعل صفحتك مُقتبسة' },
+        {
+          kind: 'ol',
+          items: [
+            'أن تُقرأ: زواحف البحث مسموحة، والمحتوى نصٌّ في HTML لا JavaScript وحده.',
+            'أن تجيب في أوّل فقرة: المحرّك يقتبس فقرةً تجيب عن السؤال، لا صفحةً تدور حوله.',
+            'أن يكون فيها ما لا يوجد في غيرها: رقمٌ قِسته، أو سعرٌ بتاريخ، أو تجربةٌ حقيقية. وجد بحث GEO الأكاديمي أن إضافة الإحصاءات والاقتباسات والإحالة إلى مصادر رفعت ظهور المحتوى في تجاربه.',
+            'أن تكون صادقة ومُسندة: اذكر مصادرك أنت أيضاً، فالمحرّك يثق بما يتّفق مع مصادر أخرى.',
+            'للمتاجر: بيانات Product المنظّمة بسعرٍ يطابق الصفحة — ChatGPT وGoogle يقرآن السعر والتوفّر منها.',
+          ],
+        },
+        { kind: 'h2', text: 'كيف تعرف هل اقتُبست' },
+        {
+          kind: 'p',
+          text: 'Search Console يعدّ زيارات الميزات الذكية ضمن بحث Google ولا يفصلها، وتحليلات موقعك قد تُظهر زياراتٍ من chatgpt.com. لكنّ أيّاً منهما لا يقول لك: أيّ سؤالٍ أظهرك، وهل ذُكر اسمك في الجواب، ومن اقتُبس بدلاً منك. هذا يُعرف بسؤال المحرّك نفسه.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK يسأل ChatGPT وGoogle AI Mode أسئلة زبونك، ويعرض الجواب حرفياً مع المصادر التي اقتبسها، ومن ذُكر بدلاً منك. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'AI citations: how ChatGPT and Google AI cite your page and link to it in the answer',
+      description:
+        'A citation in an AI answer is the link under it. Where those links come from, what makes your page one of them, and how to know whether you were cited.',
+      answer:
+        'An AI citation is the link ChatGPT or Google AI places under or inside an answer to show where the information came from. It does not come from nowhere: the engine searches the web, reads pages, and quotes them. To be cited, its search crawler has to read your page, your page has to answer the question clearly, and it has to contain something other pages do not.',
+      blocks: [
+        { kind: 'h2', text: 'Where the links in an answer come from' },
+        {
+          kind: 'ul',
+          items: [
+            'ChatGPT: when it searches the web, it reads pages its OAI-SearchBot crawler can reach and shows them as sources. A site that blocks OAI-SearchBot is not shown in search answers.',
+            'Google AI Overviews and AI Mode: they show supporting links from pages indexed in Google Search and eligible to show a snippet.',
+          ],
+        },
+        { kind: 'h2', text: 'What makes your page cited' },
+        {
+          kind: 'ol',
+          items: [
+            'It can be read: search crawlers allowed, and content as HTML text, not only JavaScript.',
+            'It answers in the first paragraph: engines quote a paragraph that answers the question, not a page that circles it.',
+            'It contains something others do not: a number you measured, a dated price, a real test. The academic GEO paper found that adding statistics, quotations and citations to sources raised content visibility in its experiments.',
+            'It is honest and sourced: cite your own sources too, since engines trust what agrees with other sources.',
+            'For stores: Product structured data with a price that matches the page — ChatGPT and Google read price and availability from it.',
+          ],
+        },
+        { kind: 'h2', text: 'How to know whether you were cited' },
+        {
+          kind: 'p',
+          text: 'Search Console counts AI feature traffic within Google Search without breaking it out, and your analytics may show visits from chatgpt.com. But neither tells you which question surfaced you, whether your name appeared in the answer, or who was cited instead. You find that out by asking the engine itself.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK asks ChatGPT and Google AI Mode your customers’ questions, and shows the answer verbatim with the sources it cited, and who was named instead of you. The first scan is free.',
+        },
+      ],
+    },
+  },
+  {
     slug: 'ai-seo',
     published: '2026-11-28',
     updated: '2026-11-28',

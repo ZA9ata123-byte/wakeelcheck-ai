@@ -266,3 +266,13 @@ test('الكيان مربوطٌ بحساباته الرسمية (sameAs) — ر�
     assert.ok(!u.includes('/share/'), `رابط مشاركة لا رابط الحساب: ${u}`);
   }
 });
+
+test('دليل AI citations: الاسم في العنوان، ومصادره توثيق OpenAI وGoogle والبحث الأكاديمي', async () => {
+  const { guideBySlug } = await import('../lib/guides');
+  const g = guideBySlug('ai-citations');
+  assert.ok(g);
+  assert.match(g.en.title, /AI citations/);
+  for (const host of ['openai.com', 'developers.google.com', 'arxiv.org']) {
+    assert.ok(g.sources.some((s) => s.url.includes(host)), host);
+  }
+});

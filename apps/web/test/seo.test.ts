@@ -139,6 +139,9 @@ test('صفحة المقارنة: أسماء المنافسين في العنوا
   const { guideBySlug } = await import('../lib/guides');
   const g = guideBySlug('ai-visibility-tools-compared');
   assert.ok(g);
+  // «geo tools» 1,000 بحث شهرياً (+166%) و«aeo tools» 480 — الصنف قبل الأسماء.
+  assert.match(g.en.title, /GEO tools/);
+  assert.match(g.ar.title, /GEO/);
   for (const name of ['Profound', 'Peec AI', 'Otterly']) {
     assert.ok(g.en.title.includes(name), name);
     assert.ok(g.ar.title.includes(name), name);

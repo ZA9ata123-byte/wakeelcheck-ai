@@ -745,12 +745,12 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: 'ai-visibility-tools-compared',
     published: '2026-11-28',
-    updated: '2026-11-28',
+    updated: '2026-11-30',
     sources: [PROFOUND_PRICING, PROFOUND_CHANGE, PEEC_PRICING, OTTERLY_PRICING],
     ar: {
-      title: 'Profound وPeec AI وOtterly وAITCHEK: مقارنة أدوات قياس الظهور في الذكاء الاصطناعي للمتاجر (2026)',
+      title: 'أفضل أدوات GEO وAEO للمتاجر (2026): Profound وPeec AI وOtterly وAITCHEK',
       description:
-        'مقارنة صادقة لأدوات قياس ظهورك في ChatGPT وGoogle AI: الأسعار المعلنة في نوفمبر 2026، وعدد الأسئلة، ولمن تصلح كلّ أداة — ومتى لا نكون نحن الخيار الأنسب.',
+        'مقارنة صادقة لأدوات GEO وAEO التي تقيس ظهورك في ChatGPT وGoogle AI: الأسعار المعلنة في نوفمبر 2026، وعدد الأسئلة، ولمن تصلح كلّ أداة — ومتى لا نكون نحن الخيار الأنسب.',
       answer:
         'لفرقٍ تسويقية تريد مئات الأسئلة ولوحات للعملاء: Peec AI (من 95$ شهرياً لـ50 سؤالاً) أو Otterly (من 29$ لـ15 سؤالاً). وللشركات الكبيرة: Profound بعرض سعرٍ خاص. ولمتجرٍ واحد يريد أن يرى الجواب حرفياً، بالعربية أو الإنجليزية، مع السبب التقني والإصلاح: AITCHEK بـ39$ شهرياً وفحصٍ أوّل مجاني.',
       blocks: [
@@ -791,9 +791,9 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
     en: {
-      title: 'Profound vs Peec AI vs Otterly vs AITCHEK: AI visibility tools for online stores compared (2026)',
+      title: 'Best GEO tools for online stores (2026): Profound vs Peec AI vs Otterly vs AITCHEK',
       description:
-        'An honest comparison of tools that measure your visibility in ChatGPT and Google AI: prices as published in November 2026, prompt limits, who each tool fits — and when we are not the right choice.',
+        'An honest comparison of GEO and AEO tools that track your visibility in ChatGPT and Google AI: prices as published in November 2026, prompt limits, who each tool fits — and when we are not the right choice.',
       answer:
         'For marketing teams that want hundreds of prompts and client dashboards: Peec AI (from $95/month for 50 prompts) or Otterly (from $29 for 15 prompts). For large companies: Profound, priced by quote. For a single store that wants to see the answer verbatim, in Arabic or English, with the technical cause and the fix: AITCHEK at $39/month with a free first scan.',
       blocks: [

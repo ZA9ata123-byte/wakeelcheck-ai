@@ -1,9 +1,25 @@
 # الأدلة — نسخة واحدة في كلّ مكان
 
-**الاسم:** WakeelCheck · **النطاق:** https://aitchek.online · **البريد:** support@aitchek.online
-**سطر واحد (EN، ≤ 100 حرف):** See what ChatGPT and Google AI Mode say about your store, and fix it.
-**وصف قصير (EN):** WakeelCheck shows online stores the exact answer ChatGPT and Google AI Mode give their customers, which competitors are named instead, the sources behind it, and the technical fix. Arabic and English. Free scan, $39/month monitoring.
+> حُدّث 1 ديسمبر 2026: الاسم AITCHEK، والسعر الحقيقي، والتجربة. انسخ كما هو.
+
+**الاسم:** AITCHEK · **الرابط:** https://aitchek.online/en · **البريد:** support@aitchek.online
+**الشعار:** `seo/launch/logo-400.png` · **لقطات:** `seo/launch/ph-2-robots-generator.png` و`seo/launch/ph-3-pricing.png`
 **الفئات:** AI tools · SEO · E-commerce · Marketing analytics
+**السعر:** Freemium — free scan and free tools; $39/month or $390/year, 14-day trial for $1.
+**بدائل لـ (حيث يُسأل):** Profound · Peec AI · Otterly.AI
+
+**Tagline (≤ 60):**
+See what ChatGPT and Google AI say about your store
+
+**Short (≤ 160):**
+AITCHEK shows online stores the exact answer ChatGPT and Google AI Mode give shoppers, which competitors they name instead, and how to fix it.
+
+**Long:**
+AITCHEK is an AI visibility tracker for online stores. It asks ChatGPT and Google AI Mode the questions your customers ask, from your store's country and language, and shows the answer word for word: whether you were named, which competitors were named instead, and the sources the answer relied on. It also checks whether AI crawlers can read your store, explains the technical cause, and gives the fix. Weekly monitoring shows what changed.
+
+Free tools, no sign-up: AI crawler checker, llms.txt checker and generator, robots.txt generator for AI bots.
+
+Works in English and Arabic. Built for Shopify, Salla and independent stores.
 
 قواعد (من مهارة directory-submissions): المجاني فقط ما لم يوافق الرئيس على دفع؛ لا رقم هاتف ولا عنوان شخصي؛ نصٌّ بشريّ بلا مبالغات؛ الرئيس هو من يقدّم، لا الوكيل.
 

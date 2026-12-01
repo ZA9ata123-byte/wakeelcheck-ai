@@ -26,7 +26,7 @@ Works in English and Arabic. Built for Shopify, Salla and independent stores.
 | الدليل | الرابط | الحالة |
 |---|---|---|
 | Product Hunt | https://www.producthunt.com/posts/new | يوم الإطلاق |
-| AlternativeTo | https://alternativeto.net/manage-item/ | — |
+| AlternativeTo | https://alternativeto.net/manage-item/ | ⏳ قُدّم 1 ديسمبر · في الطابور المجاني · 7 بدائل: Profound, Prompt Peel, Elmo, Screpy, OperatoAI, Privora GEO (+) · المراجعة السريعة 19$ مؤجّلة |
 | SaaSHub | https://www.saashub.com/submit | — |
 | G2 | https://sell.g2.com/create-a-profile | — |
 | Capterra/GetApp | https://www.gartner.com/en/digital-markets/Role-Selection | — |

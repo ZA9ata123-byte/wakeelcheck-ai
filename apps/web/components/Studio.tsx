@@ -23,6 +23,7 @@ import { SUPPORT_EMAIL, legalNav } from '@/lib/legal-copy';
 import { waitlistHref } from '@/lib/waitlist';
 import { REF_KEY, withCreemRef } from '@/lib/affiliate';
 import { CREEM_PORTAL } from '@/lib/creem-public';
+import { track } from '@/lib/track';
 
 // ── الأيقونات: مسارات الحزمة نفسها ─────────────────────────────
 
@@ -174,6 +175,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
 
   const timers = useRef<number[]>([]);
   const cancelled = useRef(false);
+  const typed = useRef(false);
   const clearTimers = useCallback(() => {
     timers.current.forEach((id) => window.clearInterval(id));
     timers.current = [];
@@ -326,13 +328,15 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
       const tick = window.setInterval(() => setStep((s) => Math.min(s + 1, 3)), 6000);
       timers.current.push(tick);
 
-      const fail = (kind: Failure) => {
+      const fail = (kind: Failure, why: 'quota' | 'human' | 'error' | 'timeout' = kind === 'gone' ? 'error' : kind) => {
         clearTimers();
         if (cancelled.current) return;
+        track('scan_failed', { reason: why, lang: locale });
         setFailure(kind);
         setPage('report');
       };
 
+      track('scan_start', { lang: locale });
       try {
         const token = await takeHumanToken();
         const res = await fetch('/api/scan', {
@@ -350,13 +354,14 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
         clearTimers();
         if (cancelled.current) return;
         showResult(result);
+        track('scan_result', { demo: isDemo === true, lang: locale });
         setPage('report');
         window.history.replaceState(null, '', `${window.location.pathname}?r=${encodeURIComponent(scanId)}`);
-      } catch {
-        fail('error');
+      } catch (err: unknown) {
+        fail('error', err instanceof Error && err.message === 'timeout' ? 'timeout' : 'error');
       }
     },
-    [clearTimers, go, poll, showResult, takeHumanToken]
+    [clearTimers, go, locale, poll, showResult, takeHumanToken]
   );
 
   const submit = useCallback(
@@ -364,20 +369,22 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
       e.preventDefault();
       const target = cleanDomain(input);
       if (target === null) {
+        track('scan_invalid', { lang: locale });
         setDomainError(t.domainError);
         return;
       }
       setDomainError('');
       void runScan(target);
     },
-    [input, runScan, t]
+    [input, locale, runScan, t]
   );
 
   const cancelScan = useCallback(() => {
     cancelled.current = true;
     clearTimers();
+    track('scan_cancel', { lang: locale });
     go('home');
-  }, [clearTimers, go]);
+  }, [clearTimers, go, locale]);
 
   // الدفع عبر Creem؛ وإن لم يُضبط بعد (503) أو تعطّل، فقائمة الانتظار — lib/waitlist.ts.
   const subscribe = useCallback(
@@ -389,6 +396,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
         document.getElementById('store-domain')?.focus();
         return;
       }
+      track('checkout_start', { plan, lang: locale });
       try {
         const q = new URLSearchParams({ domain: target, locale, ...(plan === 'yearly' ? { plan } : {}) });
         const res = await fetch(`/api/billing/creem/checkout?${q.toString()}`);
@@ -572,7 +580,13 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
                   spellCheck={false}
                   maxLength={253}
                   value={input}
-                  onChange={(e) => setInput(e.target.value)}
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                    if (!typed.current && e.target.value.trim() !== '') {
+                      typed.current = true;
+                      track('scan_input', { lang: locale });
+                    }
+                  }}
                   placeholder="yourstore.com"
                   aria-describedby="domain-error"
                 />

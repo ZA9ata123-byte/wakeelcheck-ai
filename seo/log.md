@@ -23,3 +23,8 @@
 - 2026-11-28 دليل: التجارة بالوكلاء — ACP وUCP وAP2 («agentic commerce» 5,400) — https://aitchek.online/en/guides/agentic-commerce
 - 2026-11-28 دليل: ما هو AI SEO؟ («ai seo» 6,600 · «ai seo tool» 1,900) — https://aitchek.online/en/guides/ai-seo
 - 2026-11-30 دليل: AI citations («ai citations» 720، +33%) — https://aitchek.online/en/guides/ai-citations
+
+## 2026-12-03
+- أوّل فحصٍ حقيقيّ من خارجنا: متجر إضاءة سعودي (فحص مجاني، اكتمل). المصدر المرجّح: منشور الرئيس على X بالعربية — يُتحقّق من Referrers.
+- أحداث القمع في GA منشورة (2 ديسمبر): scan_input → scan_start → scan_result.
+- استراتيجية السوشيال ميديا للمسوّق: `social-strategy.md`.

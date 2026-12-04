@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import LlmsTool from '@/components/LlmsTool';
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
+import { MoreTools } from '@/components/ToolCards';
 import { SITE, alternatesFor } from '@/lib/seo';
 
 const TITLE = 'فاحص ومولّد llms.txt — مجاناً وبلا تسجيل';
@@ -50,6 +51,7 @@ export default function Page() {
         <p>
           <a className="text-button" href="/guides/generative-engine-optimization">اقرأ الدليل: ما هو GEO؟</a>
         </p>
+        <MoreTools lang="ar" current="llms-txt" />
       </main>
       <SiteFooter lang="ar" />
     </>

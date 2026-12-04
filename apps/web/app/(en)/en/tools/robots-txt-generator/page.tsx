@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import RobotsTool from '@/components/RobotsTool';
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
+import { MoreTools } from '@/components/ToolCards';
 import { SITE, alternatesFor } from '@/lib/seo';
 
 const TITLE = 'AI robots.txt generator — allow ChatGPT search, decide on training';
@@ -41,6 +42,7 @@ export default function Page() {
         <p>
           <a className="text-button" href="/en/guides/ai-crawlers-search-vs-training">Read the guide: OAI-SearchBot or GPTBot?</a>
         </p>
+        <MoreTools lang="en" current="robots-txt-generator" />
       </main>
       <SiteFooter lang="en" />
     </>

@@ -34,6 +34,7 @@ export const SOCIAL: readonly { name: string; url: string }[] = [
  */
 export const PAGES: readonly { ar: string; en: string; priority: number; updated: string }[] = [
   { ar: '/', en: '/en', priority: 1, updated: '2026-11-28' },
+  { ar: '/tools', en: '/en/tools', priority: 0.9, updated: '2026-12-04' },
   { ar: '/tools/ai-crawlers', en: '/en/tools/ai-crawlers', priority: 0.9, updated: '2026-11-11' },
   { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9, updated: '2026-11-28' },
   { ar: '/tools/robots-txt-generator', en: '/en/tools/robots-txt-generator', priority: 0.9, updated: '2026-11-28' },

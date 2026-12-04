@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import CrawlerTool from '@/components/CrawlerTool';
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
+import { MoreTools } from '@/components/ToolCards';
 import { SITE, alternatesFor } from '@/lib/seo';
 
 const TITLE = 'AI crawler checker — can ChatGPT and Google read your store?';
@@ -41,6 +42,7 @@ export default function Page() {
         <p>
           <a className="text-button" href="/en/guides/ai-crawlers-search-vs-training">Read the full guide: OAI-SearchBot or GPTBot?</a>
         </p>
+        <MoreTools lang="en" current="ai-crawlers" />
       </main>
       <SiteFooter lang="en" />
     </>

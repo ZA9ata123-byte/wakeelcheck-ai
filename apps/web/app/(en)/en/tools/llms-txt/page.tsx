@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import LlmsTool from '@/components/LlmsTool';
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
+import { MoreTools } from '@/components/ToolCards';
 import { SITE, alternatesFor } from '@/lib/seo';
 
 const TITLE = 'llms.txt checker and generator — free, no signup';
@@ -51,6 +52,7 @@ export default function Page() {
         <p>
           <a className="text-button" href="/en/guides/generative-engine-optimization">Read the guide: what is Generative Engine Optimization?</a>
         </p>
+        <MoreTools lang="en" current="llms-txt" />
       </main>
       <SiteFooter lang="en" />
     </>

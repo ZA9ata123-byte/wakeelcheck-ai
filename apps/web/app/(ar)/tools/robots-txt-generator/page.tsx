@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import RobotsTool from '@/components/RobotsTool';
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
+import { MoreTools } from '@/components/ToolCards';
 import { SITE, alternatesFor } from '@/lib/seo';
 
 const TITLE = 'مولّد robots.txt لعصر الذكاء الاصطناعي — اسمح لبحث ChatGPT وقرّر في التدريب';
@@ -41,6 +42,7 @@ export default function Page() {
         <p>
           <a className="text-button" href="/guides/ai-crawlers-search-vs-training">اقرأ الدليل: OAI-SearchBot أم GPTBot؟</a>
         </p>
+        <MoreTools lang="ar" current="robots-txt-generator" />
       </main>
       <SiteFooter lang="ar" />
     </>

@@ -1214,6 +1214,122 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
   },
+  {
+    slug: 'product-page-for-ai',
+    published: '2026-12-04',
+    updated: '2026-12-04',
+    sources: [OPENAI_BOTS, OPENAI_SHOPPING, SCHEMA_PRODUCT, GEO_PAPER, GOOGLE_AI_FEATURES],
+    ar: {
+      title: 'كيف تكتب صفحة منتج يقتبسها ChatGPT وGoogle AI؟ (مع برومبت جاهز)',
+      description:
+        'الوصف الجميل لا يكفي: ChatGPT لا يقتبس صفحة لا يقرؤها، ولا جواباً مدفوناً في الفقرة العاشرة. الهيكل الذي يجعل صفحة منتجك جواباً، وبرومبت عربي جاهز، وما يجب ألّا تفعله.',
+      answer:
+        'صفحة المنتج التي يقتبسها ChatGPT وGoogle AI تبدأ بجوابٍ في فقرتها الأولى: ما المنتج، ولمن، وما المشكلة التي يحلّها. ثم مواصفاتٌ بالأرقام، وأسئلة زبائن حقيقية بأجوبة مباشرة، وسعرٌ وتوفّر يطابقان البيانات المنظّمة. وقبل كلّ هذا: أن يستطيع زاحف البحث قراءة الصفحة أصلاً.',
+      blocks: [
+        { kind: 'h2', text: 'الخطوة صفر: هل يقرأ ChatGPT صفحتك أصلاً؟' },
+        {
+          kind: 'p',
+          text: 'أجمل وصفٍ في العالم لا يُقتبس إن كان زاحف البحث محجوباً، أو كان الوصف لا يظهر إلا بعد تشغيل JavaScript. تأكّد من أمرين: أن robots.txt يسمح لـ OAI-SearchBot (بحث ChatGPT) وGooglebot وBingbot، وأن الاسم والسعر والوصف موجودة في HTML الخام للصفحة.',
+        },
+        { kind: 'link', text: 'افحص في 10 ثوانٍ: هل زواحف الذكاء الاصطناعي تقرأ متجرك؟', href: '/tools/ai-crawlers' },
+        { kind: 'h2', text: 'هيكل صفحة منتج تصلح جواباً' },
+        {
+          kind: 'ol',
+          items: [
+            'الفقرة الأولى جوابٌ كامل في جملتين أو ثلاث: ما المنتج، ولمن، وما الذي يحلّه. المحرّكات تقتبس فقرات، لا صفحات.',
+            'مواصفات بالأرقام والوحدات: المقاس، والخامة، والوزن، والضمان، ومدّة التوصيل إلى المدن. السؤال المحدّد يحتاج جواباً محدّداً.',
+            'خمسة أسئلة شائعة بأجوبة مباشرة — خذها من رسائل زبائنك الحقيقية في واتساب والدعم، لا من خيالك.',
+            'مقارنة صادقة: متى تختار هذا المنتج، ومتى يناسبك غيره. الصفحة التي تعترف بالحدود يُوثق بها أكثر.',
+            'السعر والتوفّر وتكلفة الشحن مكتوبةٌ في النصّ، ومطابقةٌ لبيانات Product وOffer المنظّمة.',
+            'لغة زبونك: إن كان يسأل بالعربية من الرياض، فاكتب بالعربية واذكر المدن التي توصل إليها.',
+          ],
+        },
+        { kind: 'h2', text: 'برومبت جاهز لكتابة الوصف' },
+        {
+          kind: 'code',
+          text: 'تصرّف ككاتب صفحات منتجات لمتجر سعودي.\nاكتب صفحة لـ [اسم المنتج] بهذا الترتيب:\n1. فقرة أولى من جملتين: ما المنتج ولمن وما المشكلة التي يحلّها.\n2. المواصفات بالأرقام — استعمل فقط هذه المعلومات: [الصق المواصفات الحقيقية].\n3. خمسة أسئلة شائعة بأجوبة مباشرة — من هذه الأسئلة: [الصق أسئلة زبائنك].\n4. متى يناسب هذا المنتج، ومتى يناسبك غيره.\n5. السعر والتوصيل: [السعر] · [المدن ومدّة التوصيل].\nلغة بسيطة، بلا مبالغة، ولا تخترع أي رقم أو ميزة غير مذكورة أعلاه.',
+        },
+        {
+          kind: 'note',
+          text: 'السطر الأخير هو الأهمّ: النموذج يخترع مواصفات إن لم تعطه الحقيقية. راجع كلّ رقمٍ قبل النشر — رقمٌ خاطئ يقتبسه ChatGPT أسوأ من ألّا يقتبسك.',
+        },
+        { kind: 'h2', text: 'ما لا تفعله' },
+        {
+          kind: 'ul',
+          items: [
+            'حشو الكلمات المفتاحية: البحث الذي صاغ مصطلح GEO وجد أنه لم يرفع الظهور في أجوبة المحرّكات التوليدية.',
+            'نصٌّ مخفي للمحرّكات وحدها: ما يراه الزاحف يجب أن يراه الزبون.',
+            'مراجعات أو أرقام مختلقة، و«الأفضل في العالم» بلا دليل.',
+            'سعرٌ في الصفحة يخالف السعر في البيانات المنظّمة: تناقضٌ يُضعف الثقة بالصفحة.',
+          ],
+        },
+        { kind: 'h2', text: 'كيف تعرف أنه نجح' },
+        {
+          kind: 'p',
+          text: 'اسأل ChatGPT سؤال زبونك قبل التعديل وبعده — «أفضل [منتجك] في [مدينتك]؟» — وسجّل هل ذُكرت ومن ذُكر بدلاً منك. التغيير لا يظهر في يوم: الزواحف تعود إلى الصفحة، والأجوبة تتغيّر. قِس كلّ أسبوع.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK يفعل هذا القياس عنك: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك من بلده وبلغته، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، ويقول لك إن كانت المشكلة تقنية. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'How to write a product page ChatGPT and Google AI will quote (with a ready prompt)',
+      description:
+        'A beautiful description is not enough: ChatGPT does not quote a page it cannot read, or an answer buried in paragraph ten. The structure that turns your product page into an answer, a ready prompt, and what not to do.',
+      answer:
+        'A product page that ChatGPT and Google AI quote opens with an answer in its first paragraph: what the product is, who it is for, and what problem it solves. Then specs with numbers, real customer questions with direct answers, and a price and availability that match the structured data. Before all of that, the search crawler has to be able to read the page at all.',
+      blocks: [
+        { kind: 'h2', text: 'Step zero: can ChatGPT read your page at all?' },
+        {
+          kind: 'p',
+          text: 'The best description in the world is never quoted if the search crawler is blocked, or if the text only appears after JavaScript runs. Check two things: that robots.txt allows OAI-SearchBot (ChatGPT search), Googlebot and Bingbot, and that the name, price and description are in the page’s raw HTML.',
+        },
+        { kind: 'link', text: 'Check in 10 seconds: can AI crawlers read your store?', href: '/en/tools/ai-crawlers' },
+        { kind: 'h2', text: 'The structure of a product page that works as an answer' },
+        {
+          kind: 'ol',
+          items: [
+            'The first paragraph is a complete answer in two or three sentences: what it is, who it is for, what it solves. Engines quote paragraphs, not pages.',
+            'Specs with numbers and units: size, material, weight, warranty, delivery time to each city. A specific question needs a specific answer.',
+            'Five frequent questions with direct answers, taken from your real customers’ messages, not invented.',
+            'An honest comparison: when to choose this product, and when something else fits better. Pages that admit limits are trusted more.',
+            'Price, availability and shipping cost written in the text, and matching your Product and Offer structured data.',
+            'Your customer’s language: if they ask in Arabic from Riyadh, write in Arabic and name the cities you deliver to.',
+          ],
+        },
+        { kind: 'h2', text: 'A ready prompt for the description' },
+        {
+          kind: 'code',
+          text: 'Act as a product page writer for an online store.\nWrite a page for [product name] in this order:\n1. A two-sentence first paragraph: what it is, who it is for, what problem it solves.\n2. Specs with numbers, using only this information: [paste the real specs].\n3. Five frequent questions with direct answers, from these questions: [paste your customers’ questions].\n4. When this product fits, and when something else fits better.\n5. Price and delivery: [price] · [cities and delivery time].\nPlain language, no hype, and do not invent any number or feature not listed above.',
+        },
+        {
+          kind: 'note',
+          text: 'The last line matters most: the model invents specs if you do not give it the real ones. Check every number before publishing. A wrong number quoted by ChatGPT is worse than not being quoted.',
+        },
+        { kind: 'h2', text: 'What not to do' },
+        {
+          kind: 'ul',
+          items: [
+            'Keyword stuffing: the paper that coined GEO found it did not raise visibility in generative engine answers.',
+            'Text hidden for engines only: what the crawler sees, the customer should see.',
+            'Invented reviews or numbers, and “best in the world” without evidence.',
+            'A price on the page that differs from the price in your structured data: a contradiction that weakens trust in the page.',
+          ],
+        },
+        { kind: 'h2', text: 'How to know it worked' },
+        {
+          kind: 'p',
+          text: 'Ask ChatGPT your customer’s question before and after the change, such as “best [your product] in [your city]?”, and note whether you were named and who was named instead. It does not change in a day: crawlers come back to the page and answers shift. Measure every week.',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK runs this measurement for you: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer word for word and who was named instead, and tells you when the problem is technical. The first scan is free.',
+        },
+      ],
+    },
+  },
   ...CRAWLER_GUIDES,
 ];
 

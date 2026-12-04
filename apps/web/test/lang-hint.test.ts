@@ -23,10 +23,13 @@ test('لغة المتصفّح: أوّل لغةٍ عندنا، والباقي ي�
   assert.equal(preferredLang(['fr', 'de']), null);
 });
 
-test('لم يختر بعد: نسأله، ونقترح لغة متصفّحه أو لغة الصفحة', () => {
+test('لم يختر بعد: نسأله — والإنجليزية افتراضية، إلا لمن متصفّحه عربي', () => {
   assert.deepEqual(langAction('en', ['ar-SA'], null), { kind: 'ask', suggest: 'ar' });
   assert.deepEqual(langAction('ar', ['ar'], null), { kind: 'ask', suggest: 'ar' }, 'على لغته: نسأله أيضاً، مرّة');
   assert.deepEqual(langAction('en', ['fr'], null), { kind: 'ask', suggest: 'en' });
+  // قرار الرئيس 4 ديسمبر: الإنجليزية هي الافتراض — حتى على الصفحة العربية.
+  assert.deepEqual(langAction('ar', ['fr-FR'], null), { kind: 'ask', suggest: 'en' });
+  assert.deepEqual(langAction('ar', ['en-US'], null), { kind: 'ask', suggest: 'en' });
 });
 
 test('اختار: نأخذه إلى لغته، ولا نسأله ثانيةً', () => {

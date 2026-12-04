@@ -24,6 +24,8 @@ import { waitlistHref } from '@/lib/waitlist';
 import { REF_KEY, withCreemRef } from '@/lib/affiliate';
 import { CREEM_PORTAL } from '@/lib/creem-public';
 import { track } from '@/lib/track';
+import { LANG_KEY } from '@/lib/lang-hint';
+import { ToolCards } from '@/components/ToolCards';
 
 // ── الأيقونات: مسارات الحزمة نفسها ─────────────────────────────
 
@@ -471,6 +473,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
           <button onClick={() => goSection('how')}>{t.how}</button>
           <button onClick={() => (scan !== null ? go('report') : goSection('evidence'))}>{t.report}</button>
           <button onClick={() => goSection('pricing')}>{t.pricing}</button>
+          <a href={t.toolsHref}>{t.tools}</a>
         </nav>
         <div className="header-tools">
           <label className="lang-wrap">
@@ -480,7 +483,13 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
               aria-label={t.language}
               value={locale}
               onChange={(e) => {
-                if (e.target.value !== locale) window.location.href = otherHref;
+                if (e.target.value === locale) return;
+                try {
+                  localStorage.setItem(LANG_KEY, e.target.value);
+                } catch {
+                  // بلا تخزين: ينتقل فقط.
+                }
+                window.location.href = otherHref;
               }}
             >
               <option value="ar">AR</option>
@@ -507,6 +516,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
           <button onClick={() => goSection('how')}>{t.how}</button>
           <button onClick={() => (scan !== null ? go('report') : goSection('evidence'))}>{t.report}</button>
           <button onClick={() => goSection('pricing')}>{t.pricing}</button>
+          <a href={t.toolsHref}>{t.tools}</a>
         </nav>
       )}
     </header>
@@ -619,6 +629,12 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="container home-tools" id="tools" aria-labelledby="home-tools-title">
+        <h2 id="home-tools-title">{t.toolsTitle}</h2>
+        <p>{t.toolsSub}</p>
+        <ToolCards lang={locale} />
       </section>
 
       <section className="container section preview-section" id="evidence">

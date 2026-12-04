@@ -1,9 +1,9 @@
 /**
- * اقتراح لغة الزائر — بلا تحويلٍ تلقائي.
+ * لغة الزائر: نسأله مرّة، ونتذكّر اختياره.
  *
- * التحويل التلقائي بلغة المتصفّح يكسر الفهرسة: Googlebot يزحف بالإنجليزية من
- * أمريكا فلا يرى الصفحات العربية أبداً. فنُبقي كلّ لغة على رابطها، ونقترح على
- * الزائر لغته في شريطٍ يُغلق ويُتذكّر. خالصٌ هنا، يُختبر بلا متصفّح.
+ * لا تحويل بلغة المتصفّح ولا بالبلد: Googlebot يزحف بالإنجليزية من أمريكا،
+ * فلو حوّلناه لما رأى الصفحات العربية أبداً. التحويل الوحيد هو إلى لغةٍ
+ * **اختارها الزائر بنفسه** وحُفظت في متصفّحه. خالصٌ هنا، يُختبر بلا متصفّح.
  */
 
 export type Lang = 'ar' | 'en';
@@ -24,9 +24,27 @@ export function preferredLang(languages: readonly string[]): Lang | null {
   return null;
 }
 
-/** اللغة التي نقترحها، أو `null` إن كان الزائر على لغته أو اختار من قبل. */
-export function suggestLang(pageLang: Lang, languages: readonly string[], chosen: string | null): Lang | null {
-  if (chosen === 'ar' || chosen === 'en' || chosen === 'dismissed') return null;
-  const want = preferredLang(languages);
-  return want && want !== pageLang ? want : null;
+export const LANG_KEY = 'aitchek-lang';
+
+export type LangAction = { kind: 'none' } | { kind: 'ask'; suggest: Lang } | { kind: 'redirect'; to: Lang };
+
+/**
+ * ماذا نفعل بالزائر على صفحةٍ بلغة `pageLang`:
+ * - اختار من قبل لغةً أخرى ← نأخذه إليها (يفعلها `LANG_BOOT` قبل الرسم).
+ * - لم يختر بعد ← نسأله مرّةً، ونقترح لغة متصفّحه إن كانت عندنا.
+ * - اختار هذه اللغة، أو أغلق السؤال قديماً ← لا شيء.
+ */
+export function langAction(pageLang: Lang, languages: readonly string[], chosen: string | null): LangAction {
+  if (chosen === 'ar' || chosen === 'en') return chosen === pageLang ? { kind: 'none' } : { kind: 'redirect', to: chosen };
+  if (chosen === 'dismissed') return { kind: 'none' };
+  return { kind: 'ask', suggest: preferredLang(languages) ?? pageLang };
 }
+
+/**
+ * يُنفَّذ في <head> قبل الرسم: من اختار لغةً يُؤخذ إليها بلا وميض، وكلّ نقرةٍ على
+ * رابط لغة (`a[hreflang]`) تحفظ الاختيار الجديد قبل الانتقال.
+ *
+ * Googlebot لا يحمل تخزيناً، فلا يُحوَّل أبداً — كلّ لغةٍ تبقى مفهرسةً على رابطها.
+ * منطق المسار هنا نسخةٌ من `counterpartPath`، ويحرس اختبارٌ تطابقهما.
+ */
+export const LANG_BOOT = `(function(){try{var k='${LANG_KEY}',d=document,l=d.documentElement.lang;d.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem(k,a.getAttribute('hreflang'))}catch(_){}}},true);var c=localStorage.getItem(k);if((c==='ar'||c==='en')&&c!==l){var p=location.pathname,t=l==='ar'?(p==='/'?'/en':'/en'+p):(p.replace(/^\\/en(?=\\/|$)/,'')||'/');if(t!==p)location.replace(t+location.search+location.hash)}}catch(e){}})();`;

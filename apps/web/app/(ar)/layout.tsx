@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import LangHint from '@/components/LangHint';
+import { LANG_BOOT } from '@/lib/lang-hint';
 import AffiliateCapture from '@/components/AffiliateCapture';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import '../globals.css';
@@ -50,6 +51,8 @@ export default function ArabicLayout({ children }: { children: React.ReactNode }
     <html lang="ar" dir="rtl" data-theme="dark" suppressHydrationWarning>
       <head>
         <meta name="theme-color" content="#070b13" />
+        {/* لغةٌ اختارها الزائر من قبل: يدخلها مباشرةً قبل الرسم — lib/lang-hint.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: LANG_BOOT }} />
         {/* الوضع والحركة المحفوظان قبل الرسم — بلا وميض. الداكن افتراضيّ كما في الحزمة. */}
         <script
           dangerouslySetInnerHTML={{

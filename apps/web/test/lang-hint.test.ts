@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { counterpartPath, preferredLang, suggestLang } from '../lib/lang-hint';
+import { LANG_BOOT, LANG_KEY, counterpartPath, langAction, preferredLang } from '../lib/lang-hint';
+
+/**
+ * سلوكٌ تغيّر في 4 ديسمبر بطلب الرئيس: كان الشريط يقترح اللغة فقط حين تختلف
+ * لغة المتصفّح. صار يسأل كلّ زائرٍ لم يختر بعد، ثم يأخذه إلى لغته في كلّ زيارة.
+ * ثابتٌ لم يتغيّر: لا تحويل بلغة المتصفّح — فقط بما اختاره الزائر.
+ */
 
 test('المسار المقابل في اللغة الأخرى', () => {
   assert.equal(counterpartPath('/', 'ar'), '/en');
@@ -17,11 +23,47 @@ test('لغة المتصفّح: أوّل لغةٍ عندنا، والباقي ي�
   assert.equal(preferredLang(['fr', 'de']), null);
 });
 
-test('نقترح فقط حين تختلف لغة الزائر ولم يختر من قبل', () => {
-  assert.equal(suggestLang('en', ['ar-SA'], null), 'ar');
-  assert.equal(suggestLang('ar', ['en-GB'], null), 'en');
-  assert.equal(suggestLang('ar', ['ar'], null), null, 'على لغته');
-  assert.equal(suggestLang('en', ['fr'], null), null, 'لغةٌ ليست عندنا: لا إزعاج');
-  assert.equal(suggestLang('en', ['ar'], 'dismissed'), null, 'أغلق الشريط');
-  assert.equal(suggestLang('en', ['ar'], 'en'), null, 'اختار الإنجليزية بنفسه');
+test('لم يختر بعد: نسأله، ونقترح لغة متصفّحه أو لغة الصفحة', () => {
+  assert.deepEqual(langAction('en', ['ar-SA'], null), { kind: 'ask', suggest: 'ar' });
+  assert.deepEqual(langAction('ar', ['ar'], null), { kind: 'ask', suggest: 'ar' }, 'على لغته: نسأله أيضاً، مرّة');
+  assert.deepEqual(langAction('en', ['fr'], null), { kind: 'ask', suggest: 'en' });
+});
+
+test('اختار: نأخذه إلى لغته، ولا نسأله ثانيةً', () => {
+  assert.deepEqual(langAction('en', ['en'], 'ar'), { kind: 'redirect', to: 'ar' }, 'اختياره يغلب لغة المتصفّح');
+  assert.deepEqual(langAction('ar', ['ar'], 'ar'), { kind: 'none' });
+  assert.deepEqual(langAction('en', ['ar'], 'dismissed'), { kind: 'none' }, 'من أغلق الشريط القديم لا يُسأل');
+});
+
+/** يشغّل سكربت <head> على متصفّحٍ مزيّف ويعيد إلى أين حُوِّل، أو null. */
+function boot(pageLang: 'ar' | 'en', pathname: string, chosen: string | null, search = '') {
+  const store = new Map<string, string>(chosen === null ? [] : [[LANG_KEY, chosen]]);
+  let to: string | null = null;
+  const listeners: ((e: unknown) => void)[] = [];
+  const document = { documentElement: { lang: pageLang }, addEventListener: (_: string, f: (e: unknown) => void) => listeners.push(f) };
+  const location = { pathname, search, hash: '', replace: (u: string) => (to = u) };
+  const localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) };
+  new Function('document', 'location', 'localStorage', LANG_BOOT)(document, location, localStorage);
+  return { to, store, listeners };
+}
+
+test('سكربت <head>: يحوّل إلى اللغة المختارة فقط، ويحفظ المسار والاستعلام', () => {
+  assert.equal(boot('ar', '/', 'en').to, '/en');
+  assert.equal(boot('en', '/en/tools/llms-txt', 'ar', '?r=abc').to, '/tools/llms-txt?r=abc');
+  assert.equal(boot('ar', '/guides/ai-seo', 'en').to, '/en/guides/ai-seo');
+  assert.equal(boot('ar', '/', 'ar').to, null);
+  assert.equal(boot('ar', '/', null).to, null, 'بلا اختيار — ومنه Googlebot — لا تحويل');
+  assert.equal(boot('en', '/en', 'dismissed').to, null);
+});
+
+test('سكربت <head> يطابق counterpartPath على كلّ المسارات', () => {
+  for (const p of ['/', '/about', '/tools', '/guides/what-is-gptbot']) assert.equal(boot('ar', p, 'en').to, counterpartPath(p, 'ar'));
+  for (const p of ['/en', '/en/about', '/en/tools', '/en/guides/what-is-gptbot']) assert.equal(boot('en', p, 'ar').to, counterpartPath(p, 'en'));
+});
+
+test('نقرة على رابط لغة تحفظ الاختيار قبل الانتقال', () => {
+  const { store, listeners } = boot('ar', '/', 'ar');
+  const link = { getAttribute: () => 'en' };
+  listeners[0]?.({ target: { closest: () => link } });
+  assert.equal(store.get(LANG_KEY), 'en');
 });

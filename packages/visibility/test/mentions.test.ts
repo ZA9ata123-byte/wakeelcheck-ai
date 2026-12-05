@@ -6,6 +6,7 @@ import {
   containsTerm,
   detectStoreMention,
   extractCompetitors,
+  mentionKind,
   normalizeArabic,
   storeAliases,
   summarize,
@@ -219,4 +220,54 @@ test('a competitor repeated inside one answer counts once', () => {
 
 test('summarize handles no answers', () => {
   assert.deepEqual(summarize([]), { storeMentions: 0, total: 0, ranked: [] });
+});
+
+// ── نوع من ذُكر: متجر منافس، أم سوق، أم علامة ─────────────────
+// ملاحظة مستخدم محترف (5 ديسمبر): «التمييز بين المنافسين المباشرين والجهات
+// الأخرى التي تظهر في الإجابات». كانت الأسواق تُحذف كلّها، فيضيع على التاجر
+// أن ChatGPT أرسل زبونه إلى أمازون أو نون. صارت تُعرض، بنوعها.
+
+const MIXED = `للعبايات في الرياض: بيت العباية خيارٌ ممتاز، وتجدها أيضاً في نون وأمازون بأسعار أقل.
+ومن العلامات المعروفة زارا، ويمكنك إنشاء متجرك على سلة.`;
+
+test('each mention carries its kind: store, marketplace or brand', async () => {
+  const llm = scripted(
+    JSON.stringify({
+      competitors: [
+        { name: 'بيت العباية', domain: null, kind: 'store' },
+        { name: 'نون', domain: 'noon.com', kind: 'store' },
+        { name: 'أمازون', domain: null, kind: 'marketplace' },
+        { name: 'زارا', domain: null, kind: 'brand' },
+      ],
+    })
+  );
+  const { competitors: found } = await extractCompetitors(MIXED, PROFILE, llm, 'دار الأناقة');
+  assert.deepEqual(
+    found.map((c) => [c.name, c.kind]),
+    [
+      ['بيت العباية', 'store'],
+      ['نون', 'marketplace'],
+      ['أمازون', 'marketplace'],
+      ['زارا', 'brand'],
+    ],
+    'a known marketplace is a marketplace whatever the model says'
+  );
+});
+
+test('store-builder platforms are never competitors, and an unknown kind means store', async () => {
+  const llm = scripted(
+    JSON.stringify({
+      competitors: [
+        { name: 'بيت العباية', domain: null, kind: 'shop???' },
+        { name: 'سلة', domain: null, kind: 'store' },
+      ],
+    })
+  );
+  const { competitors: found } = await extractCompetitors(MIXED, PROFILE, llm, 'دار الأناقة');
+  assert.deepEqual(found.map((c) => [c.name, c.kind]), [['بيت العباية', 'store']]);
+});
+
+test('mentionKind: reports saved before kinds existed read as stores', () => {
+  assert.equal(mentionKind({ name: 'x', domain: null, position: 1 }), 'store');
+  assert.equal(mentionKind({ name: 'x', domain: null, position: 1, kind: 'brand' }), 'brand');
 });

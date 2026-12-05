@@ -13,6 +13,7 @@ import type {
   EngineCoverage,
   EngineRow,
   MatrixRow,
+  MentionKind,
   StoreProfile,
 } from '@wakeelcheck/core';
 import { parseJson, type LlmProvider } from '@wakeelcheck/llm';
@@ -186,18 +187,37 @@ export function detectStoreMention(
 
 // ── المنافسون ────────────────────────────────────────────────
 
-const EXTRACT_SYSTEM = `أنت تستخرج أسماء المتاجر من إجابة محرك بحث.
+const EXTRACT_SYSTEM = `أنت تستخرج من إجابة محرك بحث أسماء الجهات التي يمكن أن يشتري منها الزبون.
 
-أعِد JSON فقط بالشكل: {"competitors":[{"name":"...","domain":"..."|null}]}
+أعِد JSON فقط بالشكل: {"competitors":[{"name":"...","domain":"..."|null,"kind":"store"|"marketplace"|"brand"}]}
 
 القواعد:
-- انسخ اسم كل متجر تجاري كما ورد حرفياً في النص، بلا تصحيح أو ترجمة.
-- لا تُدرج أسماء منصات (سلة، زد، شوبيفاي، أمازون) ولا مدناً ولا فئات منتجات.
-- إن لم يُذكر أي متجر، أعِد {"competitors":[]}.
+- انسخ كل اسم كما ورد حرفياً في النص، بلا تصحيح أو ترجمة.
+- kind: "store" لمتجرٍ يبيع بنفسه، و"marketplace" لسوقٍ يبيع فيه بائعون كثيرون (أمازون، نون)، و"brand" لعلامةٍ تجارية أو مصنّع.
+- لا تُدرج منصّات إنشاء المتاجر (سلة، زد، شوبيفاي) ولا مدناً ولا فئات منتجات.
+- إن لم يُذكر أحد، أعِد {"competitors":[]}.
 - لا تخترع اسماً غير موجود في النص.`;
 
+/**
+ * أسواقٌ معروفة: سوقٌ مهما قال النموذج. وأسماءٌ لمنصّات إنشاء المتاجر: لا تُعدّ
+ * منافساً أبداً — الزبون لا يشتري من «سلة»، بل من متجرٍ عليها. قوائم مغلقة
+ * تُطبَّع كما تُطبَّع الأسماء، فـ«أمازون» و«امازون» واحد.
+ */
+const KNOWN_MARKETPLACES = [
+  'amazon', 'amazon.sa', 'amazon.ae', 'أمازون', 'noon', 'noon.com', 'نون', 'aliexpress', 'علي إكسبريس', 'علي اكسبريس',
+  'temu', 'تيمو', 'shein', 'شي إن', 'شي ان', 'ebay', 'إيباي', 'etsy', 'namshi', 'نمشي', 'trendyol', 'ترينديول',
+];
+const STORE_PLATFORMS = ['سلة', 'salla', 'زد', 'zid', 'shopify', 'شوبيفاي', 'woocommerce', 'ووكومرس'];
+
+const MENTION_KINDS: readonly MentionKind[] = ['store', 'marketplace', 'brand'];
+
+/** نوع الذكر — والتقارير القديمة بلا نوعٍ تُقرأ متاجر، كما كانت تُعرض. */
+export function mentionKind(mention: CompetitorMention): MentionKind {
+  return mention.kind ?? 'store';
+}
+
 interface ExtractedShape {
-  competitors?: { name?: unknown; domain?: unknown }[];
+  competitors?: { name?: unknown; domain?: unknown; kind?: unknown }[];
 }
 
 /**
@@ -265,12 +285,22 @@ export async function extractCompetitors(
     if (own.some((alias) => alias === normalized || containsTerm(normalized, alias))) continue;
 
     if (seen.has(normalized)) continue;
+
+    // منصّة إنشاء متاجر ليست منافساً — مهما قال النموذج.
+    if (STORE_PLATFORMS.some((p) => normalizeArabic(p) === normalized)) continue;
     seen.add(normalized);
+
+    const domain = typeof entry.domain === 'string' && entry.domain.length > 0 ? entry.domain : null;
+    const known = [normalized, domain === null ? '' : normalizeArabic(domain)].some((n) =>
+      KNOWN_MARKETPLACES.some((m) => normalizeArabic(m) === n)
+    );
+    const said = MENTION_KINDS.find((k) => k === entry.kind) ?? 'store';
 
     out.push({
       name,
-      domain: typeof entry.domain === 'string' && entry.domain.length > 0 ? entry.domain : null,
+      domain,
       position: haystack.indexOf(normalized),
+      kind: known ? 'marketplace' : said,
     });
   }
 

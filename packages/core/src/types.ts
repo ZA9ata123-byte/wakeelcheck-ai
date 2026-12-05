@@ -63,11 +63,19 @@ export interface BuyingQuestion {
   intent: QuestionIntent;
 }
 
+/**
+ * من ذُكر في الإجابة: متجرٌ منافس مباشر، أم سوقٌ يبيع الجميع (أمازون، نون)،
+ * أم علامةٌ تجارية لمصنّع. للتاجر فرقٌ كبير بين «ذهب زبوني إلى منافسي» و«ذهب إلى نون».
+ */
+export type MentionKind = 'store' | 'marketplace' | 'brand';
+
 export interface CompetitorMention {
   name: string;
   domain: string | null;
   /** ترتيب أول ظهور في نص الإجابة. 1 = الأول. */
   position: number;
+  /** غائبٌ في التقارير المحفوظة قبل 5 ديسمبر 2026 — يُقرأ متجراً (`mentionKind`). */
+  kind?: MentionKind;
 }
 
 /**

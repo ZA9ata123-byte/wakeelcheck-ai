@@ -166,3 +166,7 @@
 .lang-choices{display:flex;gap:8px}
 .lang-hint .lang-choices button,.lang-hint .lang-choices a{width:auto;height:auto;min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font-size:14px;font-weight:700;display:inline-flex;align-items:center}
 .lang-hint .lang-choices .pick{background:var(--blue);border-color:var(--blue);color:#fff}
+/* من ذُكر بدلاً منك: مجموعات حسب النوع */
+.competitor-group+.competitor-group{margin-top:16px}
+.competitor-group h3{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.competitor-chip.kind-marketplace,.competitor-chip.kind-brand{color:var(--muted)}

@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { EngineAnswer, MatrixRow, ScanResult } from '@wakeelcheck/core';
-import { buildMatrix, countryCode } from '@wakeelcheck/visibility';
+import { buildMatrix, countryCode, mentionKind } from '@wakeelcheck/visibility';
 import { studioCopy, type StudioCopy, type StudioLocale } from '@/lib/studio-copy';
 import { answerSources } from '@/lib/sources';
 import { citeHost, parseAnswer, type Inline } from '@/lib/answer-format';
@@ -431,6 +431,10 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
     (question === null ? answers.find((a) => a.engine === engine) : undefined) ??
     null;
   const rivals = answer?.competitors.map((c) => c.name) ?? [];
+  // متجرٌ منافس، أم سوقٌ (أمازون، نون)، أم علامة — ملاحظة مستخدمٍ محترف، 5 ديسمبر.
+  const rivalGroups = (['store', 'marketplace', 'brand'] as const)
+    .map((kind) => ({ kind, names: [...new Set((answer?.competitors ?? []).filter((c) => mentionKind(c) === kind).map((c) => c.name))] }))
+    .filter((g) => g.names.length > 0);
   const sources = answerSources(answer?.citedUrls ?? []);
   const cause = scan === null ? null : pickCause(scan.rules);
   const sov = scan?.shareOfVoice ?? null;
@@ -921,16 +925,21 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
       <aside className="report-sidebar">
         <section className="aside-section competitors-panel">
           <h2>{t.competitors}</h2>
-          {rivals.length === 0 ? (
+          {rivalGroups.length === 0 ? (
             <p className="micro">{t.noCompetitors}</p>
           ) : (
-            <div className="competitor-list">
-              {[...new Set(rivals)].map((name) => (
-                <span className="competitor-chip" key={name}>
-                  <bdi>{name}</bdi>
-                </span>
-              ))}
-            </div>
+            rivalGroups.map((g) => (
+              <div className="competitor-group" key={g.kind}>
+                <h3>{t.mentionKinds[g.kind]}</h3>
+                <div className="competitor-list">
+                  {g.names.map((name) => (
+                    <span className={`competitor-chip kind-${g.kind}`} key={name}>
+                      <bdi>{name}</bdi>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))
           )}
         </section>
         <section className="aside-section sources-panel">

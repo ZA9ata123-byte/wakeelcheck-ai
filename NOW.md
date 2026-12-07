@@ -25,6 +25,7 @@
 2. المؤثّرون — قائمة Grok فشلت (7 ديسمبر): متابعون بلا تفاعل. نختار بالتفاعل الحقيقي:
    - حسابات رأيناها بأعيننا: @AAlmassari · @SEONAWAF · @Majed_ · @smalkalbani · @RayanFahadz · @fatemahbusiness
    - بحث X المتقدّم: `سلة متجر min_faves:50 lang:ar` · `ChatGPT متجر min_faves:30 lang:ar`
+   - كبار (إعلانات): @khattaf1 · @JihadAbuMustafa — زاوية «ChatGPT = اكتساب عميل بلا كلفة»، ردود 3–4 في الأسبوع قبل أيّ رسالة
    - صغار كمسوّقين بالعمولة لاحقاً: @husseinShopify
    اليوم: ردّ مفيد بلا رابط + متابعة · غداً: رسالة خاصة
 3. شريط المؤسّسين في الموقع (بعد إنشاء كود FOUNDERS والتأكّد منه)

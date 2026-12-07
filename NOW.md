@@ -20,9 +20,9 @@
 - [ ] **اشتراك تجريبي من الموقع** لـ rodana.online ← تحقّق في Neon أنه سُجّل (اختبار السلسلة كاملة)
 - [ ] **كود FOUNDERS في Creem:** 50٪ · المنتجان · 100 استعمال · حتى 31 يناير 2027 · Applies forever
 - [ ] **لقطة صفحة الدفع مع الكود** (بلا دفع): هل يعمل مع تجربة الدولار؟
-- [ ] **SerpApi:** حساب مجاني ← `SERPAPI_KEY` في Vercel ← احذف `DATAFORSEO_LOGIN` و`DATAFORSEO_PASSWORD` ← Redeploy
+- [ ] **SerpApi:** حساب مجاني ← `SERPAPI_KEY` في Vercel ← احذف `DATAFORSEO_LOGIN` و`DATAFORSEO_PASSWORD` ← Redeploy. ⚠️ بدون DataForSEO تسقط **Google AI Overviews** من المتابعة (المعروضة في الأسعار) — أوّل دخلٍ يذهب لشحن DataForSEO.
 - [ ] **لقطة Search Console** (Queries وPages، 7 أيام)
-- [ ] **«دير»** لبناء الأسعار الواضحة (الأولوية 3)
+- [x] **الأسعار الواضحة** مبنيّة على الفرع (7 ديسمبر): «$1» كبيرة · جدول المجاني ضدّ المتابعة · دعوة بعد الفحص — تنتظر «انشر»
 
 ## ✅ قرارات
 

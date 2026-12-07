@@ -170,3 +170,16 @@
 .competitor-group+.competitor-group{margin-top:16px}
 .competitor-group h3{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px}
 .competitor-chip.kind-marketplace,.competitor-chip.kind-brand{color:var(--muted)}
+/* الأسعار: الدولار أوّلاً، والفرق بين المجاني والمتابعة، والدعوة بعد الفحص */
+.trial-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.trial-price small{font-size:15px;font-weight:600;color:var(--muted)}
+.then-price{display:block;margin-top:2px}
+.compare-plans{margin-top:34px}
+.compare-plans h3{font-size:20px}
+.compare-plans .table-wrap{margin-top:16px}
+.compare-plans td:first-child{font-weight:400;color:var(--muted)}
+.compare-plans .paid-cell{color:var(--text);font-weight:700}
+.upsell-panel{border-color:var(--accent);background:radial-gradient(ellipse at 100% 0,#3778bc26,transparent 70%),var(--surface)}
+.upsell-panel p{font-size:13px;margin-bottom:16px}
+.upsell-panel .button{width:100%;font-size:13px}
+.upsell-panel .micro{margin:10px 0 0;text-align:center}

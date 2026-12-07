@@ -747,8 +747,11 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
           </article>
           <article className="price-card featured reveal">
             <h3>{t.paid}</h3>
-            <div className="price-number">$39</div>
-            <span className="micro">{t.paidUnit}</span>
+            <div className="price-number trial-price">
+              {t.trialPrice}
+              <small>{t.trialUnit}</small>
+            </div>
+            <span className="micro then-price">{t.thenPrice}</span>
             <p>{t.paidDesc}</p>
             {scan?.profile?.domain ?? (domain !== '' && domain !== '…' ? domain : null) ? (
               <p className="micro store-for">
@@ -784,6 +787,29 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             </button>
             <p className="micro yearly-note">{t.yearlyNote}</p>
           </article>
+        </div>
+        <div className="compare-plans reveal">
+          <h3>{t.compareTitle}</h3>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col"></th>
+                  <th scope="col">{t.compareFree}</th>
+                  <th scope="col">{t.comparePaid}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.compareRows.map(([label, free, paid]) => (
+                  <tr key={label}>
+                    <td>{label}</td>
+                    <td>{free}</td>
+                    <td className="paid-cell">{paid}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </main>
@@ -955,6 +981,15 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
               </a>
             ))
           )}
+        </section>
+        <section className="aside-section upsell-panel">
+          <h2>{t.upsellTitle}</h2>
+          <p>{t.upsellText}</p>
+          <button className="button primary" onClick={() => void subscribe('monthly')}>
+            {t.upsellCta}
+            {arrow}
+          </button>
+          <p className="micro">{t.thenPrice}</p>
         </section>
         <section className="aside-section next-panel">
           <h2>{t.nextReport}</h2>

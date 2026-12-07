@@ -1330,6 +1330,118 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
   },
+  {
+    slug: 'geo-vs-seo',
+    published: '2026-12-07',
+    updated: '2026-12-07',
+    sources: [GOOGLE_AI_FEATURES, OPENAI_BOTS, GEO_PAPER],
+    ar: {
+      title: 'GEO أم SEO؟ ما الذي يتغيّر، وما الذي يبقى كما هو (2026)',
+      description:
+        'SEO يرتّبك في قائمة روابط، وGEO يجعلك اسماً داخل جوابٍ يكتبه الذكاء الاصطناعي. ما الذي يتغيّر في النتيجة والقياس، ولماذا لا يلغي GEO السيو، وكيف يعمل متجرٌ صغير على الاثنين معاً.',
+      answer:
+        'SEO هو أن تظهر صفحتك في قائمة نتائج البحث، وGEO هو أن يذكرك ChatGPT وGoogle AI بالاسم داخل جوابٍ مكتوب. الأساس واحد: صفحاتٌ تُقرأ، ومحتوى يجيب. والمختلف هو النتيجة وطريقة قياسها: في SEO مركزٌ ونقرات، وفي GEO هل ذُكرت، وبأيّ صفة، ومن ذُكر بدلاً منك. GEO لا يلغي SEO، بل يبني عليه.',
+      blocks: [
+        { kind: 'h2', text: 'ما الذي يتغيّر' },
+        {
+          kind: 'ul',
+          items: [
+            'النتيجة — SEO: عشرة روابط يختار منها الزبون. GEO: جوابٌ واحد، فيه اسمٌ أو اثنان أو لا أحد.',
+            'القياس — SEO: المركز والنقرات في Search Console. GEO: هل ذُكرت في جواب سؤال زبونك، ومن ذُكر بدلاً منك.',
+            'الإشارة — SEO: الروابط إلى صفحتك. GEO: أن يُذكر اسمك في مصادر مستقلّة يثق بها النموذج، ولو بلا رابط.',
+            'الزمن — SEO: ترتيبٌ يتغيّر ببطء. GEO: أجوبة تتغيّر من سؤالٍ لآخر ومن يومٍ لآخر، فتحتاج قياساً متكرّراً.',
+          ],
+        },
+        { kind: 'h2', text: 'ما الذي يبقى كما هو' },
+        {
+          kind: 'p',
+          text: 'تقول Google في وثيقتها عن ميزات الذكاء الاصطناعي في البحث إن الظهور في AI Overviews وAI Mode لا يحتاج متطلّباتٍ تقنية إضافية: أن تكون الصفحة مفهرسة ومؤهّلة للظهور بمقتطف في البحث العادي — ولا ضمان للظهور بعد ذلك. وبحث ChatGPT يقرأ الويب بزاحفه OAI-SearchBot. فالصفحة التي لا تُفهرس ولا تُقرأ لا تُرتَّب ولا تُقتبس.',
+        },
+        {
+          kind: 'ul',
+          items: [
+            'زواحف البحث مسموحة في robots.txt، والمحتوى في HTML لا بعد JavaScript.',
+            'صفحة لكلّ سؤال، والجواب في أوّل فقرة.',
+            'بيانات منظّمة صحيحة، وسعرٌ يطابق الصفحة.',
+            'سرعةٌ معقولة وروابط داخلية بين صفحاتك.',
+          ],
+        },
+        { kind: 'h2', text: 'هل يلغي GEO السيو؟' },
+        {
+          kind: 'p',
+          text: 'لا. المحرّكات التوليدية تبحث في الويب ثم تكتب، فما لا يظهر في البحث نادراً ما يدخل الجواب. لكنّ السيو وحده لا يكفي: صفحةٌ في المركز الأوّل قد لا تُذكر في جواب ChatGPT إن لم تكن فقرتها الأولى جواباً، أو إن لم يذكر اسمَك أحدٌ غيرك.',
+        },
+        { kind: 'h2', text: 'متجرٌ صغير: كيف يعمل على الاثنين' },
+        {
+          kind: 'ol',
+          items: [
+            'الأساس التقني مرّة واحدة: الزواحف، وHTML، والبيانات المنظّمة. يخدم الاثنين.',
+            'صفحات المنتجات والفئات بجوابٍ في أوّلها ومواصفات بالأرقام. يخدم الاثنين.',
+            'Search Console لـ SEO كلّ أسبوع: ما الكلمات التي تظهر لها؟',
+            'سؤال زبونك لـ ChatGPT وGoogle AI كلّ أسبوع: هل ذُكرت؟ ومن ذُكر بدلاً منك؟',
+            'أن يُذكر اسمك خارج موقعك: المراجعات، والمقارنات، والنقاشات في مجالك. هذا ما يميّز GEO.',
+          ],
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK يقيس الجانب الذي لا يقيسه Search Console: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك من بلده وبلغته، ويعرض الجواب حرفياً، ومن ذُكر بدلاً منك — متجراً منافساً أو سوقاً كأمازون ونون. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'GEO vs SEO: what changes, and what stays the same (2026)',
+      description:
+        'SEO ranks you in a list of links; GEO gets you named inside an answer AI writes. What changes in the result and how you measure it, why GEO does not replace SEO, and how a small store works on both.',
+      answer:
+        'SEO is getting your page into the list of search results; GEO is getting ChatGPT and Google AI to name you inside a written answer. The foundation is the same: pages that can be read and content that answers. What differs is the result and how you measure it: in SEO a position and clicks, in GEO whether you were named, how, and who was named instead. GEO does not replace SEO; it builds on it.',
+      blocks: [
+        { kind: 'h2', text: 'What changes' },
+        {
+          kind: 'ul',
+          items: [
+            'The result. SEO: ten links the shopper chooses from. GEO: one answer, with one or two names in it, or none.',
+            'The measurement. SEO: position and clicks in Search Console. GEO: whether you were named in the answer to your customer’s question, and who was named instead.',
+            'The signal. SEO: links to your page. GEO: your name mentioned in independent sources the model trusts, even without a link.',
+            'The pace. SEO: rankings that move slowly. GEO: answers that change from one question to the next and one day to the next, so you need repeated measurement.',
+          ],
+        },
+        { kind: 'h2', text: 'What stays the same' },
+        {
+          kind: 'p',
+          text: 'Google says in its documentation on AI features in Search that appearing in AI Overviews and AI Mode has no additional technical requirements: the page must be indexed and eligible to show with a snippet in regular Search, and even then nothing is guaranteed. ChatGPT search reads the web with its OAI-SearchBot crawler. A page that is not indexed and cannot be read is neither ranked nor quoted.',
+        },
+        {
+          kind: 'ul',
+          items: [
+            'Search crawlers allowed in robots.txt, and content in the HTML, not only after JavaScript.',
+            'One page per question, with the answer in the first paragraph.',
+            'Valid structured data, and a price that matches the page.',
+            'Reasonable speed and internal links between your pages.',
+          ],
+        },
+        { kind: 'h2', text: 'Does GEO replace SEO?' },
+        {
+          kind: 'p',
+          text: 'No. Generative engines search the web and then write, so what does not show up in search rarely makes it into the answer. But SEO alone is not enough: a page ranked first may still not be named in a ChatGPT answer if its first paragraph is not an answer, or if nobody else mentions your name.',
+        },
+        { kind: 'h2', text: 'A small store: how to work on both' },
+        {
+          kind: 'ol',
+          items: [
+            'The technical foundation, once: crawlers, HTML, structured data. It serves both.',
+            'Product and category pages that open with an answer and give specs in numbers. Both again.',
+            'Search Console for SEO every week: which queries do you show up for?',
+            'Your customer’s question to ChatGPT and Google AI every week: were you named, and who was named instead?',
+            'Your name mentioned outside your site: reviews, comparisons, discussions in your niche. This is what sets GEO apart.',
+          ],
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK measures the side Search Console cannot: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer word for word, and who was named instead of you, whether a competing store or a marketplace like Amazon or Noon. The first scan is free.',
+        },
+      ],
+    },
+  },
   ...CRAWLER_GUIDES,
 ];
 

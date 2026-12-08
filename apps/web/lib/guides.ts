@@ -82,6 +82,15 @@ const GOOGLE_AI_FEATURES = {
   url: 'https://developers.google.com/search/docs/appearance/ai-features',
 };
 
+const OPENAI_BUSINESSES = {
+  label: 'OpenAI — Introducing businesses in ChatGPT',
+  url: 'https://openai.com/index/introducing-businesses-chatgpt/',
+};
+const OPENAI_BUSINESS_SETUP = {
+  label: 'OpenAI Help Center — Setting up your business on ChatGPT',
+  url: 'https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt',
+};
+
 export const GUIDES: readonly Guide[] = [
   {
     slug: 'appear-in-chatgpt',
@@ -1438,6 +1447,116 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'note',
           text: 'AITCHEK measures the side Search Console cannot: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer word for word, and who was named instead of you, whether a competing store or a marketplace like Amazon or Noon. The first scan is free.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'chatgpt-business-hub',
+    published: '2026-12-08',
+    updated: '2026-12-08',
+    sources: [OPENAI_BUSINESSES, OPENAI_BUSINESS_SETUP, OPENAI_BOTS],
+    ar: {
+      title: 'ChatGPT Business Hub: كيف تسجّل متجرك، وما الذي لا يخبرك به (2026)',
+      description:
+        'Business Hub أداة من OpenAI يطالب بها صاحب النشاط بملفّه داخل ChatGPT ويصحّح معلوماته ويرى ملخّصاً لظهوره. خطوات التسجيل والتحقّق، وما تعرضه الإحصاءات، وما لا تخبرك به قبل أن تعتمد عليها.',
+      answer:
+        'ChatGPT Business Hub أداةٌ أطلقتها OpenAI بنسخة تجريبية في 10 نوفمبر 2026، يطالب بها صاحب النشاط بملفّه داخل ChatGPT، فيصحّح المعلومات التي يستعملها ChatGPT عنه ويرى ملخّصاً مجمّعاً لظهوره. سجّل متجرك فيها، لكن اعرف حدودها: لا تقول OpenAI إن التسجيل يرفع ظهورك في الأجوبة، ولا تريك من ذُكر بدلاً منك، ولا تقيس Google AI، ولا تفيدك إن كان متجرك يحظر زاحف بحث ChatGPT أصلاً.',
+      blocks: [
+        { kind: 'h2', text: 'خطوات التسجيل' },
+        {
+          kind: 'ol',
+          items: [
+            'افتح Business Hub من القائمة الجانبية في ChatGPT، أو من chatgpt.com/business-hub.',
+            'ابحث عن نشاطك واختره.',
+            'أثبت صلتك به: بالهاتف، أو البريد، أو نطاق موقعك، أو متجر Shopify.',
+            'بعد قبول المطالبة، أكمل التحقّق عبر Persona. قد يُطلب منك هويةٌ رسمية، وبيانات السجلّ التجاري، وما يثبت أنك مخوَّل بتمثيل النشاط.',
+            'بعد التحقّق: انشر تعديلات معلوماتك، واربط خلاصة منتجاتك، واطّلع على الإحصاءات.',
+          ],
+        },
+        {
+          kind: 'note',
+          text: 'الأداة تجريبية، والأهلية تختلف بحسب البلد والنشاط. إن لم تجد الخيار متاحاً لمتجرك، فهذا متوقَّع في هذه المرحلة.',
+        },
+        { kind: 'h2', text: 'ما الذي تعرضه الإحصاءات' },
+        {
+          kind: 'p',
+          text: 'ملخّصاً مجمّعاً لنشاطك في ChatGPT: كم مرّةً ذُكرت، والنقرات إلى موقعك، والمواضيع التي ظهرت فيها، على فترة أيام. ولا تظهر الأرقام إلا حين يبلغ النشاط حدّاً أدنى من المحادثات. ولا تشارك OpenAI محادثات المستخدمين نفسها.',
+        },
+        { kind: 'h2', text: 'ما الذي لا يخبرك به' },
+        {
+          kind: 'ul',
+          items: [
+            'نصّ الجواب: هل ذُكرت في جواب سؤال زبونك بالذات، وبأيّ صفة.',
+            'من ذُكر بدلاً منك: المتجر المنافس، أو السوق كأمازون ونون.',
+            'Google: الإحصاءات عن ChatGPT وحده، لا عن Google AI Mode وAI Overviews.',
+            'السبب: لماذا لا تُذكر. هل صفحاتك تُقرأ؟ هل الوصف في HTML؟ هل السعر في البيانات المنظّمة يطابق الصفحة؟',
+          ],
+        },
+        { kind: 'h2', text: 'قبل أن تسجّل: تأكّد أن ChatGPT يقرأ متجرك' },
+        {
+          kind: 'p',
+          text: 'بحث ChatGPT يقرأ الويب بزاحفٍ اسمه OAI-SearchBot، وهو غير GPTBot الذي يجمع بيانات التدريب. متاجر كثيرة تحظر الاثنين معاً وهي تظنّ أنها تحظر التدريب فقط، فتختفي من بحث ChatGPT. تعديل ملفّك في Business Hub لا يُصلح هذا: الصفحة التي لا تُقرأ لا تُقتبس.',
+        },
+        {
+          kind: 'code',
+          text: 'User-agent: OAI-SearchBot\nAllow: /',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK يكمّل Business Hub ولا ينافسه: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك من بلده وبلغته، ويعرض الجواب حرفياً، ومن ذُكر بدلاً منك، ويفحص إن كان متجرك يحظر زواحف الذكاء الاصطناعي. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'ChatGPT Business Hub: how to claim your store, and what it does not tell you (2026)',
+      description:
+        'Business Hub is OpenAI’s tool for claiming your business profile inside ChatGPT, correcting its information and seeing a summary of how you show up. The claim and verification steps, what the insights show, and what they leave out.',
+      answer:
+        'ChatGPT Business Hub is a tool OpenAI launched in beta on November 10, 2026. A business owner claims their profile inside ChatGPT, corrects the information ChatGPT uses about them, and sees an aggregated summary of how they show up. Claim your store, but know the limits: OpenAI does not say that claiming raises your visibility in answers, it does not show who was named instead of you, it does not cover Google AI, and it cannot help if your store blocks ChatGPT’s search crawler in the first place.',
+      blocks: [
+        { kind: 'h2', text: 'How to claim your business' },
+        {
+          kind: 'ol',
+          items: [
+            'Open Business Hub from the ChatGPT sidebar, or at chatgpt.com/business-hub.',
+            'Search for your business and select it.',
+            'Prove your connection to it: by phone, email, your website domain, or your Shopify store.',
+            'Once the claim is approved, complete verification with Persona. You may be asked for a government ID, business registration details, and proof that you are authorized to represent the business.',
+            'After verification: publish changes to your information, connect your product feed, and view your insights.',
+          ],
+        },
+        {
+          kind: 'note',
+          text: 'The tool is in beta, and eligibility varies by country and type of business. If the option is not available for your store yet, that is expected at this stage.',
+        },
+        { kind: 'h2', text: 'What the insights show' },
+        {
+          kind: 'p',
+          text: 'An aggregated summary of your activity in ChatGPT: how often you were mentioned, clicks to your website, and the topics you appeared in, over a period of days. Numbers only appear once activity passes a minimum number of conversations. OpenAI does not share users’ conversations themselves.',
+        },
+        { kind: 'h2', text: 'What it does not tell you' },
+        {
+          kind: 'ul',
+          items: [
+            'The answer itself: whether you were named in the answer to your customer’s specific question, and how.',
+            'Who was named instead: the competing store, or a marketplace like Amazon.',
+            'Google: the insights cover ChatGPT only, not Google AI Mode or AI Overviews.',
+            'The reason: why you are not named. Can your pages be read? Is the description in the HTML? Does the price in your structured data match the page?',
+          ],
+        },
+        { kind: 'h2', text: 'Before you claim: make sure ChatGPT can read your store' },
+        {
+          kind: 'p',
+          text: 'ChatGPT search reads the web with a crawler called OAI-SearchBot, which is separate from GPTBot, the crawler that collects training data. Many stores block both while thinking they only block training, and disappear from ChatGPT search. Editing your Business Hub profile does not fix this: a page that cannot be read cannot be quoted.',
+        },
+        {
+          kind: 'code',
+          text: 'User-agent: OAI-SearchBot\nAllow: /',
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK complements Business Hub rather than competing with it: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer word for word and who was named instead of you, and checks whether your store blocks AI crawlers. The first scan is free.',
         },
       ],
     },

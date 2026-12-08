@@ -3,7 +3,7 @@
  */
 
 import { SUPPORT_EMAIL } from '@/lib/legal-copy';
-import { ABOUT } from '@/lib/about-copy';
+import { ABOUT, FOUNDER } from '@/lib/about-copy';
 import { SITE, SOCIAL } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
 
@@ -15,6 +15,13 @@ export function aboutJsonLd(lang: 'ar' | 'en') {
     name: ABOUT[lang].title,
     inLanguage: lang,
     about: { '@id': `${SITE}/#org` },
+    mainEntity: {
+      '@type': 'Person',
+      name: FOUNDER.name,
+      jobTitle: lang === 'ar' ? 'المؤسّس' : 'Founder',
+      worksFor: { '@id': `${SITE}/#org` },
+      sameAs: [FOUNDER.x],
+    },
   };
 }
 
@@ -36,9 +43,24 @@ export default function About({ lang }: { lang: 'ar' | 'en' }) {
             ))}
           </section>
         ))}
-        <p>
-          {c.contact}: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-        </p>
+        <section className="founder">
+          <h2>{c.founderTitle}</h2>
+          <p className="founder-name">
+            <bdi dir="ltr">{FOUNDER.name}</bdi>
+          </p>
+          <p>{c.founderRole}</p>
+          <ul className="founder-contact">
+            <li>
+              X: <a href={FOUNDER.x} rel="me noopener" target="_blank" dir="ltr">{FOUNDER.xHandle}</a>
+            </li>
+            <li>
+              {c.whatsapp}: <a href={FOUNDER.whatsappLink} rel="noopener" target="_blank" dir="ltr">{FOUNDER.whatsapp}</a>
+            </li>
+            <li>
+              {c.contact}: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+            </li>
+          </ul>
+        </section>
         <p className="social-links">
           {SOCIAL.map((x) => (
             <a key={x.name} href={x.url} rel="me noopener" target="_blank">

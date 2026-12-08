@@ -3,6 +3,15 @@
  * نقول ما نعرفه عن أنفسنا وما نلتزم به، ولا نخترع عملاء ولا جوائز.
  */
 
+/** المؤسّس — بالاسم والروابط التي أعطاها بنفسه للنشر (8 ديسمبر 2026). */
+export const FOUNDER = {
+  name: 'Boussetta Mohamed',
+  x: 'https://x.com/boussetta15a',
+  xHandle: '@boussetta15a',
+  whatsapp: '+212631589004',
+  whatsappLink: 'https://wa.me/212631589004',
+} as const;
+
 export const ABOUT = {
   ar: {
     title: 'من نحن',
@@ -31,6 +40,9 @@ export const ABOUT = {
       },
     ],
     contact: 'راسلنا',
+    founderTitle: 'المؤسّس',
+    founderRole: 'مؤسّس AITCHEK، من المغرب. يبني أنظمة وكلاء الذكاء الاصطناعي، ويدير متجراً إلكترونياً بنفسه.',
+    whatsapp: 'واتساب',
   },
   en: {
     title: 'About AITCHEK',
@@ -59,5 +71,8 @@ export const ABOUT = {
       },
     ],
     contact: 'Contact us',
+    founderTitle: 'Founder',
+    founderRole: 'Founder of AITCHEK, based in Morocco. Builds AI agent systems and runs an online store himself.',
+    whatsapp: 'WhatsApp',
   },
 } as const;

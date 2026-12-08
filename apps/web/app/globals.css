@@ -185,3 +185,8 @@
 .upsell-panel .micro{margin:10px 0 0;text-align:center}
 .pay-trust{margin-top:12px;text-align:center;line-height:1.7}
 .pay-trust a{color:var(--accent)}
+.founder{margin-top:34px;padding:24px 26px;border:1px solid var(--line-strong);border-radius:18px;background:var(--surface)}
+.founder h2{margin-top:0}
+.founder-name{font-size:22px;font-weight:700;color:var(--text)}
+.founder-contact{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;color:var(--muted)}
+.founder-contact a{color:var(--accent)}

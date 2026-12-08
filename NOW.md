@@ -78,7 +78,8 @@
 ### من Search Console (8 ديسمبر)
 - [ ] دليل «ACP vs AP2 vs UCP» بجدول (أكثر ما يبحثون عنه فيجدوننا)
 - [ ] تقوية دليل AI citations
-- [ ] لقطة «Why pages aren't indexed» (11 صفحة) + تقرير «generative AI features»
+- [x] الفهرسة (8 ديسمبر): Validate fix + Request indexing لـ /en و/en/tools/ai-crawlers و/en/guides ودليل appear-in-chatgpt (عربي وإنجليزي) — مقبولة · الـ canonical المكرّر رابط utm قديم من ScamAdviser (لا إصلاح)
+- [ ] تقرير «generative AI features» في Search Console
 
 ## 🗓️ بعد الإطلاق (من 14 ديسمبر)
 

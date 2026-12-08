@@ -1,0 +1,39 @@
+# كاروسيل «How ChatGPT sees every online store»
+
+النهج: بطاقات ميم (رسم ووجاك، خلفية بيضاء، سطر ساخر بضمير المتكلّم).
+مرجعه: منشور @notdwd (41 ألف مشاهدة) وقالب @heyalizaid.
+
+## قواعدنا
+- **لا شعارات شركات حقيقية ولا سخرية من علامات بعينها** (سلة وزد شركاء محتملون، والعلامات قد تشتكي).
+  نسخر من **أنواع المتاجر وأخطائها**، أي من مشاكل حقيقية يحلّها AITCHEK.
+- **كل نكتة صادقة تقنياً.** مثال: حظر GPTBot وحده لا يخفيك من ChatGPT؛ حظر OAI-SearchBot يخفيك.
+- البطاقة الأخيرة لنا، بلا مبالغة.
+- الإنجليزية أولاً، ثم العربية.
+
+## البرومبت (ChatGPT بتوليد الصور، أو Grok)
+
+```
+Make 7 square meme cards for "How ChatGPT sees every online store", one image per card.
+
+Every card uses the same layout:
+- White background, rounded corners, lots of empty space.
+- Top: the store type in bold black text (no real logos, no real brand names).
+- Middle: one hand-drawn meme-style cartoon character (wojak style, black outlines, flat colors) that captures that store type, holding something tied to it.
+- Bottom: a one- or two-line roast in plain black text, first person, as if the store is speaking.
+
+The 7 cards, use these titles and roasts exactly:
+1. "The Bot Blocker" — "I blocked every AI bot to protect my content. Now ChatGPT can't recommend me."
+2. "The JavaScript Store" — "My product page looks amazing. ChatGPT sees a blank page."
+3. "The Price Liar" — "$199 on the page, $149 in my schema. ChatGPT trusts neither."
+4. "The Instagram-Only Store" — "50k followers. ChatGPT has never heard of me."
+5. "The SEO Veteran" — "Page one on Google for 5 years. Invisible in ChatGPT."
+6. "The Vague One" — "'Premium quality products for everyone.' ChatGPT still doesn't know what I sell."
+7. "AITCHEK" — "I just tell you which one you are. Free scan: aitchek.online"
+
+Generate the cards one at a time and keep the style identical across all of them. Spell every word exactly as written.
+```
+
+## النسخة العربية (بعد الإنجليزية)
+«كيف يشوف ChatGPT كل متجر إلكتروني»: حاظر البوتات · متجر الجافاسكربت · السعرين ·
+متجر الإنستقرام · قديم السيو · الوصف العام · AITCHEK.
+⚠️ توليد الصور يخطئ في الحروف العربية: نولّد الرسم بلا كتابة، ونضيف النص يدوياً (Canva أو Playwright عندنا).

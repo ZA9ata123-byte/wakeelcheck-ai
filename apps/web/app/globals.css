@@ -183,3 +183,5 @@
 .upsell-panel p{font-size:13px;margin-bottom:16px}
 .upsell-panel .button{width:100%;font-size:13px}
 .upsell-panel .micro{margin:10px 0 0;text-align:center}
+.pay-trust{margin-top:12px;text-align:center;line-height:1.7}
+.pay-trust a{color:var(--accent)}

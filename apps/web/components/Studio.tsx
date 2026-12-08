@@ -786,6 +786,10 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
               {t.yearly}
             </button>
             <p className="micro yearly-note">{t.yearlyNote}</p>
+            <p className="micro pay-trust">
+              {t.payTrust}
+              <a href={locale === 'ar' ? '/refund' : '/en/refund'}>{t.refundLink}</a>
+            </p>
           </article>
         </div>
         <div className="compare-plans reveal">
@@ -990,6 +994,10 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             {arrow}
           </button>
           <p className="micro">{t.thenPrice}</p>
+          <p className="micro pay-trust">
+            {t.payTrust}
+            <a href={locale === 'ar' ? '/refund' : '/en/refund'}>{t.refundLink}</a>
+          </p>
         </section>
         <section className="aside-section next-panel">
           <h2>{t.nextReport}</h2>

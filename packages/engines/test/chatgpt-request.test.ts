@@ -33,6 +33,12 @@ test('Google يُسأل من بلد المتجر لا من السعودية دا
   assert.equal(locationFor('ar-KW'), 2414);
   assert.equal(locationFor('ar-AE'), 2784);
   assert.equal(locationFor('ar'), 2682, 'بلا منطقة: السعودية كما كان');
+  // 8 ديسمبر 2026: متجرٌ إنجليزيّ كان يُقاس كما يراه زبونٌ في الرياض.
+  assert.equal(locationFor('en'), 2840, 'English with no region: the United States');
+  assert.equal(locationFor('en-GB'), 2826);
+  assert.equal(locationFor('it-IT'), 2380);
+  assert.equal(locationFor('it'), 2380, 'a language with one home market goes there');
+  assert.equal(locationFor('fr'), 2250);
 
   const original = globalThis.fetch;
   let sent: { location_code?: number; language_code?: string }[] = [];

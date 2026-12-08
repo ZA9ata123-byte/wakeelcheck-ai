@@ -196,6 +196,18 @@ interface ProfileShape {
   brandName?: unknown;
 }
 
+/**
+ * لغة المتجر: ما أعلنه `<html lang>`، وإلا فنصّ الصفحة نفسها — حروفٌ عربية
+ * ← `ar-SA` (السوق الأوّل، والبلد يصحّحها لاحقاً)، وإلا ← `en`.
+ *
+ * كان الافتراض `ar-SA` دائماً، فسُئل عن متجرٍ إيطاليّ بالإنجليزية بالعربية
+ * ومن السعودية (8 ديسمبر 2026). جوابٌ بلغةٍ لا يتكلّمها زبون المتجر ليس دليلاً.
+ */
+export function inferLocale(lang: string | undefined, text: string): string {
+  if (lang !== undefined && lang.trim().length >= 2) return lang.trim();
+  return /[\u0600-\u06FF]/.test(text) ? 'ar-SA' : 'en';
+}
+
 export async function buildProfile(
   html: string,
   domain: string,
@@ -208,7 +220,6 @@ export async function buildProfile(
 
   const currency = detectCurrency(html);
   const lang = $('html').attr('lang')?.trim();
-  const locale = lang !== undefined && lang.length >= 2 ? lang : 'ar-SA';
 
   // مقتطف مركّز بدل الصفحة كاملة: أرخص، وأدقّ لأن الضجيج أقل.
   const excerpt = [
@@ -221,6 +232,7 @@ export async function buildProfile(
     .join('\n')
     .replace(/\s+/g, ' ')
     .slice(0, 1200);
+  const locale = inferLocale(lang, excerpt);
 
   let category = 'متجر إلكتروني';
   let city: string | null = null;

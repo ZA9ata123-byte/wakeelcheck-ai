@@ -294,11 +294,27 @@ const LOCATION: Record<string, number> = {
   MA: 2504,
   EG: 2818,
   JO: 2400,
+  US: 2840,
+  GB: 2826,
+  CA: 2124,
+  AU: 2036,
+  IE: 2372,
+  IT: 2380,
+  FR: 2250,
+  DE: 2276,
+  ES: 2724,
 };
 
-/** «ar-KW» ← 2414. بلا منطقةٍ معروفة: السعودية، أكبر أسواق الخليج. */
+/** لغةٌ بلا منطقة ← سوقها الأوّل. والعربية بلا منطقة ← السعودية، أكبر أسواق الخليج. */
+const HOME_MARKET: Record<string, string> = { en: 'US', it: 'IT', fr: 'FR', de: 'DE', es: 'ES', ar: 'SA' };
+
+/**
+ * «ar-KW» ← 2414، و«en» ← الولايات المتحدة.
+ * كانت كلّ لغةٍ بلا منطقة تُقاس من السعودية — متجرٌ إنجليزيّ كان يُرى بعين زبونٍ في الرياض.
+ */
 export function locationFor(locale: string): number {
-  const region = locale.split(/[-_]/)[1]?.toUpperCase();
+  const [lang, regionRaw] = locale.split(/[-_]/);
+  const region = regionRaw?.toUpperCase() ?? HOME_MARKET[(lang ?? '').toLowerCase()];
   return (region !== undefined ? LOCATION[region] : undefined) ?? LOCATION['SA'] ?? 2682;
 }
 

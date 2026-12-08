@@ -91,6 +91,23 @@ const OPENAI_BUSINESS_SETUP = {
   url: 'https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt',
 };
 
+const TC_WALLET = {
+  label: 'TechCrunch — ChatGPT’s new Wallet lets AI agents shop and check out for you (Nov 13, 2026)',
+  url: 'https://techcrunch.com/2026/11/13/chatgpts-new-wallet-lets-ai-agents-shop-and-check-out-for-you/',
+};
+const DIGIDAY_AGENTS = {
+  label: 'Digiday — As AI shopping assistants multiply, retailers race to take back the purchase funnel',
+  url: 'https://digiday.com/marketing/as-ai-shopping-assistants-multiply-retailers-race-to-take-back-the-purchase-funnel/',
+};
+const FORBES_AI_SHOPPERS = {
+  label: 'Forbes — Forget “just Google it” as shoppers turn to AI for conversation (Dec 4, 2026)',
+  url: 'https://www.forbes.com/sites/markfaithfull/2026/12/04/forget-just-google-it-as-shoppers--turn-to-ai-for-conversation/',
+};
+const QZ_CIRP = {
+  label: 'Quartz — Amazon shoppers are picking ChatGPT and Gemini over Alexa for Shopping',
+  url: 'https://qz.com/amazon-shoppers-chatgpt-gemini-alexa-shopping-ai-120826',
+};
+
 export const GUIDES: readonly Guide[] = [
   {
     slug: 'appear-in-chatgpt',
@@ -1557,6 +1574,114 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'note',
           text: 'AITCHEK complements Business Hub rather than competing with it: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer word for word and who was named instead of you, and checks whether your store blocks AI crawlers. The first scan is free.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'ai-shopping-agents',
+    published: '2026-12-09',
+    updated: '2026-12-09',
+    sources: [TC_WALLET, DIGIDAY_AGENTS, FORBES_AI_SHOPPERS, QZ_CIRP, OPENAI_BOTS],
+    ar: {
+      title: 'وكلاء التسوّق بالذكاء الاصطناعي: أمازون تحظرهم عن قصد، فهل يحظرهم متجرك بالغلط؟ (2026)',
+      description:
+        'ChatGPT صار يختار المنتج ويكمل الشراء، وأمازون تمنع وكلاء الذكاء الاصطناعي لتدفع الناس إلى مساعدها. ما الذي تغيّر في نوفمبر وديسمبر 2026، ولماذا لا يملك المتجر الصغير ترف الحظر، وكيف تتأكّد أن متجرك مفتوح لهم.',
+      answer:
+        'وكلاء التسوّق بالذكاء الاصطناعي برامج تبحث عن المنتج وتقارن وتشتري نيابةً عن الزبون. في نوفمبر 2026 أطلقت OpenAI محفظة ChatGPT Wallet ليكمل الوكيل الشراء، وأمازون اختارت أن تحظر هؤلاء الوكلاء لتدفع زبائنها إلى مساعدها Alexa. أمازون تحظر عن قصد ولها بديل؛ أما المتجر الصغير فقد يحظرهم بالغلط بسطرٍ في robots.txt، فلا يقرأ الوكيل صفحاته ولا يرشّحها.',
+      blocks: [
+        { kind: 'h2', text: 'ما الذي تغيّر' },
+        {
+          kind: 'ul',
+          items: [
+            'ChatGPT Wallet (13 نوفمبر 2026): يضيف المشترك بطاقته، ويساعده الوكيل في اختيار المنتج وإتمام الشراء. الإطلاق محدود في الولايات المتحدة لمشتركي Pro.',
+            'أمازون: أكبر متجر يحظر وكلاء الذكاء الاصطناعي، ليوجّه زبائنه إلى مساعده Alexa.',
+            'الزبائن يختارون: في استطلاع CIRP، مستخدمو الذكاء الاصطناعي من زبائن أمازون يختارون ChatGPT وGemini نحو ضعف ما يختارون Alexa للتسوّق.',
+            'الزائر أثمن: نقلت Forbes (4 ديسمبر) عن Salesforce أن الزبائن القادمين من إحالات الذكاء الاصطناعي أرجح مرتين في الشراء من الزائر المعتاد.',
+          ],
+        },
+        { kind: 'h2', text: 'لماذا لا يملك متجرك ترف الحظر' },
+        {
+          kind: 'p',
+          text: 'أمازون تحظر لأن عندها مساعدها الخاص وجمهورها الضخم. المتجر الصغير ليس عنده بديل: إن لم يقرأ ChatGPT صفحتك، فالوكيل يختار منتجاً من متجرٍ يقرؤه. والأخطر أن كثيراً من المتاجر تحظر بلا قصد: نسخت قالب robots.txt يحظر «كل بوتات الذكاء الاصطناعي» وهي تظنّ أنها تحمي محتواها من التدريب فقط.',
+        },
+        { kind: 'h2', text: 'افرق بين ثلاثة زواحف من OpenAI' },
+        {
+          kind: 'ul',
+          items: [
+            'OAI-SearchBot: يقرأ الويب لبحث ChatGPT. حظره يخفيك من الأجوبة.',
+            'ChatGPT-User: يفتح صفحة بطلب مستخدم أثناء المحادثة. حظره يمنع الوكيل من قراءة صفحة منتجك حين يُطلب منه.',
+            'GPTBot: يجمع بيانات التدريب. حظره قرارك، ولا يخفيك من الأجوبة.',
+          ],
+        },
+        {
+          kind: 'code',
+          text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\n# التدريب: قرارك\nUser-agent: GPTBot\nDisallow: /',
+        },
+        { kind: 'h2', text: 'ما يحتاجه الوكيل من صفحة منتجك' },
+        {
+          kind: 'ol',
+          items: [
+            'أن يُسمح له بالقراءة: الزواحف أعلاه مسموحة.',
+            'أن يجد الوصف والسعر في HTML، لا بعد JavaScript فقط.',
+            'بيانات منظّمة للمنتج بسعرٍ وتوفّرٍ يطابقان الصفحة.',
+            'جواب في أوّل الصفحة: ما المنتج، ولمن، وبكم، ومتى يصل.',
+          ],
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK يفحص إن كان متجرك يحظر زواحف الذكاء الاصطناعي، ويسأل ChatGPT وGoogle AI Mode أسئلة زبونك، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك. الفحص الأوّل مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'AI shopping agents: Amazon blocks them on purpose. Is your store blocking them by accident? (2026)',
+      description:
+        'ChatGPT now picks products and completes the purchase, and Amazon blocks AI agents to steer shoppers to its own assistant. What changed in November and December 2026, why a small store cannot afford to block, and how to make sure yours is open to them.',
+      answer:
+        'AI shopping agents are programs that search, compare and buy on a shopper’s behalf. In November 2026 OpenAI launched ChatGPT Wallet so the agent can complete the purchase, and Amazon chose to block these agents to push its shoppers toward its own assistant, Alexa. Amazon blocks on purpose and has an alternative; a small store may block them by accident with one line in robots.txt, so the agent never reads its pages and never recommends them.',
+      blocks: [
+        { kind: 'h2', text: 'What changed' },
+        {
+          kind: 'ul',
+          items: [
+            'ChatGPT Wallet (November 13, 2026): subscribers add a card, and the agent helps them choose a product and complete the purchase. A limited US rollout to Pro subscribers.',
+            'Amazon: the largest retailer to ban AI agents, steering its shoppers to its own assistant, Alexa.',
+            'Shoppers are choosing: in a CIRP survey, Amazon shoppers who use AI pick ChatGPT and Gemini about twice as often as Alexa for Shopping.',
+            'The visitor is worth more: Forbes (December 4) cited Salesforce data showing shoppers arriving from AI referrals were twice as likely to convert as typical shoppers.',
+          ],
+        },
+        { kind: 'h2', text: 'Why your store cannot afford to block' },
+        {
+          kind: 'p',
+          text: 'Amazon blocks because it has its own assistant and a huge audience. A small store has no alternative: if ChatGPT cannot read your page, the agent picks a product from a store it can read. Worse, many stores block without meaning to: they copied a robots.txt template that blocks “all AI bots” while thinking they were only protecting their content from training.',
+        },
+        { kind: 'h2', text: 'Tell three OpenAI crawlers apart' },
+        {
+          kind: 'ul',
+          items: [
+            'OAI-SearchBot: reads the web for ChatGPT search. Blocking it hides you from answers.',
+            'ChatGPT-User: opens a page when a user asks during a conversation. Blocking it stops the agent from reading your product page when asked to.',
+            'GPTBot: collects training data. Blocking it is your call, and it does not hide you from answers.',
+          ],
+        },
+        {
+          kind: 'code',
+          text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\n# Training: your call\nUser-agent: GPTBot\nDisallow: /',
+        },
+        { kind: 'h2', text: 'What the agent needs from your product page' },
+        {
+          kind: 'ol',
+          items: [
+            'Permission to read: the crawlers above are allowed.',
+            'The description and price in the HTML, not only after JavaScript.',
+            'Product structured data with a price and availability that match the page.',
+            'An answer at the top of the page: what it is, who it is for, the price, and when it arrives.',
+          ],
+        },
+        {
+          kind: 'note',
+          text: 'AITCHEK checks whether your store blocks AI crawlers, asks ChatGPT and Google AI Mode your customers’ questions, and shows the answer word for word and who was named instead of you. The first scan is free.',
         },
       ],
     },

@@ -28,3 +28,9 @@
 - أوّل فحصٍ حقيقيّ من خارجنا: متجر إضاءة سعودي (فحص مجاني، اكتمل). المصدر المرجّح: منشور الرئيس على X بالعربية — يُتحقّق من Referrers.
 - أحداث القمع في GA منشورة (2 ديسمبر): scan_input → scan_start → scan_result.
 - استراتيجية السوشيال ميديا للمسوّق: `social-strategy.md`.
+
+## 2026-12-08 — Search Console (3 أشهر)
+- 105 ظهوراً · 4 نقرات · المركز 51.7 · الخطّ يصعد منذ 30 نوفمبر. 17 صفحة مفهرسة و11 لا.
+- **أكثر صفحة ظهوراً: agentic-commerce (28)** — بحث عن `acp vs ap2 vs ucp` (7) و`what is acp agentic commerce protocol` (7) ← دليل مقارنة مخصّص.
+- ai-citations (25): `citations in ai responses` (5)، `ai cited pages` (3)…
+- البلدان: أمريكا 39 · بريطانيا 11 · الإمارات 8.

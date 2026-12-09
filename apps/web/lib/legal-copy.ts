@@ -26,8 +26,8 @@ export const legalNav = {
   en: { terms: 'Terms', privacy: 'Privacy', refund: 'Refunds', manage: 'Manage or cancel subscription', contact: 'Contact', back: 'Back to home' },
 } as const;
 
-const AR_UPDATED = 'آخر تحديث: 30 نوفمبر 2026';
-const EN_UPDATED = 'Last updated: November 30, 2026';
+const AR_UPDATED = 'آخر تحديث: 9 ديسمبر 2026';
+const EN_UPDATED = 'Last updated: December 9, 2026';
 
 export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
   ar: {
@@ -127,7 +127,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
       updated: AR_UPDATED,
       sections: [
         {
-          h: 'التجربة المجانية',
+          h: 'التجربة: 14 يوماً بسعر تعريفي',
           p: ['أول 14 يوماً تجربة: بدولار واحد للشهري و10 دولارات للسنوي، تُدفع عند الاشتراك ولا تُسترجع. ألغِ قبل نهايتها ولن يُخصم منك السعر الكامل.'],
         },
         {
@@ -246,7 +246,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
       updated: EN_UPDATED,
       sections: [
         {
-          h: 'Free trial',
+          h: '14-day trial at an intro price',
           p: ['Your first 14 days are a trial: $1 for the monthly plan and $10 for the yearly plan, paid when you subscribe and not refundable. Cancel before they end and you will not be charged the full price.'],
         },
         {

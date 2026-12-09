@@ -108,6 +108,15 @@ const QZ_CIRP = {
   url: 'https://qz.com/amazon-shoppers-chatgpt-gemini-alexa-shopping-ai-120826',
 };
 
+const GOOGLE_GENAI_REPORT = {
+  label: 'Google Search Central — Introducing Search generative AI performance reports in Search Console',
+  url: 'https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports',
+};
+const GOOGLE_GSC_API_AI = {
+  label: 'Google Search Central — Generative AI performance data in the Search Console API',
+  url: 'https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms',
+};
+
 export const GUIDES: readonly Guide[] = [
   {
     slug: 'appear-in-chatgpt',
@@ -689,8 +698,8 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: 'google-ai-mode-and-ai-overviews',
     published: '2026-11-28',
-    updated: '2026-11-28',
-    sources: [GOOGLE_AI_FEATURES, GOOGLE_CRAWLERS],
+    updated: '2026-12-09',
+    sources: [GOOGLE_AI_FEATURES, GOOGLE_CRAWLERS, GOOGLE_GENAI_REPORT, GOOGLE_GSC_API_AI],
     ar: {
       title: 'Google AI Mode وAI Overviews: كيف يظهر متجرك في إجابات Google الذكية (2026)',
       description:
@@ -725,7 +734,7 @@ export const GUIDES: readonly Guide[] = [
         { kind: 'h2', text: 'كيف تقيسه' },
         {
           kind: 'p',
-          text: 'يقول Google إن الزيارات من الميزات الذكية تُحسب ضمن تقرير الأداء في Search Console، في نوع البحث «Web»، مع باقي البحث. لكنه لا يفصلها، فلا يقول لك هل ذُكرت في الجواب ولا من ذُكر بدلاً منك.',
+          text: 'صار في Search Console تقريرٌ لأداء الميزات الذكية (منذ يونيو 2026)، وفي ديسمبر 2026 فتحه Google في الـAPI أيضاً، ببيانات تبدأ من 18 مايو 2026: ترى منه الظهور والنقرات من هذه الميزات. لكنه لا يعطي السؤال الذي أظهرك ولا متوسّط المركز، ولا يقول لك ماذا قال الجواب ولا من ذُكر فيه بدلاً منك.',
         },
         {
           kind: 'note',
@@ -767,7 +776,7 @@ export const GUIDES: readonly Guide[] = [
         { kind: 'h2', text: 'How to measure it' },
         {
           kind: 'p',
-          text: 'Google says traffic from AI features is counted in the Search Console Performance report, under the “Web” search type, together with the rest of Search. But it is not broken out, so it does not tell you whether you were named in the answer, or who was named instead.',
+          text: 'Search Console now has a generative AI performance report (since June 2026), and in December 2026 Google opened it in the API too, with data going back to May 18, 2026: you can see impressions and clicks from these features. But it does not give the query that surfaced you or an average position, and it does not tell you what the answer said or who was named in it instead of you.',
         },
         {
           kind: 'note',
@@ -871,8 +880,8 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: 'ai-citations',
     published: '2026-11-30',
-    updated: '2026-11-30',
-    sources: [OPENAI_BOTS, OPENAI_SHOPPING, GOOGLE_AI_FEATURES, GEO_PAPER],
+    updated: '2026-12-09',
+    sources: [OPENAI_BOTS, OPENAI_SHOPPING, GOOGLE_AI_FEATURES, GEO_PAPER, GOOGLE_GENAI_REPORT],
     ar: {
       title: 'AI citations: كيف يقتبس ChatGPT وGoogle AI صفحتك ويضعان رابطها في الجواب',
       description:
@@ -902,7 +911,7 @@ export const GUIDES: readonly Guide[] = [
         { kind: 'h2', text: 'كيف تعرف هل اقتُبست' },
         {
           kind: 'p',
-          text: 'Search Console يعدّ زيارات الميزات الذكية ضمن بحث Google ولا يفصلها، وتحليلات موقعك قد تُظهر زياراتٍ من chatgpt.com. لكنّ أيّاً منهما لا يقول لك: أيّ سؤالٍ أظهرك، وهل ذُكر اسمك في الجواب، ومن اقتُبس بدلاً منك. هذا يُعرف بسؤال المحرّك نفسه.',
+          text: 'تقرير الميزات الذكية في Search Console يعطيك ظهورك ونقراتك في Google AI، وتحليلات موقعك قد تُظهر زياراتٍ من chatgpt.com. لكنّ أيّاً منهما لا يقول لك: أيّ سؤالٍ أظهرك، وهل ذُكر اسمك في الجواب، ومن اقتُبس بدلاً منك. هذا يُعرف بسؤال المحرّك نفسه.',
         },
         {
           kind: 'note',
@@ -939,7 +948,7 @@ export const GUIDES: readonly Guide[] = [
         { kind: 'h2', text: 'How to know whether you were cited' },
         {
           kind: 'p',
-          text: 'Search Console counts AI feature traffic within Google Search without breaking it out, and your analytics may show visits from chatgpt.com. But neither tells you which question surfaced you, whether your name appeared in the answer, or who was cited instead. You find that out by asking the engine itself.',
+          text: 'The generative AI report in Search Console gives you impressions and clicks in Google AI, and your analytics may show visits from chatgpt.com. But neither tells you which question surfaced you, whether your name appeared in the answer, or who was cited instead. You find that out by asking the engine itself.',
         },
         {
           kind: 'note',

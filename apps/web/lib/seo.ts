@@ -44,7 +44,7 @@ export const PAGES: readonly { ar: string; en: string; priority: number; updated
   { ar: '/partners', en: '/en/partners', priority: 0.5, updated: '2026-11-28' },
   { ar: '/terms', en: '/en/terms', priority: 0.3, updated: '2026-11-28' },
   { ar: '/privacy', en: '/en/privacy', priority: 0.3, updated: '2026-11-30' },
-  { ar: '/refund', en: '/en/refund', priority: 0.3, updated: '2026-11-28' },
+  { ar: '/refund', en: '/en/refund', priority: 0.3, updated: '2026-12-09' },
 ];
 
 const abs = (path: string): string => `${SITE}${path === '/' ? '' : path}` || SITE;

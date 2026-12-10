@@ -38,3 +38,23 @@ Works in English and Arabic. Built for Shopify, Salla and independent stores.
 | Good AI Tools | https://goodaitools.com/submit | — |
 | Insidr.ai | https://www.insidr.ai/submit-tools/ | — |
 | Temso (دليل أدوات الظهور) | https://www.temso.ai | يُسأل عن الإدراج |
+
+## طابور جديد (10 ديسمبر) — من قائمة «50 free backlinks»
+أغلبها روابط nofollow: لا ترفع الترتيب مباشرة. قيمتها: أن نُذكر في الأماكن التي يقرؤها الذكاء الاصطناعي والمشترون.
+اثنان في اليوم، بالترتيب، بنفس نصّ AITCHEK أعلاه:
+
+| # | الموقع | لماذا | الحالة |
+|---|---|---|---|
+| 1 | g2.com | أكثر موقع تقييمات يقتبسه ChatGPT لأدوات SaaS | ⬜ |
+| 2 | capterra.com (+ getapp + softwareadvice: نفس الشركة) | تسجيل واحد يغطي ثلاثة | ⬜ |
+| 3 | saashub.com | بدائل ومقارنات، يظهر في «X alternative» | ⬜ |
+| 4 | theresanaiforthat.com | أكبر دليل أدوات AI | ⬜ |
+| 5 | crunchbase.com | ملف الشركة والمؤسس، مصدر ثقة للنماذج | ⬜ |
+| 6 | trustradius.com | تقييمات B2B | ⬜ |
+| 7 | futuretools.io | دليل AI معروف | ⬜ |
+| 8 | topai.tools | دليل AI | ⬜ |
+| 9 | peerlist.io / microlaunch.net | إطلاقات صغيرة بجمهور بنّائين | ⬜ |
+| 10 | dev.to / hashnode.com | ننشر نسخة من دليل (canonical لموقعنا) | ⬜ |
+
+Product Hunt: الإطلاق المجدول 12 ديسمبر 09:01 (لا تكرار).
+تجاهل: أي دليل يطلب دفعاً مقابل «رابط dofollow» أو «إدراج سريع».

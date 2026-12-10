@@ -58,3 +58,12 @@ Works in English and Arabic. Built for Shopify, Salla and independent stores.
 
 Product Hunt: الإطلاق المجدول 12 ديسمبر 09:01 (لا تكرار).
 تجاهل: أي دليل يطلب دفعاً مقابل «رابط dofollow» أو «إدراج سريع».
+
+### إضافات من قائمة «50 places to launch» (11 ديسمبر)
+مكرّر مع الطابور أعلاه: G2 · Capterra · SaaSHub · TAAFT · FutureTools · Crunchbase · Peerlist · Microlaunch · dev.to · Hashnode. منجز: HN (dead) · AlternativeTo (طابور) · Product Hunt (12 ديسمبر).
+الجديد المفيد، بعد العشرة الأولى:
+| 11 | indiehackers.com | قصة البناء بالأرقام، جمهور مؤسّسين | ⬜ |
+| 12 | quora.com | أجوبة حقيقية على أسئلة «كيف أظهر في ChatGPT»: Quora مصدر يقتبسه الذكاء الاصطناعي | ⬜ |
+| 13 | futurepedia.io | دليل AI كبير | ⬜ |
+| 14 | betalist.com / uneed.best / devhunt.org | إطلاقات (بعضها طابور طويل أو مدفوع: نختار المجاني) | ⬜ |
+| 15 | reddit.com (r/ecommerce, r/shopify, r/SEO) | أجوبة مفيدة فقط، بلا روابط في البداية: قواعد كل subreddit صارمة | ⬜ |

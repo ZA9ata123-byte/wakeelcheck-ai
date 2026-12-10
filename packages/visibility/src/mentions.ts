@@ -239,6 +239,24 @@ export interface ExtractedCompetitors {
   costMicros: number;
 }
 
+/**
+ * اسمٌ كما يُعرض للتاجر: بلا نجوم Markdown ولا اسمٍ بديل بين قوسين.
+ *
+ * نموذج الاستخراج ينسخ أحياناً تنسيق الإجابة: «أمازون السعودية ** (** Amazon.sa **)**».
+ * فنحذف علامات التنسيق، ونأخذ ما قبل القوس لأنه الاسم كما ورد في النص،
+ * فيتوحّد «نون» و«نون (Noon)» في منافسٍ واحد. والصمام بعدها لا يتغيّر:
+ * الاسم الناتج يجب أن يظهر في نص الإجابة فعلاً. `answerText` نفسه لا يُمسّ (القاعدة 05).
+ */
+export function cleanName(raw: string): string {
+  const plain = raw.replace(/[*_`#]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const open = plain.indexOf('(');
+  if (open === -1) return plain;
+  const before = plain.slice(0, open).trim();
+  if (before.length >= 3) return before;
+  const inside = plain.slice(open + 1).replace(/\).*$/, '').trim();
+  return inside.length >= 3 ? inside : plain.replace(/[()]/g, '').trim();
+}
+
 export async function extractCompetitors(
   answerText: string,
   profile: StoreProfile,
@@ -273,7 +291,7 @@ export async function extractCompetitors(
   for (const entry of parsed.competitors ?? []) {
     if (typeof entry?.name !== 'string') continue;
 
-    const name = entry.name.trim();
+    const name = cleanName(entry.name);
     if (name.length < 3) continue;
 
     const normalized = normalizeArabic(name);

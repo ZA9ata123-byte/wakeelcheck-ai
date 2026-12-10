@@ -271,3 +271,44 @@ test('mentionKind: reports saved before kinds existed read as stores', () => {
   assert.equal(mentionKind({ name: 'x', domain: null, position: 1 }), 'store');
   assert.equal(mentionKind({ name: 'x', domain: null, position: 1, kind: 'brand' }), 'brand');
 });
+
+// ── أسماء ملوّثة بتنسيق Markdown (فحص حقيقي، 9 ديسمبر 2026) ─────────
+// نموذج الاستخراج نسخ الاسم بنجوم التنسيق وبين قوسين: «أمازون السعودية ** (** Amazon.sa **)**»،
+// فظهر للتاجر اسمٌ مخربق، وتكرّر المنافس نفسه («نون» و«نون (Noon)»).
+
+const MD_ANSWER = `أفضل الخيارات:
+1. **أمازون السعودية (Amazon.sa)**: تشكيلة واسعة وتوصيل سريع.
+2. **نون (Noon)**: أسعار منافسة.
+3. ساكو (SACO) للمستلزمات.
+ويمكنك أيضاً الطلب من نون أو ساكو مباشرة.`;
+
+test('markdown asterisks never reach a competitor name', async () => {
+  const llm = scripted(
+    JSON.stringify({
+      competitors: [{ name: 'أمازون السعودية ** (** Amazon.sa **)**', domain: null, kind: 'marketplace' }],
+    })
+  );
+
+  const { competitors: found } = await extractCompetitors(MD_ANSWER, PROFILE, llm, 'دار الأناقة');
+
+  assert.equal(found.length, 1);
+  assert.equal(found[0]?.name.includes('*'), false);
+  assert.equal(found[0]?.name, 'أمازون السعودية');
+});
+
+test('a name and the same name with a bracketed alias are one competitor', async () => {
+  const llm = scripted(
+    JSON.stringify({
+      competitors: [
+        { name: 'نون ** (Noon)**', domain: null },
+        { name: 'نون', domain: 'noon.com' },
+        { name: 'ساكو (SACO)', domain: null },
+        { name: 'ساكو', domain: null },
+      ],
+    })
+  );
+
+  const { competitors: found } = await extractCompetitors(MD_ANSWER, PROFILE, llm, 'دار الأناقة');
+
+  assert.deepEqual(found.map((c) => c.name).sort(), ['ساكو', 'نون'].sort());
+});

@@ -91,3 +91,14 @@ aitchek.online/en/guides/aeo-checklist-small-store
 AITCHEK: see if ChatGPT and Google AI recommend your store, or your competitor 🔎
 Free check 👇 aitchek.online
 ```
+
+## Day 7 — Google's new AI clicks (trend)
+- Carousel: `cards/gsc/cards-en/1.png → 4.png` · Video: `reels/gsc-en.mp4`
+```
+Google finally shows your AI numbers… but something's missing 👀
+```
+X first reply:
+```
+see who got named instead of you, free 👇
+aitchek.online/en
+```

@@ -192,7 +192,8 @@ test('دليل Google AI Mode وAI Overviews: الاسمان في العنوان
     assert.match(g[lang].title, /AI Overviews/);
     assert.match(g[lang].answer, /Googlebot/);
   }
-  assert.ok(g.sources.every((s) => s.url.startsWith('https://developers.google.com/') || s.url.startsWith('https://blog.google/')));
+  const official = ['https://developers.google.com/', 'https://blog.google/', 'https://support.google.com/'];
+  assert.ok(g.sources.every((s) => official.some((host) => s.url.startsWith(host))));
 });
 
 test('صفحة «من نحن» في الخريطة بلغتيها', () => {

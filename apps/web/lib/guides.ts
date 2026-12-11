@@ -112,6 +112,10 @@ const GOOGLE_GENAI_REPORT = {
   label: 'Google Search Central — Introducing Search generative AI performance reports in Search Console',
   url: 'https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports',
 };
+const GOOGLE_GA4_AI = {
+  label: 'Google Analytics Help — Search Console integration: Search AI features (AI Overviews and AI Mode)',
+  url: 'https://support.google.com/analytics/answer/9164320',
+};
 const GOOGLE_GSC_API_AI = {
   label: 'Google Search Central — Generative AI performance data in the Search Console API',
   url: 'https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms',
@@ -698,8 +702,8 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: 'google-ai-mode-and-ai-overviews',
     published: '2026-11-28',
-    updated: '2026-12-09',
-    sources: [GOOGLE_AI_FEATURES, GOOGLE_CRAWLERS, GOOGLE_GENAI_REPORT, GOOGLE_GSC_API_AI],
+    updated: '2026-12-11',
+    sources: [GOOGLE_AI_FEATURES, GOOGLE_CRAWLERS, GOOGLE_GENAI_REPORT, GOOGLE_GSC_API_AI, GOOGLE_GA4_AI],
     ar: {
       title: 'Google AI Mode وAI Overviews: كيف يظهر متجرك في إجابات Google الذكية (2026)',
       description:
@@ -734,7 +738,7 @@ export const GUIDES: readonly Guide[] = [
         { kind: 'h2', text: 'كيف تقيسه' },
         {
           kind: 'p',
-          text: 'صار في Search Console تقريرٌ لأداء الميزات الذكية (منذ يونيو 2026)، وفي ديسمبر 2026 فتحه Google في الـAPI أيضاً، ببيانات تبدأ من 18 مايو 2026: ترى منه الظهور والنقرات من هذه الميزات. لكنه لا يعطي السؤال الذي أظهرك ولا متوسّط المركز، ولا يقول لك ماذا قال الجواب ولا من ذُكر فيه بدلاً منك.',
+          text: 'صار في Search Console تقريرٌ لأداء الميزات الذكية (منذ يونيو 2026)، وفي ديسمبر 2026 فتحه Google في الـAPI أيضاً، ببيانات تبدأ من 18 مايو 2026: ترى منه الظهور والنقرات من هذه الميزات. ومنذ ديسمبر 2026 تظهر الأرقام نفسها في Google Analytics أيضاً: اربط Search Console من الإدارة ← روابط المنتجات، فترى الظهور والنقرات ونسبة النقر من AI Overviews وAI Mode بجانب بقية زيارات متجرك. لكن هذه التقارير لا تعطي السؤال الذي أظهرك ولا متوسّط المركز، ولا تقول لك ماذا قال الجواب ولا من ذُكر فيه بدلاً منك.',
         },
         {
           kind: 'note',
@@ -776,7 +780,7 @@ export const GUIDES: readonly Guide[] = [
         { kind: 'h2', text: 'How to measure it' },
         {
           kind: 'p',
-          text: 'Search Console now has a generative AI performance report (since June 2026), and in December 2026 Google opened it in the API too, with data going back to May 18, 2026: you can see impressions and clicks from these features. But it does not give the query that surfaced you or an average position, and it does not tell you what the answer said or who was named in it instead of you.',
+          text: 'Search Console now has a generative AI performance report (since June 2026), and in December 2026 Google opened it in the API too, with data going back to May 18, 2026: you can see impressions and clicks from these features. Since December 2026 the same numbers show up in Google Analytics too: link Search Console under Admin → Product links, and you get impressions, clicks and click-through rate from AI Overviews and AI Mode next to the rest of your store’s traffic. But these reports do not give the query that surfaced you or an average position, and they do not tell you what the answer said or who was named in it instead of you.',
         },
         {
           kind: 'note',

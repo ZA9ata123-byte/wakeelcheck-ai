@@ -45,6 +45,11 @@ export interface PipelineDeps {
   /** يُرجع null حين لا يوجد الملف — robots.txt و llms.txt و sitemap.xml. */
   fetchText(url: string): Promise<string | null>;
   askEngine(engine: Engine, question: string, locale: string): Promise<EngineReply>;
+  /**
+   * هل تملك البيئة هذا المحرّك؟ محرّكٌ بلا مفتاح لا يُخطَّط له أصلاً: لا يُسأل،
+   * ولا يظهر في التقرير عموداً «لم يُقَس» لمحرّكٍ لا نبيعه. غيابُها: الكلّ متاح.
+   */
+  hasEngine?(engine: Engine): boolean;
   collectSecurity(domain: string): Promise<SecurityCollected>;
   llm: LlmProvider;
   now(): Date;
@@ -153,6 +158,7 @@ function emptyResult(id: string, kind: ScanKind): ScanResult {
 
 export async function runScan(req: ScanRequest, deps: PipelineDeps): Promise<ScanOutcome> {
   const plan = PLANS[req.kind];
+  const engines = plan.engines.filter((engine) => deps.hasEngine?.(engine) ?? true);
   const id = deps.newId();
   const warnings: string[] = [];
   let costMicros = 0;
@@ -269,7 +275,7 @@ export async function runScan(req: ScanRequest, deps: PipelineDeps): Promise<Sca
   const engineWarnings: { qi: number; ei: number; step: string; err: unknown }[] = [];
 
   await Promise.all(
-    plan.engines.map(async (engine, ei) => {
+    engines.map(async (engine, ei) => {
       // عمّالٌ يتقاسمون أسئلة المحرّك بالدور: كلٌّ يأخذ التالي حين يفرغ.
       let next = 0;
 
@@ -376,7 +382,7 @@ export async function runScan(req: ScanRequest, deps: PipelineDeps): Promise<Sca
         total: summary.total,
         // المحرّكات المطلوبة لا العائدة: العمود يبقى في مكانه حتى حين
         // لا يعود منه شيء، ويحمل حينها «لم يُقَس» لا «لم يُذكر».
-        byEngine: summarizeByEngine(answers, plan.engines),
+        byEngine: summarizeByEngine(answers, engines),
       },
       ...(warnings.length > 0 ? { warnings: [...warnings] } : {}),
     },

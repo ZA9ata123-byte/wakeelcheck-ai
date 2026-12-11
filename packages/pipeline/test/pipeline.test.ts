@@ -271,3 +271,41 @@ test('each scan gets its own id', async () => {
 
   assert.notEqual(a.result.id, b.result.id);
 });
+
+// ── محرّك غير مُعدّ لا يُخطَّط له (11 ديسمبر 2026) ─────────────────
+// خطّة المتابعة تضمّ Perplexity ولا مفتاح له في الإنتاج: كلّ فحص متابعة
+// حمل ثلاثة تحذيرات «not configured» وعموداً «لم يُقَس» لمحرّكٍ لا نبيعه.
+// المحرّك الذي لا تملكه البيئة لا يُسأل ولا يظهر في التقرير.
+
+test('an engine the environment lacks is left out of the plan, not reported as unmeasured', async () => {
+  const asked: string[] = [];
+  const { result } = await runScan(
+    { url: 'daralanaqa.sa', kind: 'monitor' },
+    deps({
+      hasEngine: (e) => e !== 'perplexity',
+      async askEngine(engine) {
+        asked.push(engine);
+        return { text: ANSWER, citedUrls: [], costMicros: 1200 };
+      },
+    })
+  );
+
+  assert.equal(asked.includes('perplexity'), false);
+  assert.equal(result.shareOfVoice.byEngine.some((row) => row.engine === 'perplexity'), false);
+  assert.equal((result.warnings ?? []).some((w) => w.includes('perplexity')), false);
+});
+
+test('without hasEngine every planned engine is asked, as before', async () => {
+  const asked = new Set<string>();
+  await runScan(
+    { url: 'daralanaqa.sa', kind: 'full' },
+    deps({
+      async askEngine(engine) {
+        asked.add(engine);
+        return { text: ANSWER, citedUrls: [], costMicros: 1200 };
+      },
+    })
+  );
+
+  assert.deepEqual([...asked].sort(), [...PLANS.full.engines].sort());
+});

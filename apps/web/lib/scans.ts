@@ -152,6 +152,12 @@ function buildDeps(llm: LlmProvider, demo: boolean, engines: EngineClient[]): Pi
       }
     },
 
+    // محرّكٌ بلا مفتاح لا يُخطَّط له: لا تحذير «not configured» ولا عمود فارغ
+    // في تقرير المتابعة. في وضع العرض التجريبي كلّها متاحة.
+    hasEngine(engine: Engine): boolean {
+      return demo || engines.some((e) => e.engine === engine);
+    },
+
     async askEngine(engine: Engine, question: string, locale: string) {
       const client = engines.find((e) => e.engine === engine);
 

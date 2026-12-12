@@ -87,9 +87,9 @@ export interface OpenAiOptions {
 }
 
 /**
- * كان gpt-5، وأطفأته OpenAI في الـAPI يوم 11 ديسمبر 2026. البديل في أغلب
- * تغطيات الإيقاف gpt-6.2-sol — ويُبدَّل من البيئة (`OPENAI_SEARCH_MODEL`)
- * إن ثبت غيره.
+ * كان gpt-5، وأطفأته OpenAI في الـAPI يوم 11 ديسمبر 2026. البديل الموصى به
+ * في جدول الإيقافات الرسميّ (developers.openai.com/api/docs/deprecations):
+ * gpt-6.2-sol. ويُبدَّل من البيئة (`OPENAI_SEARCH_MODEL`) في الإيقاف القادم.
  */
 export const CHATGPT_MODEL = 'gpt-6.2-sol';
 

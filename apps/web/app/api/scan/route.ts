@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { handleScanPost } from '@/lib/scan-post';
-import { startScan, store } from '@/lib/scans';
+import { leads, startScan, store } from '@/lib/scans';
 import { verifierFromEnv } from '@/lib/turnstile';
 
 /**
@@ -13,6 +13,10 @@ export const maxDuration = 120;
 
 /** `null` حين لا يكتمل زوج المفاتيح — فلا يُطالب الزائر برمزٍ لن يصل. */
 const verifyHuman = verifierFromEnv((name) => process.env[name]);
+
+/** `null` بلا قاعدة: يُطلب البريد ولا يُحفظ — فلا يُشغَّل الشرط قبل القاعدة. */
+const book = leads;
+type LeadInput = { email: string; domain: string; scanId: string; locale: string };
 
 /**
  * المنطق كلّه في `lib/scan-post.ts` ويُختبر هناك. هذا محوّلٌ يحقن العالم:
@@ -27,5 +31,8 @@ export function POST(req: Request): Promise<Response> {
     env: (name) => process.env[name],
     now: () => new Date(),
     verifyHuman,
+    ...(book === null
+      ? {}
+      : { saveLead: (lead: LeadInput) => book.add({ ...lead, createdAt: new Date() }) }),
   });
 }

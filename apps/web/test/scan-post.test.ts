@@ -187,3 +187,101 @@ test('ترويسة عنوانٍ فارغة لا تجعل الكلّ زائراً
     assert.equal((await handleScanPost(req, h.deps)).status, 202, realIp);
   }
 });
+
+// ── البريد بعد الفحص المجاني الأوّل ─────────────────────────
+//
+// 12 ديسمبر 2026: متجرٌ فحص نفسه مرّتين، وثلاثة فحوصٍ ليلية عادت فارغة، ولا
+// طريقة للوصول إلى أيٍّ منهم. الأوّل مجاني بلا شيء، والثاني يطلب بريداً.
+
+function postWith(url: string, extra: Record<string, unknown>, ip = '203.0.113.7'): Request {
+  return new Request('https://aitchek.online/api/scan', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
+    body: JSON.stringify({ url, ...extra }),
+  });
+}
+
+function gated() {
+  const h = harness({ env: { EMAIL_GATE: 'on' } });
+  const leads: { email: string; domain: string; scanId: string; locale: string }[] = [];
+  h.deps.saveLead = async (lead) => {
+    leads.push(lead);
+  };
+  return { h, leads };
+}
+
+test('الفحص الأوّل مجاني بلا بريد، والثاني يطلبه ولا يبدأ', async () => {
+  const { h } = gated();
+  assert.equal((await handleScanPost(post('a.sa'), h.deps)).status, 202);
+
+  const second = await handleScanPost(post('b.sa'), h.deps);
+  assert.equal(second.status, 403);
+  assert.deepEqual(await second.json(), { error: 'email_required' });
+  assert.equal(h.started(), 1);
+});
+
+test('الثاني ببريد يبدأ، والبريد يُحفظ مع النطاق والفحص', async () => {
+  const { h, leads } = gated();
+  await handleScanPost(post('a.sa'), h.deps);
+
+  const res = await handleScanPost(postWith('b.sa', { email: 'owner@b.sa', locale: 'en' }), h.deps);
+  assert.equal(res.status, 202);
+  const { scanId } = (await res.json()) as { scanId: string };
+  await h.flush();
+  assert.deepEqual(leads, [{ email: 'owner@b.sa', domain: 'b.sa', scanId, locale: 'en' }]);
+});
+
+test('من ترك بريده لا يُسأل عنه مرّة ثانية', async () => {
+  const { h } = gated();
+  await handleScanPost(post('a.sa'), h.deps);
+  await handleScanPost(postWith('b.sa', { email: 'owner@b.sa' }), h.deps);
+  assert.equal((await handleScanPost(post('c.sa'), h.deps)).status, 202);
+});
+
+test('نطاقٌ في الكاش يُعاد بلا بريد — لا كلفة فلا شرط', async () => {
+  const { h } = gated();
+  await handleScanPost(post('a.sa'), h.deps);
+  await h.flush();
+  const again = await handleScanPost(post('a.sa'), h.deps);
+  assert.equal(again.status, 200);
+  assert.equal(((await again.json()) as { cached: boolean }).cached, true);
+});
+
+test('بريدٌ غير صالح يُرفض بلا فحص', async () => {
+  const { h } = gated();
+  await handleScanPost(post('a.sa'), h.deps);
+  const res = await handleScanPost(postWith('b.sa', { email: 'not-an-email' }), h.deps);
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: 'invalid_email' });
+  assert.equal(h.started(), 1);
+});
+
+test('الطلب المرفوض لطلب البريد لا يستهلك رصيد اليوم', async () => {
+  // يُطلب البريد قبل `admit`: من أُعيد ليكتب بريده لا يخسر محاولة.
+  const { h } = gated();
+  await handleScanPost(post('a.sa'), h.deps);
+  await handleScanPost(post('b.sa'), h.deps);
+  await handleScanPost(post('b.sa'), h.deps);
+  for (const d of ['b.sa', 'c.sa']) {
+    assert.equal((await handleScanPost(postWith(d, { email: 'o@b.sa' }), h.deps)).status, 202, d);
+  }
+});
+
+test('فشل حفظ البريد لا يُسقط الفحص', async () => {
+  const { h } = gated();
+  h.deps.saveLead = async () => {
+    throw new Error('db down');
+  };
+  await handleScanPost(post('a.sa'), h.deps);
+  const res = await handleScanPost(postWith('b.sa', { email: 'owner@b.sa' }), h.deps);
+  assert.equal(res.status, 202);
+  await h.flush();
+});
+
+test('بلا EMAIL_GATE=on في الحزمة: الشرط مطفأ في الاختبارات القديمة فقط', async () => {
+  // الإنتاج يطلب البريد ما لم تُضبط EMAIL_GATE=off. الحزمة تطفئه افتراضياً
+  // كي تبقى اختبارات الحدّ والميزانية عن الحدّ والميزانية.
+  const h = harness();
+  assert.equal((await handleScanPost(post('a.sa'), h.deps)).status, 202);
+  assert.equal((await handleScanPost(post('b.sa'), h.deps)).status, 202);
+});

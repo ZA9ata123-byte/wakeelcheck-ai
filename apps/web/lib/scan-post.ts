@@ -10,7 +10,7 @@
 
 import { isWakeelError, type ScanKind } from '@wakeelcheck/core';
 import { normalizeUrl } from '@wakeelcheck/fetcher';
-import { StoreUnavailableError, admit, hashIp, type KeyValueStore } from '@wakeelcheck/limits';
+import { StoreUnavailableError, admit, getCachedScan, hashIp, type KeyValueStore } from '@wakeelcheck/limits';
 import { SOFT_BUDGET_MS } from './launch';
 import { VerificationUnavailableError, type HumanVerifier } from './turnstile';
 
@@ -46,7 +46,22 @@ export interface ScanPostDeps {
   now(): Date;
   /** Turnstile. غيابُه يعني أن التحقّق غير مُعدّ — لا أنه نجح. */
   verifyHuman?: HumanVerifier | null;
+  /** يحفظ بريد من أكمل بعد الفحص المجاني. غيابُه: لا قاعدة، فلا يُحفظ. */
+  saveLead?(lead: { email: string; domain: string; scanId: string; locale: string }): Promise<void>;
 }
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MONTH = 30 * 86_400;
+
+/**
+ * الفحص الأوّل مجاني بلا شيء، والثاني يطلب بريداً.
+ *
+ * يُعلَّم الزائر (بتجزئة عنوانه، لا بالعنوان) بعد أوّل فحصٍ يُبدأ فعلاً،
+ * ويُعلَّم ثانيةً حين يترك بريده فلا يُسأل عنه مجدّداً. والكاش خارج الشرط:
+ * ما لا يكلّف لا يُشترط له شيء. `EMAIL_GATE=off` يطفئه.
+ */
+const freeKey = (ipHash: string): string => `free:${ipHash}`;
+const leadKey = (ipHash: string): string => `lead:${ipHash}`;
 
 /** عنوان الزائر من ترويسات الوكيل العكسي. */
 function clientIp(req: Request): string {
@@ -63,9 +78,9 @@ function envInt(env: ScanPostDeps['env'], name: string, fallback: number): numbe
 const PUBLIC_KIND: ScanKind = 'quick';
 
 export async function handleScanPost(req: Request, deps: ScanPostDeps): Promise<Response> {
-  let body: { url?: unknown; turnstileToken?: unknown };
+  let body: { url?: unknown; turnstileToken?: unknown; email?: unknown; locale?: unknown };
   try {
-    body = (await req.json()) as { url?: unknown; turnstileToken?: unknown };
+    body = (await req.json()) as typeof body;
   } catch {
     return Response.json({ error: 'invalid_body' }, { status: 400 });
   }
@@ -84,7 +99,18 @@ export async function handleScanPost(req: Request, deps: ScanPostDeps): Promise<
     );
   }
 
+  let email: string | null = null;
+  if (body.email !== undefined && body.email !== null && body.email !== '') {
+    if (typeof body.email !== 'string' || !EMAIL.test(body.email.trim())) {
+      return Response.json({ error: 'invalid_email' }, { status: 400 });
+    }
+    email = body.email.trim().toLowerCase();
+  }
+  const locale = body.locale === 'en' ? 'en' : 'ar';
+
   const ip = clientIp(req);
+  const ipHash = hashIp(ip, deps.env('IP_HASH_SALT') ?? 'dev-salt');
+  const gate = deps.env('EMAIL_GATE')?.trim().toLowerCase() !== 'off';
 
   // إثبات الإنسان قبل كلّ شيء آخر: برنامجٌ يُرفض هنا لا يحرق رصيد زائرٍ
   // حقيقيّ يشاركه العنوان، ولا يصل إلى الكاش ولا إلى السقف.
@@ -112,6 +138,27 @@ export async function handleScanPost(req: Request, deps: ScanPostDeps): Promise<
 
   const cacheTtlHours = envInt(deps.env, 'CACHE_TTL_HOURS', 24);
 
+  // قبل `admit`: من أُعيد ليكتب بريده لا يخسر محاولةً من رصيد يومه.
+  let firstFree = false;
+  if (gate) {
+    try {
+      const cached = await getCachedScan(deps.store, domain, PUBLIC_KIND);
+      if (cached === null) {
+        const usedFree = (await deps.store.get(freeKey(ipHash))) !== null;
+        const knownLead = (await deps.store.get(leadKey(ipHash))) !== null;
+        if (usedFree && !knownLead && email === null) {
+          return Response.json({ error: 'email_required' }, { status: 403 });
+        }
+        firstFree = !usedFree;
+      }
+    } catch (err) {
+      if (err instanceof StoreUnavailableError) {
+        return Response.json({ error: 'store_unavailable' }, { status: 503 });
+      }
+      throw err;
+    }
+  }
+
   // المخزن الساقط يُغلق الباب ولا يفتحه. لو قُرئ سقوطُه «لا كاش، لا إنفاق،
   // لا رصيد مستهلك» لصار عطلُ Redis دعوةً مفتوحة لحرق الميزانية.
   let decision: Awaited<ReturnType<typeof admit>>;
@@ -119,7 +166,7 @@ export async function handleScanPost(req: Request, deps: ScanPostDeps): Promise<
     decision = await admit(deps.store, {
       domain,
       kind: PUBLIC_KIND,
-      ipHash: hashIp(ip, deps.env('IP_HASH_SALT') ?? 'dev-salt'),
+      ipHash,
       perIpPerDay: envInt(deps.env, 'FREE_SCANS_PER_IP_PER_DAY', 3),
       maxMonthlyUsd: envInt(deps.env, 'MAX_MONTHLY_SPEND_USD', DEFAULT_MONTHLY_USD),
       cacheTtlHours,
@@ -152,6 +199,18 @@ export async function handleScanPost(req: Request, deps: ScanPostDeps): Promise<
 
   // الردّ يعود فوراً، والفحص يكمل خلفه — مضموناً لا متروكاً للحظّ.
   deps.schedule(settled);
+
+  if (gate) {
+    // علامةٌ لا يحملها خطأ: فشلُها يعني أن يُسأل الزائر عن بريده مرّةً أخرى،
+    // لا أن يسقط فحصٌ بدأ.
+    const marks: Promise<void>[] = [];
+    if (firstFree) marks.push(deps.store.set(freeKey(ipHash), '1', MONTH));
+    if (email !== null) {
+      marks.push(deps.store.set(leadKey(ipHash), '1', 3 * MONTH));
+      if (deps.saveLead !== undefined) marks.push(deps.saveLead({ email, domain, scanId, locale }));
+    }
+    deps.schedule(Promise.allSettled(marks).then(() => undefined));
+  }
 
   return Response.json({ scanId, cached: false, demo }, { status: 202 });
 }

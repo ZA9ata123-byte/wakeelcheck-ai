@@ -49,6 +49,7 @@ const ICONS = {
   minus: 'M5 12h14',
   lock: 'M6 10h12v11H6ZM8 10V7a4 4 0 0 1 8 0v3',
   clock: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+  mail: 'M3 6h18v12H3ZM3 7l9 6 9-6',
 } as const;
 
 function Icon({ name, className = '' }: { name: keyof typeof ICONS; className?: string }) {
@@ -157,6 +158,10 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
 
   const [page, setPage] = useState<Page>('home');
   const [input, setInput] = useState('');
+  // الفحص الثاني يطلب بريداً (`email_required`) — يظهر الحقل حينها فقط.
+  const [needEmail, setNeedEmail] = useState(false);
+  const [emailInput, setEmailInput] = useState('');
+  const [emailError, setEmailError] = useState('');
   // رابط المتجر في بطاقة الأسعار — للاشتراك بلا فحصٍ قبله.
   const [storeInput, setStoreInput] = useState('');
   const [domainError, setDomainError] = useState('');
@@ -317,7 +322,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
   }, []);
 
   const runScan = useCallback(
-    async (target: string) => {
+    async (target: string, email: string | null = null) => {
       clearTimers();
       cancelled.current = false;
       setScan(null);
@@ -344,10 +349,32 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
         const res = await fetch('/api/scan', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(token === null ? { url: target } : { url: target, turnstileToken: token }),
+          body: JSON.stringify({
+            url: target,
+            locale,
+            ...(token === null ? {} : { turnstileToken: token }),
+            ...(email === null ? {} : { email }),
+          }),
         });
         if (res.status === 429) return fail('quota');
-        if (res.status === 403) return fail('human');
+        if (res.status === 403) {
+          const why = ((await res.json().catch(() => null)) as { error?: unknown } | null)?.error;
+          if (why === 'email_required') {
+            clearTimers();
+            track('email_asked', { lang: locale });
+            setNeedEmail(true);
+            go('home');
+            window.setTimeout(() => document.getElementById('scan-email')?.focus(), 50);
+            return;
+          }
+          return fail('human');
+        }
+        if (res.status === 400 && email !== null) {
+          clearTimers();
+          setEmailError(t.emailError);
+          go('home');
+          return;
+        }
         if (!res.ok) return fail('error');
 
         const { scanId, demo: isDemo } = (await res.json()) as { scanId: string; demo?: boolean };
@@ -363,7 +390,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
         fail('error', err instanceof Error && err.message === 'timeout' ? 'timeout' : 'error');
       }
     },
-    [clearTimers, go, locale, poll, showResult, takeHumanToken]
+    [clearTimers, go, locale, poll, showResult, t, takeHumanToken]
   );
 
   const submit = useCallback(
@@ -376,9 +403,21 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
         return;
       }
       setDomainError('');
+      if (needEmail) {
+        const email = emailInput.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          setEmailError(t.emailError);
+          document.getElementById('scan-email')?.focus();
+          return;
+        }
+        setEmailError('');
+        track('email_given', { lang: locale });
+        void runScan(target, email);
+        return;
+      }
       void runScan(target);
     },
-    [input, locale, runScan, t]
+    [emailInput, input, locale, needEmail, runScan, t]
   );
 
   const cancelScan = useCallback(() => {
@@ -612,6 +651,37 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
               <p className="form-error" id="domain-error" role="alert">
                 {domainError}
               </p>
+              {needEmail && (
+                <div className="email-ask">
+                  <p className="email-ask-text">{t.emailAsk}</p>
+                  <label htmlFor="scan-email" className="sr-only">
+                    {t.emailLabel}
+                  </label>
+                  <div className="input-shell">
+                    <Icon name="mail" />
+                    <input
+                      id="scan-email"
+                      name="email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      maxLength={254}
+                      value={emailInput}
+                      onChange={(e) => setEmailInput(e.target.value)}
+                      placeholder="name@store.com"
+                      aria-describedby="email-error email-note"
+                    />
+                  </div>
+                  <p className="form-error" id="email-error" role="alert">
+                    {emailError}
+                  </p>
+                  <p className="micro" id="email-note">
+                    {t.emailNote}
+                  </p>
+                </div>
+              )}
               <div ref={humanBox} className="human-check" />
             </form>
             <p className="micro">{t.freeNote}</p>

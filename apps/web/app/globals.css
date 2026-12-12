@@ -190,3 +190,4 @@
 .founder-name{font-size:22px;font-weight:700;color:var(--text)}
 .founder-contact{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;color:var(--muted)}
 .founder-contact a{color:var(--accent)}
+.email-ask{margin-top:16px;text-align:start}.email-ask-text{font-size:13px;color:var(--text);margin-bottom:10px;line-height:1.8}.email-ask .input-shell input{padding:12px 0}.email-ask .micro{margin-top:8px}

@@ -92,7 +92,9 @@ export function harness(
   const store = opts.store ?? memoryStore();
   const scans = new Map<string, ScanResult>();
   const scheduled: Promise<void>[] = [];
-  const env: Record<string, string> = { IP_HASH_SALT: 'test-salt', ...opts.env };
+  // البريد بعد الفحص الأوّل مطفأ هنا: اختبارات الحدّ والميزانية تفحص من عنوانٍ
+  // واحد مراراً. اختباراتُه تشغّله صراحةً بـ`EMAIL_GATE: 'on'`.
+  const env: Record<string, string> = { IP_HASH_SALT: 'test-salt', EMAIL_GATE: 'off', ...opts.env };
   let count = 0;
 
   const deps: ScanPostDeps = {

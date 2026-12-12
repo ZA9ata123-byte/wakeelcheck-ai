@@ -20,6 +20,8 @@ import {
   sqlArchive,
   sqlMonitors,
   sqlSubscriptions,
+  sqlLeads,
+  type LeadBook,
   type MonitorRegistry,
   type ScanArchive,
   type SubscriptionLedger,
@@ -116,6 +118,12 @@ export function archiveFromEnv(env: Env): ScanArchive | null {
 export function monitorsFromEnv(env: Env): MonitorRegistry | null {
   const url = databaseUrl(env);
   return url === null ? null : sqlMonitors(neonClient(url));
+}
+
+/** من ترك بريده بعد الفحص المجاني — `null` بلا قاعدة، فلا يُحفظ شيء. */
+export function leadsFromEnv(env: Env): LeadBook | null {
+  const url = databaseUrl(env);
+  return url === null ? null : sqlLeads(neonClient(url));
 }
 
 /** سجلّ الاشتراكات — في القاعدة نفسها. بلاها لا يُقبل إشعار دفع. */

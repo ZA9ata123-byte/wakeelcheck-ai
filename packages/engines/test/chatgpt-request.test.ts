@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chatGptEngine } from '../src/index.ts';
+import { buildEngines, chatGptEngine } from '../src/index.ts';
 
 /**
  * ما يُرسل إلى ChatGPT. أوّل فحصٍ حيّ عاد بلا إجابة: جهد التفكير الافتراضيّ
@@ -25,6 +25,30 @@ test('بحثٌ مفعّل وجهد تفكير منخفض', async () => {
   const sent = body as Record<string, unknown>;
   assert.deepEqual(sent['tools'], [{ type: 'web_search', search_context_size: 'low' }], 'ما يقوله لزبونٍ حقيقيّ، لا ما يتذكّره');
   assert.deepEqual(sent['reasoning'], { effort: 'low' });
+  // 11 ديسمبر 2026: أُطفئ gpt-5 في الـAPI.
+  assert.equal(sent['model'], 'gpt-6.2-sol');
+});
+
+test('نموذج ChatGPT يُبدَّل من البيئة', async () => {
+  const original = globalThis.fetch;
+  let model: unknown = null;
+  globalThis.fetch = (async (_url: string | URL, init?: RequestInit) => {
+    model = (JSON.parse(String(init?.body)) as Record<string, unknown>)['model'];
+    return Response.json({ output: [{ type: 'message', content: [{ type: 'output_text', text: 'جواب' }] }] });
+  }) as typeof fetch;
+  try {
+    const [engine] = buildEngines({
+      openaiApiKey: KEY,
+      openaiModel: 'next-model',
+      dataforseoLogin: null,
+      dataforseoPassword: null,
+      perplexityApiKey: null,
+    });
+    await engine?.ask('سؤال', 'ar-SA');
+  } finally {
+    globalThis.fetch = original;
+  }
+  assert.equal(model, 'next-model');
 });
 
 import { aiModeEngine, locationFor } from '../src/index.ts';

@@ -86,8 +86,15 @@ export interface OpenAiOptions {
   pricing?: { input: number; output: number };
 }
 
+/**
+ * كان gpt-5، وأطفأته OpenAI في الـAPI يوم 11 ديسمبر 2026. البديل في أغلب
+ * تغطيات الإيقاف gpt-6.2-sol — ويُبدَّل من البيئة (`OPENAI_SEARCH_MODEL`)
+ * إن ثبت غيره.
+ */
+export const CHATGPT_MODEL = 'gpt-6.2-sol';
+
 export function chatGptEngine(opts: OpenAiOptions): EngineClient {
-  const model = opts.model ?? 'gpt-5';
+  const model = opts.model ?? CHATGPT_MODEL;
 
   return {
     engine: 'chatgpt',
@@ -128,7 +135,8 @@ export function chatGptEngine(opts: OpenAiOptions): EngineClient {
       if (text.length === 0) throw new UpstreamError('chatgpt', 'empty answer');
 
       const usage = (payload as { usage?: { input_tokens?: number; output_tokens?: number } }).usage;
-      const price = opts.pricing ?? { input: 1.25, output: 10 };
+      // $2 إدخال · $10 إخراج للمليون — من تغطيات الإيقاف، تقديرٌ يُراجَع.
+      const price = opts.pricing ?? { input: 2, output: 10 };
       const costMicros = Math.round(
         ((usage?.input_tokens ?? 0) * price.input + (usage?.output_tokens ?? 0) * price.output)
       );
@@ -599,6 +607,8 @@ export function serpApiAiModeEngine(opts: SerpApiOptions): EngineClient {
 
 export interface EngineEnv {
   openaiApiKey: string | null;
+  /** يبدّل نموذج ChatGPT حين تُطفئ OpenAI الحاليّ. */
+  openaiModel?: string | null;
   dataforseoLogin: string | null;
   dataforseoPassword: string | null;
   perplexityApiKey: string | null;
@@ -611,7 +621,7 @@ export function buildEngines(env: EngineEnv): EngineClient[] {
   const dfs = { login: env.dataforseoLogin, password: env.dataforseoPassword };
 
   return [
-    chatGptEngine({ apiKey: env.openaiApiKey }),
+    chatGptEngine({ apiKey: env.openaiApiKey, ...(env.openaiModel ? { model: env.openaiModel } : {}) }),
     aiOverviewsEngine(dfs),
     // DataForSEO أوّلاً: ردّه الحيّ أثبت السطح وقارئه (القاعدة 06). SerpApi
     // احتياطٌ حين لا حساب DataForSEO — قارئه من وثائقه، لم يُثبَّت بردٍّ حيّ.

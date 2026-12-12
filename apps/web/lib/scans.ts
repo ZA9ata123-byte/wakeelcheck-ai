@@ -200,6 +200,7 @@ export function startScan(input: StartInput): StartedScan {
 
   const engines = buildEngines({
     openaiApiKey: llmKeys((name) => process.env[name]).openai,
+    openaiModel: process.env['OPENAI_SEARCH_MODEL']?.trim() || null,
     dataforseoLogin: process.env['DATAFORSEO_LOGIN'] ?? null,
     dataforseoPassword: process.env['DATAFORSEO_PASSWORD'] ?? null,
     perplexityApiKey: process.env['PERPLEXITY_API_KEY'] ?? null,
@@ -234,6 +235,7 @@ export async function monitorOnce(monitor: Monitor): Promise<MonitorOutcome> {
 
   const engines = buildEngines({
     openaiApiKey: llmKeys((name) => process.env[name]).openai,
+    openaiModel: process.env['OPENAI_SEARCH_MODEL']?.trim() || null,
     dataforseoLogin: process.env['DATAFORSEO_LOGIN'] ?? null,
     dataforseoPassword: process.env['DATAFORSEO_PASSWORD'] ?? null,
     perplexityApiKey: process.env['PERPLEXITY_API_KEY'] ?? null,

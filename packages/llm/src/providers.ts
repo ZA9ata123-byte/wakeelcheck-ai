@@ -120,7 +120,7 @@ function openAiCompatible(config: OpenAiCompatibleConfig): LlmProvider {
           { role: 'user', content: req.user },
         ],
         ...(config.reasoning === true
-          ? { max_completion_tokens: req.maxTokens ?? 2000, reasoning_effort: 'minimal' }
+          ? { max_completion_tokens: req.maxTokens ?? 2000, reasoning_effort: 'low' }
           : { temperature: req.temperature ?? 0, max_tokens: req.maxTokens ?? 2000 }),
         ...(req.json === true ? { response_format: { type: 'json_object' } } : {}),
       };
@@ -197,18 +197,26 @@ export function deepSeekFlash(apiKey: string | null): LlmProvider {
 }
 
 /**
- * GPT-5 mini — يكفيه مفتاح OpenAI الذي يشغّل محرّك ChatGPT أصلاً.
+ * نموذج OpenAI الخفيف — يكفيه مفتاح OpenAI الذي يشغّل محرّك ChatGPT أصلاً.
  *
- * آخر السلسلة: أغلى من DeepSeek على الإخراج، لكنّه يعني أن مفتاحاً واحداً
- * يكفي لإطلاق الموقع بلا وضعٍ تجريبيّ. ($0.25 إدخال · $2 إخراج للمليون)
+ * آخر السلسلة: أغلى من DeepSeek، لكنّه يعني أن مفتاحاً واحداً يكفي لإطلاق
+ * الموقع بلا وضعٍ تجريبيّ.
+ *
+ * كان gpt-5-mini، وأطفأته OpenAI في 11 ديسمبر 2026 فعاد كلّ فحصٍ بلا أسئلة.
+ * البديل الذي تسمّيه صفحة الإيقاف gpt-6.1-terra. والاسم يُبدَّل من البيئة
+ * (`OPENAI_LLM_MODEL`)، فالإطفاء القادم تغييرُ قيمة لا نشرُ كود.
+ * السعر ($1 إدخال · $5 إخراج للمليون) من تغطيات الإيقاف، لا من صفحة الأسعار
+ * — تقديرٌ للمحاسبة يُراجَع.
  */
-export function gpt5Mini(apiKey: string | null): LlmProvider {
+export const OPENAI_LIGHT_MODEL = 'gpt-6.1-terra';
+
+export function openAiLight(apiKey: string | null, model: string = OPENAI_LIGHT_MODEL): LlmProvider {
   return openAiCompatible({
-    name: 'gpt-5-mini',
+    name: model,
     baseUrl: 'https://api.openai.com/v1',
     apiKey,
-    model: 'gpt-5-mini',
-    pricing: { input: 0.25, output: 2 },
+    model,
+    pricing: { input: 1, output: 5 },
     reasoning: true,
   });
 }

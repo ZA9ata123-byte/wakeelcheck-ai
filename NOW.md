@@ -40,6 +40,15 @@
 - 🎬 ريل «What ChatGPT actually sees» من صفحة Astra: `seo/launch/reels/xray-en.mp4`.
 - 📝 ملفات: `seo/x-article-model-shutdown.md` و`seo/product-hunt.md` و`seo/openaeo-notes.md` و`seo/x-algorithm-dec-2026.md`.
 
+**13 ديسمبر:**
+- 🏆 رقم قياسي جديد: ~15,000 ظهور، بعد 12,914 يوم 12. بدأ اليوم من 3 آلاف قبل أي ردّ، وكانت الردود ~45 (الحدّ).
+- منشور Claude Duet (الـ500$ أسبوعياً تأكّدت على حساب الرئيس) انتشر، وتحته رابط الدعوة مصرّحاً به.
+- محمود أبو المجد اقتبس ردّنا. سامي المحيميد شكرنا علناً. «متاجر فخامة» (متجر سعودي) تابعنا.
+- ملفات: `seo/whales.md` و`seo/owner-profile.md` (يبني المتاجر ويسوّق لها، ومنصّة قاربت 200 ألف سطر) و`seo/reply-style.md` و`seo/articles-plan.md` و`seo/launch/reels-plan-en.md`.
+- ريلز: `eras-ar/en` و`timeline-ar/en`، وأُعيد تسجيل `xray-en` بالحجم الكامل.
+- حسابات البراند الإنجليزية بدأت تجلب زيارات (فيسبوك).
+- Product Hunt: صوت حقيقي واحد، و3 زيارات. الوصف ما زال يصف فاحص الزواحف.
+
 **غداً:**
 1. جرّب البريد بيدك وتأكّد منه في Neon.
 2. رصيد DataForSEO.

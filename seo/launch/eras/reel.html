@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:A;src:url(aitchek-ar-700.woff);font-weight:700}
+@font-face{font-family:A;src:url(aitchek-ar-400.woff);font-weight:400}
+@font-face{font-family:M;src:url(manrope-700.woff);font-weight:700}
+@font-face{font-family:M;src:url(manrope-400.woff);font-weight:400}
+html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#07101c}
+.s{position:absolute;inset:0;opacity:0}
+.s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 70%}
+.s:after{content:'';position:absolute;inset:0;background:linear-gradient(#07101cdd 0%,#07101c88 30%,transparent 50%)}
+.cap{position:absolute;top:92px;left:0;right:0;text-align:center;z-index:2;color:#fff;padding:0 34px}
+.yr{font-family:M;font-weight:700;font-size:86px;letter-spacing:-2px;line-height:1;color:#fff}
+.yr span{color:#7fb6ff}
+.tx{margin-top:18px;font-size:27px;line-height:1.55;font-weight:700;color:#e9f1fb}
+.ar .tx{font-family:A}.en .tx{font-family:M;font-size:25px}
+.bar{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+.bar i{width:34px;height:4px;border-radius:3px;background:#ffffff40;overflow:hidden;position:relative}
+.bar i b{position:absolute;inset:0;background:#7fb6ff;transform:scaleX(0);transform-origin:left}
+.end{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 40%,#173a6b,#07101c 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 40px;color:#fff;z-index:4}
+.end h1{font-size:38px;line-height:1.5;margin:0;font-weight:700}
+.end h1 em{font-style:normal;color:#7fb6ff}
+.end p{font-size:26px;margin:30px 0 0;color:#cfe0f5;font-weight:700}
+.end .brand{position:absolute;bottom:70px;display:flex;align-items:center;gap:10px;font-family:M;font-weight:700;font-size:22px;letter-spacing:.5px;direction:ltr}
+.end .brand img{width:34px;height:34px}
+.ar .end h1,.ar .end p{font-family:A}.en .end h1,.en .end p{font-family:M}
+</style></head><body>
+<div id="root"></div>
+<script>
+const lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ar';
+document.body.className=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+const T={ar:['العميل يلاقيك من واجهة المحل','يبحث عنك في قوقل','يشوفك في إنستغرام','يوصله إعلانك في سناب وتيك توك','يسأل ChatGPT: وين أشتري؟'],
+en:['He found you through your shop window','He searched for you on Google','He saw you on Instagram','Your ad found him on Snap and TikTok','Now he asks ChatGPT: where should I buy?']};
+const END={ar:['العميل ما تغيّر.<br><em>الطريق اللي يوصل فيه لمتجرك هو اللي تغيّر.</em>','وين متجرك في 2026؟'],
+en:['The customer didn\'t change.<br><em>The path to your store did.</em>','Where is your store in 2026?']};
+const Y=[2010,2015,2018,2021,2026];
+const root=document.getElementById('root');
+const S=3.6,F=.6;
+let html='';
+Y.forEach((y,i)=>{html+=`<div class="s" id="s${i}"><img src="${y}.webp"><div class="cap"><div class="yr">${String(y).slice(0,2)}<span>${String(y).slice(2)}</span></div><div class="tx"><bdi>${T[lang][i]}</bdi></div></div></div>`});
+html+=`<div class="bar">${Y.map((_,i)=>`<i><b id="b${i}"></b></i>`).join('')}</div>`;
+html+=`<div class="end" id="end"><h1>${END[lang][0]}</h1><p>${END[lang][1]}</p><div class="brand"><img src="mark.svg">aitchek.online</div></div>`;
+root.innerHTML=html;
+const ease=[{easing:'cubic-bezier(.2,.7,.2,1)'}];
+Promise.all([...document.images].map(im=>im.decode().catch(()=>{}))).then(()=>document.fonts.ready).then(()=>{
+  window.__start=performance.now();
+  Y.forEach((y,i)=>{
+    const t0=i*S*1000, el=document.getElementById('s'+i);
+    el.animate([{opacity:0},{opacity:1}],{duration:F*1000,delay:t0,fill:'forwards'});
+    if(i<4) el.animate([{opacity:1},{opacity:0}],{duration:F*1000,delay:t0+(S)*1000,fill:'forwards'});
+    el.querySelector('img').animate([{transform:'scale(1.0)'},{transform:'scale(1.12)'}],{duration:(S+F)*1000,delay:t0,fill:'forwards',easing:'linear'});
+    const cap=el.querySelector('.cap');
+    cap.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:700,delay:t0+250,fill:'both',easing:'cubic-bezier(.2,.7,.2,1)'});
+    document.getElementById('b'+i).animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:S*1000,delay:t0,fill:'forwards'});
+  });
+  const e0=5*S*1000;
+  document.querySelector('.bar').animate([{opacity:1},{opacity:0}],{duration:500,delay:e0-300,fill:'forwards'});
+  const end=document.getElementById('end');
+  end.animate([{opacity:0},{opacity:1}],{duration:800,delay:e0,fill:'forwards'});
+  end.querySelector('h1').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:800,delay:e0+300,fill:'both',easing:'cubic-bezier(.2,.7,.2,1)'});
+  end.querySelector('p').animate([{opacity:0},{opacity:1}],{duration:700,delay:e0+1500,fill:'both'});
+  end.querySelector('.brand').animate([{opacity:0},{opacity:1}],{duration:700,delay:e0+2200,fill:'both'});
+  window.__ready=true;
+});
+</script></body></html>

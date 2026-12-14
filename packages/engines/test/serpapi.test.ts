@@ -72,3 +72,28 @@ test('AI Mode: DataForSEO المُثبَت أوّلاً، وSerpApi حين لا 
   }
   assert.equal(host, 'api.dataforseo.com');
 });
+
+test('AI_MODE_SOURCE=serpapi يقدّم SerpApi لـ AI Mode، وAI Overviews تبقى على DataForSEO', async () => {
+  // 14 ديسمبر 2026: رصيد DataForSEO 0.044$، وحساب SerpApi مجاني بـ250 بحثاً
+  // في الشهر. التبديل قيمة في البيئة، لا نشرُ كود.
+  const env = { openaiApiKey: null, dataforseoLogin: KEY, dataforseoPassword: KEY, perplexityApiKey: null, serpApiKey: KEY };
+  const original = globalThis.fetch;
+  const hosts: string[] = [];
+  globalThis.fetch = (async (u: string | URL) => {
+    hosts.push(new URL(String(u)).hostname);
+    return Response.json({ reconstructed_markdown: 'جواب', text_blocks: [] });
+  }) as typeof fetch;
+  try {
+    const engines = buildEngines({ ...env, aiModeSource: 'serpapi' });
+    assert.ok(engines.some((e) => e.engine === 'ai_overviews'), 'AI Overviews لا تتأثّر');
+    await engines.find((e) => e.engine === 'ai_mode')?.ask('سؤال', 'ar-SA');
+  } finally {
+    globalThis.fetch = original;
+  }
+  assert.deepEqual(hosts, ['serpapi.com']);
+});
+
+test('AI_MODE_SOURCE=serpapi بلا مفتاح SerpApi: يبقى DataForSEO ولا يختفي المحرّك', () => {
+  const env = { openaiApiKey: null, dataforseoLogin: KEY, dataforseoPassword: KEY, perplexityApiKey: null };
+  assert.ok(buildEngines({ ...env, aiModeSource: 'serpapi' }).some((e) => e.engine === 'ai_mode'));
+});

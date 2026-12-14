@@ -207,6 +207,7 @@ export function startScan(input: StartInput): StartedScan {
     dataforseoPassword: process.env['DATAFORSEO_PASSWORD'] ?? null,
     perplexityApiKey: process.env['PERPLEXITY_API_KEY'] ?? null,
     serpApiKey: process.env['SERPAPI_KEY']?.trim() || null,
+    aiModeSource: process.env['AI_MODE_SOURCE']?.trim().toLowerCase() || null,
   });
 
   const scanId = randomUUID();
@@ -242,6 +243,7 @@ export async function monitorOnce(monitor: Monitor): Promise<MonitorOutcome> {
     dataforseoPassword: process.env['DATAFORSEO_PASSWORD'] ?? null,
     perplexityApiKey: process.env['PERPLEXITY_API_KEY'] ?? null,
     serpApiKey: process.env['SERPAPI_KEY']?.trim() || null,
+    aiModeSource: process.env['AI_MODE_SOURCE']?.trim().toLowerCase() || null,
   });
 
   return runMonitor(monitor, {

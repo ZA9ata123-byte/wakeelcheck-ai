@@ -614,6 +614,12 @@ export interface EngineEnv {
   perplexityApiKey: string | null;
   /** SerpApi — إن وُجد، فهو مصدر AI Mode بدل DataForSEO. */
   serpApiKey?: string | null;
+  /**
+   * `serpapi` يقدّم SerpApi لـ AI Mode ولو وُجد حساب DataForSEO. 14 ديسمبر
+   * 2026: نفد رصيد DataForSEO (0.044$) وفُتح حساب SerpApi مجاني. بلا مفتاح
+   * SerpApi لا أثر له، فلا يختفي المحرّك بخطأ إعداد.
+   */
+  aiModeSource?: string | null;
 }
 
 /** المحرّكات المتاحة فعلاً. غير المُعدّ لا يُدرج، فلا يُسأل ولا يُدَّعى. */
@@ -625,7 +631,7 @@ export function buildEngines(env: EngineEnv): EngineClient[] {
     aiOverviewsEngine(dfs),
     // DataForSEO أوّلاً: ردّه الحيّ أثبت السطح وقارئه (القاعدة 06). SerpApi
     // احتياطٌ حين لا حساب DataForSEO — قارئه من وثائقه، لم يُثبَّت بردٍّ حيّ.
-    dfs.login === null && env.serpApiKey !== undefined && env.serpApiKey !== null
+    env.serpApiKey !== undefined && env.serpApiKey !== null && (dfs.login === null || env.aiModeSource === 'serpapi')
       ? serpApiAiModeEngine({ apiKey: env.serpApiKey })
       : aiModeEngine(dfs),
     perplexityEngine({ apiKey: env.perplexityApiKey }),

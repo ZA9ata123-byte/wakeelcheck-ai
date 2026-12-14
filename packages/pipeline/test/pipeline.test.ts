@@ -309,3 +309,39 @@ test('without hasEngine every planned engine is asked, as before', async () => {
 
   assert.deepEqual([...asked].sort(), [...PLANS.full.engines].sort());
 });
+
+test('انقطاع شبكة عابر («fetch failed») يُعاد مرّة واحدة فلا يضيع السؤال', async () => {
+  const seen = new Map<string, number>();
+  const { result } = await runScan(
+    { url: 'daralanaqa.sa', kind: 'quick' },
+    deps({
+      askEngine: async (engine, question) => {
+        const key = `${engine}|${question}`;
+        const n = (seen.get(key) ?? 0) + 1;
+        seen.set(key, n);
+        if (n === 1) throw new TypeError('fetch failed');
+        return { text: ANSWER, citedUrls: [], costMicros: 100 };
+      },
+    })
+  );
+
+  assert.equal(result.status, 'done');
+  assert.equal(result.warnings, undefined);
+  assert.ok([...seen.values()].every((n) => n === 2), 'كلّ سؤال سُئل مرّتين بالضبط');
+});
+
+test('رفض المزوّد (HTTP) لا يُعاد: الإعادة تدفع ولا تغيّر شيئاً', async () => {
+  let calls = 0;
+  const { result } = await runScan(
+    { url: 'daralanaqa.sa', kind: 'quick' },
+    deps({
+      askEngine: async () => {
+        calls++;
+        throw new Error('HTTP 429');
+      },
+    })
+  );
+
+  assert.equal(calls, result.questions.length * PLANS.quick.engines.length);
+  assert.ok(result.warnings?.every((w) => w.includes('HTTP 429')));
+});

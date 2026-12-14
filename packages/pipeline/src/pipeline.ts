@@ -40,6 +40,12 @@ export interface EngineReply {
   costMicros: number;
 }
 
+/** انقطاعٌ في الشبكة قبل أيّ ردّ — لا رفضٌ من المزوّد. */
+export function isTransient(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  return err.name === 'TypeError' && /fetch failed|network|ECONNRESET|socket/i.test(err.message);
+}
+
 export interface PipelineDeps {
   fetchPage(url: string): Promise<FetchResult>;
   /** يُرجع null حين لا يوجد الملف — robots.txt و llms.txt و sitemap.xml. */
@@ -300,7 +306,14 @@ export async function runScan(req: ScanRequest, deps: PipelineDeps): Promise<Sca
           }
 
           try {
-            const reply = await deps.askEngine(engine, question.text, regionalLocale(profile.locale, profile.country));
+            const locale = regionalLocale(profile.locale, profile.country);
+            const reply = await deps.askEngine(engine, question.text, locale).catch((err: unknown) => {
+              // انقطاعُ شبكةٍ عابر («fetch failed») يُعاد مرّةً واحدة إن بقي وقت.
+              // 14 ديسمبر 2026: سؤالٌ من اثنين ضاع به، والثاني نجح بعده بثوانٍ.
+              // خطأ HTTP أو جوابٌ فارغ لا يُعاد: إعادته تدفع ولا تغيّر شيئاً.
+              if (!isTransient(err) || outOfTime()) throw err;
+              return deps.askEngine(engine, question.text, locale);
+            });
             costMicros += reply.costMicros;
 
             const extracted = await extractCompetitors(

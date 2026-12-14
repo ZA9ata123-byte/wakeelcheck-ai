@@ -34,14 +34,24 @@ export function parseInline(line: string): Inline[] {
 }
 
 const HEADING = /^#{1,6}\s+/;
+/** صورة Markdown: لا كلمات فيها، ورابطها خامٌ عند المزوّد — لا تُعرض نصّاً. */
+const IMAGE = /!\[[^\]]*\]\([^)\s]*\)/g;
+/** «--» و«---» وحدها في سطر: فاصل، لا كلام. */
+const RULE = /^[-–—_*\s]{2,}$/;
+/**
+ * علامتا التمييز في جواب Google العربي: تحيطان بالجزء المُبرز. تُقرآن شكلاً
+ * (عريضاً) كما يُقرأ «**»، والكلام بينهما يبقى كما هو.
+ */
+const MARK = /\[بداية النص المم[يّ]+ز\]\s*([\s\S]*?)\s*\[نهاية النص المم[يّ]+ز\]/g;
 const BULLET = /^\s*[-•*]\s+/;
 const NUMBERED = /^\s*\d+[.)]\s+/;
 
 export function parseAnswer(text: string): Block[] {
   const blocks: Block[] = [];
-  for (const raw of text.split(/\r?\n/)) {
+  const shaped = text.replace(IMAGE, '').replace(MARK, (_m, inner: string) => (inner.trim() === '' ? '' : `**${inner.trim()}**`));
+  for (const raw of shaped.split(/\r?\n/)) {
     const line = raw.trim();
-    if (line === '') continue;
+    if (line === '' || RULE.test(line)) continue;
 
     // «#### **1. متاجر العطور**» — عنوانٌ في جواب Google، يُعرض عنواناً لا رموزاً.
     if (HEADING.test(line)) {

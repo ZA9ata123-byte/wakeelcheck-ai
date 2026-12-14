@@ -77,3 +77,22 @@ test('عند التعادل: ما له إصلاحٌ جاهز', () => {
 test('كلّ القواعد ناجحة: لا سبب يُخترع', () => {
   assert.equal(pickCause([rule('a', true, 9)]), null);
 });
+
+test('جواب Google: صورة خام وفاصل «--» لا يظهران نصّاً — والكلام كلّه باقٍ', () => {
+  const text = 'في الكويت، من أبرز الخيارات:\n--\n![](https://api.dataforseo.com/cdn/i/abc:8)\nمتجر أبو العز 4.7 (17) متجر هدايا';
+  const blocks = parseAnswer(text);
+  const shown = JSON.stringify(blocks);
+  assert.ok(!shown.includes('dataforseo'));
+  assert.ok(!shown.includes('![]'));
+  assert.equal(blocks.length, 2);
+  assert.ok(shown.includes('متجر أبو العز 4.7 (17) متجر هدايا'));
+});
+
+test('علامتا التمييز في جواب Google العربي تُعرضان عريضاً لا نصّاً', () => {
+  const text = 'ما في [بداية النص المميّز] متجر واحد [نهاية النص المميّز] نقدر نسمّيه «الأفضل»';
+  const blocks = parseAnswer(text);
+  const inline = blocks[0]?.kind === 'p' ? blocks[0].inline : [];
+  assert.ok(!JSON.stringify(blocks).includes('بداية النص'));
+  assert.deepEqual(inline[1], { kind: 'strong', text: 'متجر واحد' });
+  assert.equal(inline.map((p) => (p.kind === 'cite' ? p.label : p.text)).join(''), 'ما في متجر واحد نقدر نسمّيه «الأفضل»');
+});

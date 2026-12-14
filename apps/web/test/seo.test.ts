@@ -277,3 +277,11 @@ test('دليل AI citations: الاسم في العنوان، ومصادره ت�
     assert.ok(g.sources.some((s) => s.url.includes(host)), host);
   }
 });
+
+test('عنوانا دليلين يحملان كلمتين صاعدتين (تقرير 7 و14 ديسمبر)', async () => {
+  // DataForSEO، أمريكا، 7 ديسمبر 2026: «ai search optimization» 1,600 (+36%)،
+  // و«how to rank in chatgpt» 170 (+100%). العنوان هو ما يُطابَق في النتيجة.
+  const { guideBySlug } = await import('../lib/guides');
+  assert.match(guideBySlug('ai-seo')?.en.title ?? '', /AI search optimization/);
+  assert.match(guideBySlug('appear-in-chatgpt')?.en.title ?? '', /rank in ChatGPT/);
+});

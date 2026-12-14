@@ -183,7 +183,7 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
     en: {
-      title: 'How to get your store into ChatGPT answers: a practical guide',
+      title: 'How to rank in ChatGPT: get your store into its answers (practical guide)',
       description:
         'What makes ChatGPT able to read and name your store: allowing OAI-SearchBot, pages readable without JavaScript, structured product data, and presence on the pages it relies on.',
       answer:
@@ -1004,7 +1004,7 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
     en: {
-      title: 'What is AI SEO? Two different meanings, and what an AI SEO tool should measure (2026)',
+      title: 'What is AI SEO? AI search optimization explained, and what to measure (2026)',
       description:
         'AI SEO can mean using AI to do SEO, or optimizing to appear in AI answers. How they differ, and seven questions to ask before you buy an AI SEO tool.',
       answer:

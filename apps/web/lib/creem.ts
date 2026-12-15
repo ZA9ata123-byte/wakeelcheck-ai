@@ -99,6 +99,8 @@ export async function handleCreemCheckout(req: Request, deps: CreemCheckoutDeps)
   const home = locale === 'en' ? '/en' : '/';
   const successUrl = new URL(home, deps.site);
   successUrl.searchParams.set('subscribed', '1');
+  // الخطة في رابط العودة: حدث `purchase` يحمل ثمن تجربتها لا ثمن الشهرية.
+  successUrl.searchParams.set('plan', params.get('plan') === 'yearly' ? 'yearly' : 'monthly');
 
   let res: Response;
   try {

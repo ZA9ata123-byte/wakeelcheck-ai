@@ -164,7 +164,8 @@ test('الدفع: منتج الشهري، ونطاق المتجر ولغته ف�
   const body = JSON.parse(String(api.calls[0]?.init.body));
   assert.equal(body.product_id, MONTHLY);
   assert.deepEqual(body.metadata, { domain: 'shop.example', locale: 'en' });
-  assert.equal(body.success_url, 'https://aitchek.online/en?subscribed=1');
+  // الخطة في رابط العودة: حدث `purchase` يقيس ثمن تجربتها (15 ديسمبر 2026).
+  assert.equal(body.success_url, 'https://aitchek.online/en?subscribed=1&plan=monthly');
 });
 
 test('الدفع: السنوي بمنتجه، وبلا منتجٍ سنويّ يُرفض لا يُحوَّل إلى الشهري', async () => {
@@ -172,6 +173,7 @@ test('الدفع: السنوي بمنتجه، وبلا منتجٍ سنويّ ي�
   const deps = { apiKey: API_KEY, monthly: MONTHLY, yearly: YEARLY, site: 'https://aitchek.online', fetch: api.fetchImpl };
   await handleCreemCheckout(checkoutReq('domain=shop.example&plan=yearly'), deps);
   assert.equal(JSON.parse(String(api.calls[0]?.init.body)).product_id, YEARLY);
+  assert.equal(JSON.parse(String(api.calls[0]?.init.body)).success_url, 'https://aitchek.online/?subscribed=1&plan=yearly');
 
   const res = await handleCreemCheckout(checkoutReq('domain=shop.example&plan=yearly'), { ...deps, yearly: undefined });
   assert.equal(res.status, 503);

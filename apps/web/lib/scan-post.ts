@@ -203,13 +203,25 @@ export async function handleScanPost(req: Request, deps: ScanPostDeps): Promise<
   if (gate) {
     // علامةٌ لا يحملها خطأ: فشلُها يعني أن يُسأل الزائر عن بريده مرّةً أخرى،
     // لا أن يسقط فحصٌ بدأ.
-    const marks: Promise<void>[] = [];
-    if (firstFree) marks.push(deps.store.set(freeKey(ipHash), '1', MONTH));
+    const marks: [string, Promise<void>][] = [];
+    if (firstFree) marks.push(['free_mark', deps.store.set(freeKey(ipHash), '1', MONTH)]);
     if (email !== null) {
-      marks.push(deps.store.set(leadKey(ipHash), '1', 3 * MONTH));
-      if (deps.saveLead !== undefined) marks.push(deps.saveLead({ email, domain, scanId, locale }));
+      marks.push(['lead_mark', deps.store.set(leadKey(ipHash), '1', 3 * MONTH)]);
+      if (deps.saveLead !== undefined) marks.push(['lead_saved', deps.saveLead({ email, domain, scanId, locale })]);
+      // 15 ديسمبر 2026: بريدٌ ضاع ولم يقل أحدٌ شيئاً. لا يُسجَّل البريد نفسه
+      // (القاعدة 01) — اسم الخطوة ونوع الخطأ فقط.
+      else console.warn('[scan] email given but no lead book (DATABASE_URL?)');
     }
-    deps.schedule(Promise.allSettled(marks).then(() => undefined));
+    deps.schedule(
+      Promise.allSettled(marks.map(([, p]) => p)).then((results) => {
+        results.forEach((r, i) => {
+          if (r.status === 'rejected') {
+            const err = r.reason;
+            console.warn(`[scan] ${marks[i]?.[0] ?? 'mark'} failed: ${err instanceof Error ? err.name : 'error'}`);
+          }
+        });
+      })
+    );
   }
 
   return Response.json({ scanId, cached: false, demo }, { status: 202 });

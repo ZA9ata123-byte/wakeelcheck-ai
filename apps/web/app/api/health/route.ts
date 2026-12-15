@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { archive, mailer, monitors, storeKind, subscriptions } from '@/lib/scans';
+import { archive, leads, mailer, monitors, storeKind, subscriptions } from '@/lib/scans';
 import { checkoutTarget } from '@/lib/billing';
 import { verifierFromEnv } from '@/lib/turnstile';
 import { isDemo, llmKeys } from '@/lib/llm-env';
@@ -15,6 +15,8 @@ import { isDemo, llmKeys } from '@/lib/llm-env';
  * - `billing: true` ← رابط الدفع وسرّ الإشعار والقاعدة معاً: الاشتراك يفتح المتابعة.
  * - `creem: true` ← مفتاح Creem وسرّ إشعاره والمنتج الشهري والقاعدة: الاشتراك عبر Creem يعمل.
  * - `mail: true` ← مفتاح Resend وعنوان المرسِل: النشرة الأسبوعية تُرسل.
+ * - `emailGate: true` ← الفحص الثاني يطلب بريداً (`EMAIL_GATE` ليس `off`).
+ * - `leads: true` ← البريد يُحفظ في جدول `leads` بالقاعدة.
  *
  * لا قيمة متغيّر هنا ولا جزءٌ منها — القاعدة 01. اسم المخزن فقط.
  */
@@ -37,5 +39,7 @@ export function GET() {
       (process.env['CREEM_WEBHOOK_SECRET'] ?? '') !== '' &&
       (process.env['CREEM_PRODUCT_MONTHLY'] ?? '') !== '',
     mail: mailer !== null,
+    emailGate: (process.env['EMAIL_GATE'] ?? '').trim().toLowerCase() !== 'off',
+    leads: leads !== null,
   });
 }

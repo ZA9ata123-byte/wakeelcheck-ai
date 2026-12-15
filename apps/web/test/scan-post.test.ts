@@ -273,9 +273,19 @@ test('فشل حفظ البريد لا يُسقط الفحص', async () => {
     throw new Error('db down');
   };
   await handleScanPost(post('a.sa'), h.deps);
-  const res = await handleScanPost(postWith('b.sa', { email: 'owner@b.sa' }), h.deps);
-  assert.equal(res.status, 202);
-  await h.flush();
+  const warned: string[] = [];
+  const warn = console.warn;
+  console.warn = (msg: unknown) => void warned.push(String(msg));
+  try {
+    const res = await handleScanPost(postWith('b.sa', { email: 'owner@b.sa' }), h.deps);
+    assert.equal(res.status, 202);
+    await h.flush();
+  } finally {
+    console.warn = warn;
+  }
+  // يُقال إنه فشل — ولا يُقال البريد (القاعدة 01).
+  assert.ok(warned.some((w) => w.includes('lead_saved failed')), 'الفشل يظهر في السجلّ');
+  assert.ok(warned.every((w) => !w.includes('owner@b.sa')), 'البريد لا يدخل السجلّ');
 });
 
 test('بلا EMAIL_GATE=on في الحزمة: الشرط مطفأ في الاختبارات القديمة فقط', async () => {

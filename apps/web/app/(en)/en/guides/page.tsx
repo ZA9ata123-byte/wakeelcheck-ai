@@ -1,14 +1,11 @@
 import type { Metadata } from 'next';
 import { GuidesIndex } from '@/components/GuidePage';
 import { GUIDES } from '@/lib/guides';
-import { SITE } from '@/lib/seo';
+import { alternatesFor } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Guides to appearing in AI answers — AITCHEK',
-  alternates: {
-    canonical: `${SITE}/en/guides`,
-    languages: { ar: `${SITE}/guides`, en: `${SITE}/en/guides`, 'x-default': `${SITE}/guides` },
-  },
+  alternates: alternatesFor({ ar: '/guides', en: '/en/guides' }, 'en'),
 };
 
 export default function Page() {

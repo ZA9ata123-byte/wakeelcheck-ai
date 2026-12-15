@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import GuidePage from '@/components/GuidePage';
 import { GUIDES, guideBySlug, guidePath } from '@/lib/guides';
-import { SITE } from '@/lib/seo';
+import { SITE, alternatesFor } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -17,14 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: body.title,
     description: body.description,
-    alternates: {
-      canonical: `${SITE}${guidePath(guide.slug, 'en')}`,
-      languages: {
-        ar: `${SITE}${guidePath(guide.slug, 'ar')}`,
-        en: `${SITE}${guidePath(guide.slug, 'en')}`,
-        'x-default': `${SITE}${guidePath(guide.slug, 'ar')}`,
-      },
-    },
+    alternates: alternatesFor({ ar: guidePath(guide.slug, 'ar'), en: guidePath(guide.slug, 'en') }, 'en'),
     openGraph: {
       type: 'article',
       title: body.title,

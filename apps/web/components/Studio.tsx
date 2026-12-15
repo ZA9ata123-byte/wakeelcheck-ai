@@ -613,7 +613,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
           <div className="hero-content">
             <p className="eyebrow">{t.eyebrow}</p>
             <h1>
-              {t.heroA}
+              {t.heroA}{' '}
               <span>{t.heroB}</span>
             </h1>
             <p className="hero-sub">{t.sub}</p>

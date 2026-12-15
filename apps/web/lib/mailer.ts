@@ -146,3 +146,64 @@ ${lines.length > 0 ? `<ul style="margin:0 0 20px;padding-inline-start:20px;font-
 
   return { to: opts.to, subject: `${headline} · ${opts.domain}`, html, text };
 }
+
+// ── تقرير الفحص الأوّل ───────────────────────────────────────
+
+const REPORT_COPY = {
+  ar: {
+    title: 'تقرير متجرك',
+    mentioned: (n: number, of: number) => `ذُكر متجرك في ${n} من ${of} إجابات.`,
+    instead: 'انذكر بدالك:',
+    fix: 'أوّل شي تصلّحه:',
+    open: 'افتح التقرير الكامل ووش تصلّح',
+    why: 'وصلك هذا لأنك طلبت تقرير متجرك على aitchek.online.',
+  },
+  en: {
+    title: 'Your store report',
+    mentioned: (n: number, of: number) => `Your store was mentioned in ${n} of ${of} answers.`,
+    instead: 'Named instead of you:',
+    fix: 'Fix this first:',
+    open: 'Open the full report and what to fix',
+    why: 'You got this because you asked for your store report on aitchek.online.',
+  },
+} as const;
+
+/**
+ * التقرير بالبريد بعد الفحص الأوّل. أرقامه من الفحص نفسه لا غير (القاعدة 06):
+ * كم إجابة ذكرته، ومن ذُكر بدله، وأثقل قاعدةٍ راسبة.
+ */
+export function reportEmail(
+  summary: { domain: string; mentioned: number; answers: number; rivals: readonly string[]; fix: string | null },
+  opts: { to: string; url: string; locale: 'ar' | 'en' }
+): Mail {
+  const l = opts.locale;
+  const c = REPORT_COPY[l];
+  const dir = l === 'ar' ? 'rtl' : 'ltr';
+  const lead = summary.answers > 0 ? c.mentioned(summary.mentioned, summary.answers) : '';
+  const rivals = summary.rivals.slice(0, 5);
+
+  const html = `<!doctype html><html lang="${l}" dir="${dir}"><body style="margin:0;background:#f4f7fc;font-family:Tahoma,Arial,sans-serif;color:#10203d">
+<div style="max-width:560px;margin:0 auto;padding:28px 20px">
+<p style="margin:0 0 6px;font-size:13px;color:#536780">${c.title} · <bdi>${escape(summary.domain)}</bdi></p>
+${lead === '' ? '' : `<h1 style="margin:0 0 18px;font-size:22px;line-height:1.5;color:#215fc8">${escape(lead)}</h1>`}
+${rivals.length > 0 ? `<p style="margin:0 0 6px;font-size:14px;color:#536780">${c.instead}</p><p style="margin:0 0 18px;font-size:16px;line-height:1.8">${rivals.map((r) => `<bdi>${escape(r)}</bdi>`).join(' · ')}</p>` : ''}
+${summary.fix === null ? '' : `<p style="margin:0 0 6px;font-size:14px;color:#536780">${c.fix}</p><p style="margin:0 0 22px;font-size:15px;line-height:1.8">${escape(summary.fix)}</p>`}
+<p style="margin:0 0 24px"><a href="${escape(opts.url)}" style="display:inline-block;background:#2465f5;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold">${c.open}</a></p>
+<hr style="border:0;border-top:1px solid #d0ddee;margin:0 0 14px">
+<p style="margin:0;font-size:12px;color:#536780">${c.why}</p>
+</div></body></html>`;
+
+  const text = [
+    `${c.title} · ${summary.domain}`,
+    '',
+    ...(lead === '' ? [] : [lead]),
+    ...(rivals.length > 0 ? [`${c.instead} ${rivals.join(' · ')}`] : []),
+    ...(summary.fix === null ? [] : [`${c.fix} ${summary.fix}`]),
+    '',
+    `${c.open}: ${opts.url}`,
+    '',
+    c.why,
+  ].join('\n');
+
+  return { to: opts.to, subject: `${c.title} · ${summary.domain}`, html, text };
+}

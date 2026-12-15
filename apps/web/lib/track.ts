@@ -14,6 +14,7 @@ export type FunnelEvent =
   | 'scan_cancel'
   | 'email_asked'
   | 'email_given'
+  | 'report_email_given'
   | 'checkout_start';
 
 export type FunnelParams = {

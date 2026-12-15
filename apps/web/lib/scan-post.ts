@@ -50,7 +50,7 @@ export interface ScanPostDeps {
   saveLead?(lead: { email: string; domain: string; scanId: string; locale: string }): Promise<void>;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MONTH = 30 * 86_400;
 
 /**
@@ -61,10 +61,10 @@ const MONTH = 30 * 86_400;
  * ما لا يكلّف لا يُشترط له شيء. `EMAIL_GATE=off` يطفئه.
  */
 const freeKey = (ipHash: string): string => `free:${ipHash}`;
-const leadKey = (ipHash: string): string => `lead:${ipHash}`;
+export const leadKey = (ipHash: string): string => `lead:${ipHash}`;
 
 /** عنوان الزائر من ترويسات الوكيل العكسي. */
-function clientIp(req: Request): string {
+export function clientIp(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for');
   return forwarded?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || '0.0.0.0';
 }

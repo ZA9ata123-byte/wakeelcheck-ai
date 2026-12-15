@@ -168,6 +168,9 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
   const [domain, setDomain] = useState('');
   const [step, setStep] = useState(0);
   const [scan, setScan] = useState<ScanResult | null>(null);
+  // «وصّلني التقرير بالإيميل»: تحت النتيجة، اختياري، ولا يحجب شيئاً.
+  const [reportMail, setReportMail] = useState('');
+  const [reportMailState, setReportMailState] = useState<'idle' | 'sending' | 'sent' | 'saved' | 'invalid' | 'failed'>('idle');
   const [failure, setFailure] = useState<Failure | null>(null);
   const [demo, setDemo] = useState(false);
   const [tab, setTab] = useState<Tab>('evidence');
@@ -326,6 +329,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
       clearTimers();
       cancelled.current = false;
       setScan(null);
+      setReportMailState('idle');
       setFailure(null);
       setDomain(target);
       setStep(0);
@@ -1273,6 +1277,75 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
           <div id="report-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0}>
             {tab === 'evidence' ? evidence : tab === 'matrix' ? matrixView : tab === 'readiness' ? readinessView : securityView}
           </div>
+          {scan !== null && scan.status === 'done' && (
+            <form
+              className="report-mail"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const email = reportMail.trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                  setReportMailState('invalid');
+                  return;
+                }
+                setReportMailState('sending');
+                fetch('/api/report-email', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ scanId: scan.id, email, locale }),
+                })
+                  .then(async (res) => {
+                    if (res.status === 400) return setReportMailState('invalid');
+                    if (!res.ok) return setReportMailState('failed');
+                    const body = (await res.json().catch(() => null)) as { mail?: unknown } | null;
+                    track('report_email_given', { lang: locale });
+                    setReportMailState(body?.mail === false ? 'saved' : 'sent');
+                  })
+                  .catch(() => setReportMailState('failed'));
+              }}
+            >
+              <p className="report-mail-title">{t.reportMailTitle}</p>
+              {reportMailState === 'sent' || reportMailState === 'saved' ? (
+                <p className="report-mail-done" role="status">
+                  {reportMailState === 'sent' ? t.reportMailSent : t.reportMailSaved}
+                </p>
+              ) : (
+                <>
+                  <label htmlFor="report-email" className="sr-only">
+                    {t.emailLabel}
+                  </label>
+                  <div className="input-shell">
+                    <Icon name="mail" />
+                    <input
+                      id="report-email"
+                      name="email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      maxLength={254}
+                      value={reportMail}
+                      onChange={(e) => {
+                        setReportMail(e.target.value);
+                        if (reportMailState === 'invalid' || reportMailState === 'failed') setReportMailState('idle');
+                      }}
+                      placeholder="name@store.com"
+                      aria-describedby="report-mail-error report-mail-note"
+                    />
+                    <button className="button primary" type="submit" disabled={reportMailState === 'sending'}>
+                      {t.reportMailSend}
+                    </button>
+                  </div>
+                  <p className="form-error" id="report-mail-error" role="alert">
+                    {reportMailState === 'invalid' ? t.emailError : reportMailState === 'failed' ? t.reportMailFailed : ''}
+                  </p>
+                  <p className="micro" id="report-mail-note">
+                    {t.reportMailNote}
+                  </p>
+                </>
+              )}
+            </form>
+          )}
           <button className="report-agent" onClick={() => toast(t.agentSoon)}>
             <Mark />
             <span>{t.agentAction}</span>

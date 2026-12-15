@@ -23,7 +23,7 @@ import { SUPPORT_EMAIL, legalNav } from '@/lib/legal-copy';
 import { waitlistHref } from '@/lib/waitlist';
 import { REF_KEY, withCreemRef } from '@/lib/affiliate';
 import { CREEM_PORTAL } from '@/lib/creem-public';
-import { track } from '@/lib/track';
+import { purchaseOnReturn, track } from '@/lib/track';
 import { LANG_KEY } from '@/lib/lang-hint';
 import { ToolCards } from '@/components/ToolCards';
 
@@ -286,10 +286,18 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
     const params = new URLSearchParams(window.location.search);
     if (params.get('subscribed') !== '1') return;
     toast(t.subscribed);
+    let seen: Storage | undefined;
+    try {
+      seen = window.localStorage;
+    } catch {
+      seen = undefined;
+    }
+    const purchase = purchaseOnReturn(window.location.search, seen);
+    if (purchase !== null) track('purchase', { ...purchase, lang: locale });
     params.delete('subscribed');
     const rest = params.toString();
     window.history.replaceState(null, '', `${window.location.pathname}${rest === '' ? '' : `?${rest}`}`);
-  }, [t, toast]);
+  }, [t, toast, locale]);
 
   // رابط تقرير `?r=`: يُفتح بلا فحصٍ جديد ولا كلفة.
   useEffect(() => {

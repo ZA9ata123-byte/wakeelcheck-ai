@@ -28,6 +28,7 @@ import {
   type StoreKind,
 } from './store';
 import { runMonitor, type MonitorOutcome } from './monitor';
+import { alertOwner } from './alert';
 import { mailerFromEnv } from './mailer';
 import { notifyDigest, type NotifyResult } from './notify';
 import type { Monitor } from '@wakeelcheck/db';
@@ -215,7 +216,21 @@ export function startScan(input: StartInput): StartedScan {
 
   const settled = launchScan(
     { ...input, scanId },
-    { deps, demo, store, put: putScan, archive }
+    {
+      deps,
+      demo,
+      store,
+      put: putScan,
+      archive,
+      alert: (failures, ctx) =>
+        alertOwner(failures, ctx, {
+          store,
+          mailer,
+          to: process.env['ALERT_EMAIL']?.trim() || null,
+          site: process.env['SITE_URL']?.trim() || 'https://aitchek.online',
+          now: () => new Date(),
+        }).then(() => undefined),
+    }
   );
 
   return { scanId, demo, settled };

@@ -1,0 +1,59 @@
+/**
+ * ما لم يُقَس في فحصٍ «مكتمل».
+ *
+ * 15 ديسمبر 2026: فحصٌ خرج `done` وGoogle AI Mode فيه سقط بـHTTP 402 في
+ * السؤالين، والتقرير لم يقل شيئاً. «لم يصل جواب» تحت السؤال صحيحة، لكن
+ * التاجر لا يعرف أن جزءاً كاملاً لم يُفحص، ونحن لم نعرف أن الرصيد نفد.
+ *
+ * - المحرّك «لم يُقَس» حين لا جواب له إطلاقاً، وسببه عطلٌ عند المزوّد.
+ *   «لا ملخّص على هذا السطح» ليس عطلاً: Google لم يعرض ملخّصاً، وهذه نتيجة.
+ * - هذا يُقرأ من `warnings` المحفوظة، فيعمل على التقارير القديمة أيضاً.
+ */
+
+import type { Engine, ScanResult } from '@wakeelcheck/core';
+
+/** «ai_mode/q1: ai_mode: HTTP 402 (SerpApi)» ← المحرّك، والرمز إن وُجد. */
+const WARNING = /^([a-z_]+)\/q\d+: (.*)$/;
+const STATUS = /\bHTTP (\d{3})\b/;
+const NOT_A_FAULT = /no answer on this surface/;
+
+export interface ProviderFailure {
+  engine: Engine;
+  /** رمز HTTP إن كان، وإلا `null` (انقطاع شبكة، مهلة). */
+  status: number | null;
+  /** اسم المزوّد إن ذكره الخطأ: `SerpApi` أو `DataForSEO`. */
+  provider: string | null;
+}
+
+export function providerFailures(result: ScanResult): ProviderFailure[] {
+  const out: ProviderFailure[] = [];
+  for (const w of result.warnings ?? []) {
+    const m = WARNING.exec(w);
+    if (m === null) continue;
+    const [, engine, detail = ''] = m;
+    if (NOT_A_FAULT.test(detail)) continue;
+    const status = STATUS.exec(detail);
+    const provider = /\((SerpApi|DataForSEO)\)/.exec(detail);
+    out.push({
+      engine: engine as Engine,
+      status: status === null ? null : Number(status[1]),
+      provider: provider?.[1] ?? null,
+    });
+  }
+  return out;
+}
+
+/** المحرّكات التي لم يصل منها جوابٌ واحد بسبب عطل — ما يُقال للتاجر. */
+export function unmeasuredEngines(result: ScanResult): Engine[] {
+  if (result.status !== 'done') return [];
+  const failed = new Set(providerFailures(result).map((f) => f.engine));
+  return [...failed].filter((e) => !result.answers.some((a) => a.engine === e && a.answerText.trim() !== ''));
+}
+
+/**
+ * عطلٌ يحتاج تدخّلاً بشرياً: رصيد نفد (402)، مفتاح مرفوض (401/403)، أو سقف
+ * (429). انقطاعٌ عابر أو مهلة لا يستدعيان أحداً.
+ */
+export function needsAttention(f: ProviderFailure): boolean {
+  return f.status === 401 || f.status === 402 || f.status === 403 || f.status === 429;
+}

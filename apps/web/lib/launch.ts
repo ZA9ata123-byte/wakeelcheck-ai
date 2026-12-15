@@ -19,6 +19,7 @@
  * مفتاح حقيقي.
  */
 
+import { needsAttention, providerFailures, unmeasuredEngines, type ProviderFailure } from './coverage';
 import type { ScanKind, ScanResult } from '@wakeelcheck/core';
 import type { ScanArchive } from '@wakeelcheck/db';
 import { recordSpend, setCachedScan, type KeyValueStore } from '@wakeelcheck/limits';
@@ -112,6 +113,9 @@ export function withHardDeadline(deps: PipelineDeps, hardMs: number): PipelineDe
 export function shouldCache(result: ScanResult, demo: boolean): boolean {
   if (demo) return false;
   if (result.status !== 'done') return false;
+  // محرّكٌ لم يُقَس بعطلٍ عند المزوّد: لا يُعاد هذا التقرير الناقص لمن يفحص
+  // بعده (15 ديسمبر 2026، HTTP 402). الفحص التالي يُدفع ثمنه — ويكتمل.
+  if (unmeasuredEngines(result).length > 0) return false;
   return result.answers.length > 0;
 }
 
@@ -146,6 +150,11 @@ export interface LaunchContext {
   archive?: ScanArchive | null;
   /** `runScan` في الإنتاج. يُستبدل في الاختبار حين يلزم فشلٌ لا ينتجه الخطّ. */
   run?: (req: ScanRequest, deps: PipelineDeps) => Promise<ScanOutcome>;
+  /**
+   * تنبيه الرئيس حين يحتاج مزوّدٌ تدخّلاً (رصيد، مفتاح، سقف). يُستدعى بعد
+   * الحفظ، وفشلُه لا يمسّ شيئاً.
+   */
+  alert?: (failures: ProviderFailure[], ctx: { domain: string; scanId: string }) => Promise<void>;
 }
 
 function shell(id: string, kind: ScanKind): ScanResult {
@@ -223,6 +232,15 @@ export async function launchScan(input: LaunchInput, ctx: LaunchContext): Promis
     }
   } catch {
     // الفحص التالي لنفس المتجر يُدفع ثمنه — لا أكثر.
+  }
+
+  try {
+    const urgent = providerFailures(outcome.result).filter(needsAttention);
+    if (!ctx.demo && urgent.length > 0 && ctx.alert !== undefined) {
+      await ctx.alert(urgent, { domain: input.domain, scanId: input.scanId });
+    }
+  } catch {
+    // التنبيه لم يصل — السطر في Logs يبقى.
   }
 
   try {

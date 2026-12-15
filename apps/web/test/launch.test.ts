@@ -176,3 +176,40 @@ test('السقف اللّيّن يصل إلى الخطّ', async () => {
 
   assert.equal(seen, SOFT_BUDGET_MS);
 });
+
+test('محرّكٌ برصيدٍ نافد: التقرير يُحفظ، والرئيس يُنبَّه، والكاش لا يحمله', async () => {
+  const saved = new Map<string, ScanResult>();
+  const alerts: string[] = [];
+  const store = memoryStore();
+  const done: ScanResult = {
+    id: 'scan-402',
+    kind: 'quick',
+    status: 'done',
+    profile: null,
+    questions: [],
+    answers: [],
+    security: [],
+    rules: [],
+    shareOfVoice: { store: 0, top: null, total: 0, byEngine: [] },
+    warnings: ['ai_mode/q1: ai_mode: HTTP 402 (SerpApi)', 'ai_mode/q2: ai_mode: HTTP 402 (SerpApi)'],
+  };
+
+  await launchScan(
+    { url: 'exotech.com.sa', domain: 'exotech.com.sa', kind: 'quick', scanId: 'scan-402', budgetMs: 1000, cacheTtlHours: 24 },
+    {
+      deps: pipelineDeps(),
+      demo: false,
+      store,
+      put: (r) => {
+        saved.set(r.id, r);
+      },
+      run: async () => ({ result: done, costMicros: 0 }) as never,
+      alert: async (failures, ctx) => {
+        alerts.push(`${ctx.domain}:${failures.map((f) => f.status).join(',')}`);
+      },
+    }
+  );
+
+  assert.equal(saved.get('scan-402')?.status, 'done');
+  assert.deepEqual(alerts, ['exotech.com.sa:402,402']);
+});

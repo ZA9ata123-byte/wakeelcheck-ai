@@ -358,7 +358,7 @@ function dataForSeoEngine(
         signal: AbortSignal.timeout(90_000),
       });
 
-      if (!res.ok) throw new UpstreamError(engine, `HTTP ${res.status}`);
+      if (!res.ok) throw new UpstreamError(engine, `HTTP ${res.status} (DataForSEO)`);
 
       const payload: unknown = await res.json();
       // أسطح Google لها قارئها: الجواب وحده، لا كلّ نصٍّ في الردّ.
@@ -589,11 +589,11 @@ export function serpApiAiModeEngine(opts: SerpApiOptions): EngineClient {
         signal: AbortSignal.timeout(90_000),
       });
       // الرسالة بلا الرابط: فيه المفتاح (القاعدة 01).
-      if (!res.ok) throw new UpstreamError('ai_mode', `HTTP ${res.status}`);
+      if (!res.ok) throw new UpstreamError('ai_mode', `HTTP ${res.status} (SerpApi)`);
 
       const payload: unknown = await res.json();
       const error = (payload as { error?: unknown } | null)?.error;
-      if (typeof error === 'string') throw new UpstreamError('ai_mode', error.slice(0, 120));
+      if (typeof error === 'string') throw new UpstreamError('ai_mode', `${error.slice(0, 120)} (SerpApi)`);
 
       const { text, citedUrls } = parseSerpApiAiMode(payload);
       if (text.length === 0) throw new UpstreamError('ai_mode', 'no answer on this surface');

@@ -24,6 +24,7 @@ import { waitlistHref } from '@/lib/waitlist';
 import { REF_KEY, withCreemRef } from '@/lib/affiliate';
 import { CREEM_PORTAL } from '@/lib/creem-public';
 import { purchaseOnReturn, track } from '@/lib/track';
+import { unmeasuredEngines } from '@/lib/coverage';
 import { LANG_KEY } from '@/lib/lang-hint';
 import { ToolCards } from '@/components/ToolCards';
 
@@ -1267,6 +1268,12 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
         stateScreen(failure ?? 'error')
       ) : (
         <>
+          {scan !== null && unmeasuredEngines(scan).length > 0 && (
+            <p className="status-bar unmeasured" role="status">
+              <Icon name="clock" />
+              <span>{t.unmeasured(unmeasuredEngines(scan).map(engineName).join(ar ? ' و' : ' and '))}</span>
+            </p>
+          )}
           <nav className="report-tabs" role="tablist" aria-label={t.report}>
             {(['evidence', 'matrix', 'readiness', 'security'] as const).map((k) => (
               <button

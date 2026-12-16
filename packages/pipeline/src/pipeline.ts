@@ -19,7 +19,7 @@ import type {
   SecurityFinding,
 } from '@wakeelcheck/core';
 import type { LlmProvider } from '@wakeelcheck/llm';
-import { runReadiness, parseRobots, type PageSnapshot } from '@wakeelcheck/readiness';
+import { AGENT_RULES, runReadiness, parseRobots, parseUcp, type PageSnapshot, type ScanContext } from '@wakeelcheck/readiness';
 import { evaluateSecurity, type SecurityInput } from '@wakeelcheck/security';
 import {
   buildProfile,
@@ -200,10 +200,12 @@ export async function runScan(req: ScanRequest, deps: PipelineDeps): Promise<Sca
   const base = `https://${domain}`;
 
   // ── 2. الملفات المقروءة آلياً ───────────────────────────────
-  const [robotsTxt, llmsTxt, sitemapXml] = await Promise.all([
+  // ملف UCP لجاهزية الوكلاء وحدها، ولا يُجلب إلا حين تُحسب الجاهزية.
+  const [robotsTxt, llmsTxt, sitemapXml, ucpText] = await Promise.all([
     deps.fetchText(`${base}/robots.txt`).catch(() => null),
     deps.fetchText(`${base}/llms.txt`).catch(() => null),
     deps.fetchText(`${base}/sitemap.xml`).catch(() => null),
+    plan.readiness ? deps.fetchText(`${base}/.well-known/ucp`).catch(() => null) : Promise.resolve(null),
   ]);
 
   // ── 3. التوصيف ──────────────────────────────────────────────
@@ -228,16 +230,18 @@ export async function runScan(req: ScanRequest, deps: PipelineDeps): Promise<Sca
   }
 
   // ── 5. الجاهزية ─────────────────────────────────────────────
-  const rules = plan.readiness
-    ? runReadiness({
-        domain,
-        home: toSnapshot(home),
-        products,
-        robots: parseRobots(robotsTxt),
-        llmsTxt,
-        sitemapFound: sitemapXml !== null,
-      }).results
-    : [];
+  const readinessCtx: ScanContext = {
+    domain,
+    home: toSnapshot(home),
+    products,
+    robots: parseRobots(robotsTxt),
+    llmsTxt,
+    sitemapFound: sitemapXml !== null,
+    ucp: parseUcp(ucpText),
+  };
+  const rules = plan.readiness ? runReadiness(readinessCtx).results : [];
+  // نتيجة منفصلة: قواعد الوكلاء لا تدخل `rules` فلا تتحرّك نتيجة المتابعة.
+  const agentReport = plan.readiness ? runReadiness(readinessCtx, AGENT_RULES) : null;
 
   // ── 6. الأسئلة ──────────────────────────────────────────────
   let questions: BuyingQuestion[] = [];
@@ -389,6 +393,7 @@ export async function runScan(req: ScanRequest, deps: PipelineDeps): Promise<Sca
       answers,
       security,
       rules,
+      ...(agentReport !== null ? { agent: { score: agentReport.score, rules: agentReport.results } } : {}),
       shareOfVoice: {
         store: summary.storeMentions,
         top: top === undefined ? null : { name: top.name, domain: top.domain, position: 1 },

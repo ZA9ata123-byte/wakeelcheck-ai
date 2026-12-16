@@ -8,6 +8,7 @@
 
 import type { Bilingual, RuleResult } from '@wakeelcheck/core';
 import type { Robots } from './robots.ts';
+import type { UcpProfile } from './ucp.ts';
 
 export interface PageSnapshot {
   url: string;
@@ -31,6 +32,13 @@ export interface ScanContext {
   robots: Robots;
   llmsTxt: string | null;
   sitemapFound: boolean;
+  /**
+   * ملف UCP من `/.well-known/ucp` — تقرؤه قواعد جاهزية الوكلاء وحدها.
+   *
+   * اختياري: الفحص الأساسي وفحص المنافسين لا يجلبانه. وغيابه يُقرأ «لا ملف»،
+   * فلا تنجح قاعدةٌ على ملفٍّ لم نره.
+   */
+  ucp?: UcpProfile | null;
 }
 
 /** قاعدة واحدة: مفتاح دلالي، وزن، ودالة تقييم خالصة. */

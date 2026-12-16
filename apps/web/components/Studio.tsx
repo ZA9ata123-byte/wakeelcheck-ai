@@ -12,7 +12,8 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { EngineAnswer, MatrixRow, ScanResult } from '@wakeelcheck/core';
+import type { EngineAnswer, MatrixRow, RuleResult, ScanResult } from '@wakeelcheck/core';
+import { AGENT_GROUPS } from '@wakeelcheck/core';
 import { buildMatrix, countryCode, mentionKind } from '@wakeelcheck/visibility';
 import { studioCopy, type StudioCopy, type StudioLocale } from '@/lib/studio-copy';
 import { answerSources } from '@/lib/sources';
@@ -1202,12 +1203,94 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
     </section>
   );
 
+  /** صفّ قاعدة واحدة — مشترك بين الجاهزية الأساسية وجاهزية الوكلاء. */
+  const ruleRow = (r: RuleResult) => (
+    <details className={`rule-row ${r.passed ? 'pass' : 'needs'}`} key={r.key}>
+      <summary className="rule-summary">
+        <Icon name={r.passed ? 'check' : 'info'} />
+        <span>{ar ? r.detail.ar : r.detail.en}</span>
+        <small>{r.passed ? t.passed : t.needs}</small>
+        <Icon name="chevron" className="chevron" />
+      </summary>
+      {!r.passed && !unlocked ? (
+        <div className="rule-body rule-locked">
+          <p>
+            <Icon name="lock" className="small" />
+            {t.fixLocked}
+          </p>
+          <button
+            className="button primary"
+            onClick={() => {
+              const field = document.getElementById('report-email');
+              field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              field?.focus({ preventScroll: true });
+            }}
+          >
+            <Icon name="mail" />
+            {t.fixUnlock}
+          </button>
+        </div>
+      ) : (
+        <div className="rule-body">
+          {r.evidence !== '' && <p className="rule-evidence">{r.evidence}</p>}
+          {r.fixSnippet !== undefined && !r.passed && (
+            <>
+              <div className="code-label">
+                <span>{t.codeTitle}</span>
+                <button className="text-button" onClick={() => void copyText(r.fixSnippet ?? '')}>
+                  <Icon name="copy" />
+                  {t.copy}
+                </button>
+              </div>
+              <pre>
+                <code>{r.fixSnippet}</code>
+              </pre>
+            </>
+          )}
+        </div>
+      )}
+    </details>
+  );
+
+  const agentReport = scan?.agent;
+  const agentCard =
+    agentReport === undefined ? null : (
+      <div className="agent-card">
+        <div className="agent-card-head">
+          <div>
+            <h3>{t.agentReadyTitle}</h3>
+            <p>{t.agentReadyDesc}</p>
+          </div>
+          <div className="summary-stat score">
+            <strong>{agentReport.score}</strong>
+            <span>/100</span>
+          </div>
+        </div>
+        <div className="summary-bar">
+          {AGENT_GROUPS.map((g) => {
+            const inGroup = agentReport.rules.filter((r) => (g.rules as readonly string[]).includes(r.key));
+            const ok = inGroup.filter((r) => r.passed).length;
+            return (
+              <div className={`summary-stat ${ok === inGroup.length ? 'passed' : 'needs'}`} key={g.key}>
+                <strong>{t.scoreOf(ok, inGroup.length)}</strong>
+                <span>{t.agentReadyLines[g.key]}</span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="rules-list">
+          {[...agentReport.rules.filter((r) => !r.passed), ...agentReport.rules.filter((r) => r.passed)].map(ruleRow)}
+        </div>
+      </div>
+    );
+
   const readinessView = (
     <section className="tab-content">
       <div className="tab-heading">
         <h2>{t.fixes}</h2>
         <p>{t.fixDesc}</p>
       </div>
+      {agentCard}
       <div className="summary-bar">
         <div className="summary-stat passed">
           <strong>{passedCount}</strong>
@@ -1228,53 +1311,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
       <div className="rules-list">
         {[...rules.filter((r) => !r.passed), ...rules.filter((r) => r.passed)]
           .filter((r) => filter === 'all' || (filter === 'needs' ? !r.passed : r.passed))
-          .map((r) => (
-            <details className={`rule-row ${r.passed ? 'pass' : 'needs'}`} key={r.key}>
-              <summary className="rule-summary">
-                <Icon name={r.passed ? 'check' : 'info'} />
-                <span>{ar ? r.detail.ar : r.detail.en}</span>
-                <small>{r.passed ? t.passed : t.needs}</small>
-                <Icon name="chevron" className="chevron" />
-              </summary>
-              {!r.passed && !unlocked ? (
-                <div className="rule-body rule-locked">
-                  <p>
-                    <Icon name="lock" className="small" />
-                    {t.fixLocked}
-                  </p>
-                  <button
-                    className="button primary"
-                    onClick={() => {
-                      const field = document.getElementById('report-email');
-                      field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                      field?.focus({ preventScroll: true });
-                    }}
-                  >
-                    <Icon name="mail" />
-                    {t.fixUnlock}
-                  </button>
-                </div>
-              ) : (
-                <div className="rule-body">
-                  {r.evidence !== '' && <p className="rule-evidence">{r.evidence}</p>}
-                  {r.fixSnippet !== undefined && !r.passed && (
-                    <>
-                      <div className="code-label">
-                        <span>{t.codeTitle}</span>
-                        <button className="text-button" onClick={() => void copyText(r.fixSnippet ?? '')}>
-                          <Icon name="copy" />
-                          {t.copy}
-                        </button>
-                      </div>
-                      <pre>
-                        <code>{r.fixSnippet}</code>
-                      </pre>
-                    </>
-                  )}
-                </div>
-              )}
-            </details>
-          ))}
+          .map(ruleRow)}
       </div>
       <p className="technical-note">
         <Icon name="info" />

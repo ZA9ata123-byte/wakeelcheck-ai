@@ -345,3 +345,44 @@ test('رفض المزوّد (HTTP) لا يُعاد: الإعادة تدفع ول
   assert.equal(calls, result.questions.length * PLANS.quick.engines.length);
   assert.ok(result.warnings?.every((w) => w.includes('HTTP 429')));
 });
+
+// ── جاهزية الوكلاء ───────────────────────────────────────────
+
+test('a scan carries the agent readiness apart from the main diagnosis', async () => {
+  const { result } = await runScan({ url: 'daralanaqa.sa', kind: 'quick' }, deps());
+
+  assert.ok(result.agent, 'agent readiness is part of the report');
+  assert.ok(result.agent.rules.length > 0);
+  const mainKeys = new Set(result.rules.map((r) => r.key));
+  for (const r of result.agent.rules) {
+    assert.ok(r.key.startsWith('agent.'));
+    assert.equal(mainKeys.has(r.key), false, 'agent rules never move the main score');
+  }
+  const ucp = result.agent.rules.find((r) => r.key === 'agent.ucp_profile');
+  assert.equal(ucp?.passed, false, 'no /.well-known/ucp → the profile check fails');
+});
+
+test('a store that publishes a UCP profile passes the profile check', async () => {
+  const profile = JSON.stringify({
+    ucp: {
+      version: '2026-01-23',
+      services: { 'dev.ucp.shopping': [{ transport: 'mcp', endpoint: 'https://daralanaqa.sa/_app/ucp/mcp' }] },
+      capabilities: { 'dev.ucp.shopping.catalog.search': [{ version: '2026-01-23' }] },
+    },
+  });
+  const base = deps();
+  const { result } = await runScan(
+    { url: 'daralanaqa.sa', kind: 'quick' },
+    deps({
+      async fetchText(url) {
+        if (url.endsWith('/.well-known/ucp')) return profile;
+        return base.fetchText(url);
+      },
+    })
+  );
+
+  const byKey = new Map(result.agent?.rules.map((r) => [r.key, r.passed]));
+  assert.equal(byKey.get('agent.ucp_profile'), true);
+  assert.equal(byKey.get('agent.ucp_catalog'), true);
+  assert.equal(byKey.get('agent.ucp_checkout'), false);
+});

@@ -49,7 +49,7 @@ export default function Page() {
           <a className="text-button" href="/tools/ai-crawlers">افحص أيّ زواحف الذكاء الاصطناعي تقرأ موقعك</a>
         </p>
         <p>
-          <a className="text-button" href="/guides/generative-engine-optimization">اقرأ الدليل: ما هو GEO؟</a>
+          <a className="text-button" href="/guides/generative-engine-optimization">اقرأ الدليل: ما هو GEO؟ والفرق بينه وبين SEO وAEO وAI SEO</a>
         </p>
         <MoreTools lang="ar" current="llms-txt" />
       </main>

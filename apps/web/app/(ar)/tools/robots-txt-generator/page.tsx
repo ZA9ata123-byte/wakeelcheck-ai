@@ -40,7 +40,7 @@ export default function Page() {
         <h2>لماذا البحث شيء والتدريب شيء آخر</h2>
         <p>لشركات الذكاء الاصطناعي زواحف مختلفة لأغراض مختلفة. OAI-SearchBot وClaude-SearchBot وPerplexityBot وGooglebot وBingbot تقرأ موقعك ليظهر في الإجابات. وGPTBot وClaudeBot وGoogle-Extended للتدريب. والخطأ الشائع حظرها كلّها معاً، فيختفي المتجر من بحث ChatGPT وصاحبه لم يرد إلا منع التدريب.</p>
         <p>
-          <a className="text-button" href="/guides/ai-crawlers-search-vs-training">اقرأ الدليل: OAI-SearchBot أم GPTBot؟</a>
+          <a className="text-button" href="/guides/ai-crawlers-search-vs-training">اقرأ دليل زواحف الذكاء الاصطناعي كامل: OAI-SearchBot وGPTBot وClaudeBot…</a>
         </p>
         <MoreTools lang="ar" current="robots-txt-generator" />
       </main>

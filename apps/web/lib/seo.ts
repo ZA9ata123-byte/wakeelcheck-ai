@@ -10,6 +10,7 @@
  */
 
 import { GUIDES, guidePath, type Guide } from './guides';
+import { FOUNDER } from './about-copy';
 
 export const SITE = 'https://aitchek.online';
 
@@ -126,6 +127,7 @@ export function jsonLd(lang: Lang) {
         logo: `${SITE}/brand/logo-512.png`,
         email: 'support@aitchek.online',
         sameAs: SOCIAL.map((x) => x.url),
+        founder: { '@type': 'Person', name: FOUNDER.name, url: `${SITE}${lang === 'ar' ? '/about' : '/en/about'}`, sameAs: [FOUNDER.x] },
       },
       {
         '@type': 'WebSite',
@@ -167,6 +169,21 @@ export function jsonLd(lang: Lang) {
 export const SEO_DESCRIPTION = DESCRIPTION;
 
 /** مسار الدليل لـGoogle: الرئيسية ← الأدلة ← الدليل. */
+/**
+ * كاتب الأدلة: شخصٌ باسمه ورابط صفحته وحسابه، لا الشركة وحدها. محرّكات البحث
+ * والإجابة تزن من كتب المحتوى (E-E-A-T)، والاسم منشورٌ في «من نحن» بإذنه.
+ */
+export function guideAuthorJsonLd(lang: Lang) {
+  return {
+    '@type': 'Person' as const,
+    name: FOUNDER.name,
+    url: `${SITE}${lang === 'ar' ? '/about' : '/en/about'}`,
+    sameAs: [FOUNDER.x],
+    jobTitle: lang === 'ar' ? 'مؤسّس AITCHEK' : 'Founder of AITCHEK',
+    worksFor: { '@type': 'Organization' as const, name: 'AITCHEK', url: SITE },
+  };
+}
+
 export function breadcrumbJsonLd(guide: Guide, lang: Lang) {
   const home = abs(lang === 'ar' ? '/' : '/en');
   const items = [

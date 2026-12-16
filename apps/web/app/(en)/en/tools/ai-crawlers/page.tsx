@@ -40,7 +40,7 @@ export default function Page() {
         <h2>Why it matters</h2>
         <p>AI engines do not name a store they cannot read. Live-search crawlers (OAI-SearchBot, Googlebot, Bingbot, PerplexityBot, Claude-SearchBot) decide whether you appear in answers; GPTBot, ClaudeBot and Google-Extended are for training, and blocking them does not hide you.</p>
         <p>
-          <a className="text-button" href="/en/guides/ai-crawlers-search-vs-training">Read the full guide: OAI-SearchBot or GPTBot?</a>
+          <a className="text-button" href="/en/guides/ai-crawlers-search-vs-training">Read the full guide: every AI crawler explained (OAI-SearchBot, GPTBot, ClaudeBot…)</a>
         </p>
         <MoreTools lang="en" current="ai-crawlers" />
       </main>

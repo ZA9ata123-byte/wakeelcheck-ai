@@ -4,14 +4,15 @@
  */
 
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
-import { SITE, breadcrumbJsonLd } from '@/lib/seo';
+import { SITE, breadcrumbJsonLd, guideAuthorJsonLd } from '@/lib/seo';
+import { FOUNDER } from '@/lib/about-copy';
 import { guideCta, guidePath, relatedGuides, type Guide } from '@/lib/guides';
 
 type Lang = 'ar' | 'en';
 
 const T = {
-  ar: { short: 'الجواب باختصار', sources: 'المصادر', updated: 'آخر تحديث', related: 'أدلّة مرتبطة', cta: 'افحص متجرك مجاناً', tool: 'افحص robots.txt لمتجرك مجاناً', guides: 'كلّ الأدلة' },
-  en: { short: 'The short answer', sources: 'Sources', updated: 'Last updated', related: 'Related guides', cta: 'Scan your store for free', tool: 'Check your store’s robots.txt for free', guides: 'All guides' },
+  ar: { short: 'الجواب باختصار', sources: 'المصادر', by: 'بقلم', published: 'نُشر', updated: 'آخر تحديث', related: 'أدلّة مرتبطة', cta: 'افحص متجرك مجاناً', tool: 'افحص robots.txt لمتجرك مجاناً', guides: 'كلّ الأدلة' },
+  en: { short: 'The short answer', sources: 'Sources', by: 'By', published: 'Published', updated: 'Last updated', related: 'Related guides', cta: 'Scan your store for free', tool: 'Check your store’s robots.txt for free', guides: 'All guides' },
 } as const;
 
 export function articleJsonLd(guide: Guide, lang: Lang) {
@@ -25,7 +26,7 @@ export function articleJsonLd(guide: Guide, lang: Lang) {
     datePublished: guide.published,
     dateModified: guide.updated,
     mainEntityOfPage: `${SITE}${guidePath(guide.slug, lang)}`,
-    author: { '@type': 'Organization', name: 'AITCHEK', url: SITE },
+    author: guideAuthorJsonLd(lang),
     publisher: { '@type': 'Organization', name: 'AITCHEK', logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.png` } },
     image: `${SITE}/brand/og-${lang}.png`,
     citation: guide.sources.map((s) => s.url),
@@ -52,7 +53,18 @@ export default function GuidePage({ guide, lang }: { guide: Guide; lang: Lang })
         </a>
         <h1>{body.title}</h1>
         <p className="micro">
-          {t.updated}: <time dateTime={guide.updated}>{guide.updated}</time>
+          {t.by}{' '}
+          <a href={lang === 'ar' ? '/about' : '/en/about'} rel="author">
+            <bdi dir="ltr">{FOUNDER.name}</bdi>
+          </a>
+          {' · '}
+          {t.published}: <time dateTime={guide.published}>{guide.published}</time>
+          {guide.updated !== guide.published ? (
+            <>
+              {' · '}
+              {t.updated}: <time dateTime={guide.updated}>{guide.updated}</time>
+            </>
+          ) : null}
         </p>
         <section className="guide-answer" aria-label={t.short}>
           <h2>{t.short}</h2>

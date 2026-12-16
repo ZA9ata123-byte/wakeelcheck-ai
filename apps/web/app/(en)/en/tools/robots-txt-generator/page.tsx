@@ -40,7 +40,7 @@ export default function Page() {
         <h2>Why search and training are separate</h2>
         <p>AI companies run different crawlers for different jobs. OAI-SearchBot, Claude-SearchBot, PerplexityBot, Googlebot and Bingbot read your site so it can appear in answers. GPTBot, ClaudeBot and Google-Extended are about training models. A common mistake is blocking all of them together, which hides a store from ChatGPT search when the owner only meant to opt out of training.</p>
         <p>
-          <a className="text-button" href="/en/guides/ai-crawlers-search-vs-training">Read the guide: OAI-SearchBot or GPTBot?</a>
+          <a className="text-button" href="/en/guides/ai-crawlers-search-vs-training">Read the guide: every AI crawler explained (OAI-SearchBot, GPTBot, ClaudeBot…)</a>
         </p>
         <MoreTools lang="en" current="robots-txt-generator" />
       </main>

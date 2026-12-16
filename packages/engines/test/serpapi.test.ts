@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEngines, parseSerpApiAiMode, serpApiAiModeEngine } from '../src/index.ts';
+import { aiModeProvider, buildEngines, parseSerpApiAiMode, serpApiAiModeEngine } from '../src/index.ts';
 
 /**
  * Google AI Mode عبر SerpApi. الشكل من وثائقه، ويُثبَّت بأوّل ردٍّ حيّ —
@@ -96,4 +96,28 @@ test('AI_MODE_SOURCE=serpapi يقدّم SerpApi لـ AI Mode، وAI Overviews ت
 test('AI_MODE_SOURCE=serpapi بلا مفتاح SerpApi: يبقى DataForSEO ولا يختفي المحرّك', () => {
   const env = { openaiApiKey: null, dataforseoLogin: KEY, dataforseoPassword: KEY, perplexityApiKey: null };
   assert.ok(buildEngines({ ...env, aiModeSource: 'serpapi' }).some((e) => e.engine === 'ai_mode'));
+});
+
+test('رفض SerpApi يُحفظ بسببه ومزوّده، والمفتاح مطموس فيه', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    Response.json({ error: `Your account has run out of searches. key=${KEY}` }, { status: 429 })) as typeof fetch;
+  try {
+    await assert.rejects(serpApiAiModeEngine({ apiKey: KEY }).ask('سؤال', 'ar-SA'), (err: Error) => {
+      assert.match(err.message, /HTTP 429 \(SerpApi\): Your account has run out of searches/);
+      assert.ok(!err.message.includes(KEY), 'القاعدة 01');
+      return true;
+    });
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('aiModeProvider يقول ما يفعله buildEngines', () => {
+  const env = { openaiApiKey: null, dataforseoLogin: KEY, dataforseoPassword: KEY, perplexityApiKey: null };
+  assert.equal(aiModeProvider({ ...env, serpApiKey: KEY, aiModeSource: 'serpapi' }), 'serpapi');
+  assert.equal(aiModeProvider({ ...env, serpApiKey: KEY, aiModeSource: null }), 'dataforseo');
+  assert.equal(aiModeProvider({ ...env, serpApiKey: null, aiModeSource: 'serpapi' }), 'dataforseo', 'بلا مفتاح SerpApi لا أثر للمتغيّر');
+  assert.equal(aiModeProvider({ ...env, dataforseoLogin: null, serpApiKey: KEY }), 'serpapi');
+  assert.equal(aiModeProvider({ ...env, dataforseoLogin: null }), null);
 });

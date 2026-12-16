@@ -3,6 +3,7 @@ import { archive, leads, mailer, monitors, storeKind, subscriptions } from '@/li
 import { checkoutTarget } from '@/lib/billing';
 import { verifierFromEnv } from '@/lib/turnstile';
 import { isDemo, llmKeys } from '@/lib/llm-env';
+import { aiModeProvider } from '@wakeelcheck/engines';
 
 /**
  * ما يحتاج الرئيس أن يراه بعد ضبط المتغيّرات في Vercel:
@@ -17,6 +18,7 @@ import { isDemo, llmKeys } from '@/lib/llm-env';
  * - `mail: true` ← مفتاح Resend وعنوان المرسِل: النشرة الأسبوعية تُرسل.
  * - `emailGate: true` ← الفحص الثاني يطلب بريداً (`EMAIL_GATE` ليس `off`).
  * - `leads: true` ← البريد يُحفظ في جدول `leads` بالقاعدة.
+ * - `aiMode: "serpapi"` ← من يجيب عن Google AI Mode فعلاً (أو `dataforseo`، أو `null`).
  *
  * لا قيمة متغيّر هنا ولا جزءٌ منها — القاعدة 01. اسم المخزن فقط.
  */
@@ -41,5 +43,13 @@ export function GET() {
     mail: mailer !== null,
     emailGate: (process.env['EMAIL_GATE'] ?? '').trim().toLowerCase() !== 'off',
     leads: leads !== null,
+    aiMode: aiModeProvider({
+      openaiApiKey: null,
+      dataforseoLogin: process.env['DATAFORSEO_LOGIN'] ?? null,
+      dataforseoPassword: process.env['DATAFORSEO_PASSWORD'] ?? null,
+      perplexityApiKey: null,
+      serpApiKey: process.env['SERPAPI_KEY']?.trim() || null,
+      aiModeSource: process.env['AI_MODE_SOURCE']?.trim().toLowerCase() || null,
+    }),
   });
 }

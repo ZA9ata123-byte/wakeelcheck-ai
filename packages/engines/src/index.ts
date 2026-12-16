@@ -588,8 +588,16 @@ export function serpApiAiModeEngine(opts: SerpApiOptions): EngineClient {
       const res = await fetch(`https://serpapi.com/search.json?${params.toString()}`, {
         signal: AbortSignal.timeout(90_000),
       });
-      // الرسالة بلا الرابط: فيه المفتاح (القاعدة 01).
-      if (!res.ok) throw new UpstreamError('ai_mode', `HTTP ${res.status} (SerpApi)`);
+      // الرسالة بلا الرابط: فيه المفتاح (القاعدة 01). وسببُ الرفض من SerpApi
+      // يُحفظ — «HTTP 4xx» وحده لا يقول هل نفد الرصيد أم الخطة لا تشمل السطح.
+      if (!res.ok) {
+        const reason = await res
+          .json()
+          .then((b: unknown) => (b as { error?: unknown } | null)?.error)
+          .catch(() => undefined);
+        const why = typeof reason === 'string' ? `: ${reason.replace(opts.apiKey, '***').slice(0, 120)}` : '';
+        throw new UpstreamError('ai_mode', `HTTP ${res.status} (SerpApi)${why}`);
+      }
 
       const payload: unknown = await res.json();
       const error = (payload as { error?: unknown } | null)?.error;
@@ -622,6 +630,18 @@ export interface EngineEnv {
   aiModeSource?: string | null;
 }
 
+/**
+ * من يجيب عن Google AI Mode. قرارٌ واحد يقرؤه `buildEngines` و`/api/health`
+ * معاً، فلا يقول الثاني غير ما يفعله الأوّل (16 ديسمبر 2026: SerpApi لا يُحسب
+ * عليه شيء، ولا طريقة لمعرفة من يُسأل).
+ */
+export function aiModeProvider(env: EngineEnv): 'serpapi' | 'dataforseo' | null {
+  const serp = env.serpApiKey !== undefined && env.serpApiKey !== null && env.serpApiKey !== '';
+  const dfs = env.dataforseoLogin !== null && env.dataforseoLogin !== '';
+  if (serp && (!dfs || env.aiModeSource === 'serpapi')) return 'serpapi';
+  return dfs ? 'dataforseo' : null;
+}
+
 /** المحرّكات المتاحة فعلاً. غير المُعدّ لا يُدرج، فلا يُسأل ولا يُدَّعى. */
 export function buildEngines(env: EngineEnv): EngineClient[] {
   const dfs = { login: env.dataforseoLogin, password: env.dataforseoPassword };
@@ -631,9 +651,7 @@ export function buildEngines(env: EngineEnv): EngineClient[] {
     aiOverviewsEngine(dfs),
     // DataForSEO أوّلاً: ردّه الحيّ أثبت السطح وقارئه (القاعدة 06). SerpApi
     // احتياطٌ حين لا حساب DataForSEO — قارئه من وثائقه، لم يُثبَّت بردٍّ حيّ.
-    env.serpApiKey !== undefined && env.serpApiKey !== null && (dfs.login === null || env.aiModeSource === 'serpapi')
-      ? serpApiAiModeEngine({ apiKey: env.serpApiKey })
-      : aiModeEngine(dfs),
+    aiModeProvider(env) === 'serpapi' ? serpApiAiModeEngine({ apiKey: env.serpApiKey ?? null }) : aiModeEngine(dfs),
     perplexityEngine({ apiKey: env.perplexityApiKey }),
     // مبنيّ ومتاح ببيانات DataForSEO نفسها، وغير مُدرَج في أي خطّة بعد.
     copilotEngine(dfs),

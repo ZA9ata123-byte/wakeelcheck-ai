@@ -40,7 +40,7 @@ export default function Page() {
         <h2>لماذا يهمّ هذا؟</h2>
         <p>محرّكات الذكاء الاصطناعي لا تذكر متجراً لا تستطيع قراءته. زواحف البحث المباشر (OAI-SearchBot، Googlebot، Bingbot، PerplexityBot، Claude-SearchBot) هي ما يقرّر ظهورك في الإجابات؛ أمّا GPTBot وClaudeBot وGoogle-Extended فللتدريب، ومنعها لا يُخفيك.</p>
         <p>
-          <a className="text-button" href="/guides/ai-crawlers-search-vs-training">اقرأ الدليل الكامل: OAI-SearchBot أم GPTBot؟</a>
+          <a className="text-button" href="/guides/ai-crawlers-search-vs-training">اقرأ دليل زواحف الذكاء الاصطناعي كامل: OAI-SearchBot وGPTBot وClaudeBot…</a>
         </p>
         <MoreTools lang="ar" current="ai-crawlers" />
       </main>

@@ -50,7 +50,7 @@ export default function Page() {
           <a className="text-button" href="/en/tools/ai-crawlers">Check which AI crawlers can read your site</a>
         </p>
         <p>
-          <a className="text-button" href="/en/guides/generative-engine-optimization">Read the guide: what is Generative Engine Optimization?</a>
+          <a className="text-button" href="/en/guides/generative-engine-optimization">Read the guide: what is GEO, and how it differs from SEO, AEO and AI SEO</a>
         </p>
         <MoreTools lang="en" current="llms-txt" />
       </main>

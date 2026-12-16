@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { guideRedirects } from './lib/guide-redirects';
 
 const config: NextConfig = {
   // الحزم مصادر TypeScript مباشرةً — لا خطوة بناء وسيطة.
@@ -14,6 +15,10 @@ const config: NextConfig = {
     '@wakeelcheck/security',
     '@wakeelcheck/visibility',
   ],
+  // أدلّةٌ دُمجت في أخواتها: كلّ رابطٍ قديم إلى بيته الجديد بـ301.
+  async redirects() {
+    return guideRedirects();
+  },
 };
 
 export default config;

@@ -7,8 +7,6 @@
  * يُضاف دليلٌ بإضافة عنصرٍ هنا: الصفحة والخريطة والبيانات المنظّمة تتبعه.
  */
 
-import { CRAWLER_GUIDES } from './crawler-guides';
-
 export type GuideBlock =
   | { kind: 'p'; text: string }
   | { kind: 'h2'; text: string }
@@ -41,6 +39,7 @@ const ANTHROPIC_BOTS = {
   label: 'Anthropic — Does Anthropic crawl data from the web?',
   url: 'https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler',
 };
+const PERPLEXITY_BOTS = { label: 'Perplexity — Perplexity crawlers', url: 'https://docs.perplexity.ai/guides/bots' };
 const GOOGLE_CRAWLERS = {
   label: 'Google Search Central — Google’s common crawlers (incl. Google-Extended)',
   url: 'https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers',
@@ -62,6 +61,14 @@ const OPENAI_INSTANT = { label: 'OpenAI — Buy it in ChatGPT: Instant Checkout 
 const STRIPE_ACP = { label: 'Stripe — Instant Checkout in ChatGPT and the Agentic Commerce Protocol', url: 'https://stripe.com/newsroom/news/stripe-openai-instant-checkout' };
 const GOOGLE_UCP = { label: 'Google Developers — Universal Commerce Protocol', url: 'https://developers.google.com/merchant/ucp' };
 const GOOGLE_AP2 = { label: 'Google Cloud — Announcing the Agent Payments Protocol (AP2)', url: 'https://cloud.google.com/blog/products/ai-machine-learning/announcing-agents-to-payments-ap2-protocol' };
+const TC_INSTANT_CHECKOUT = {
+  label: 'TechCrunch — OpenAI’s plans to make ChatGPT more like Amazon aren’t going so well (Mar 24, 2026)',
+  url: 'https://techcrunch.com/2026/03/24/openais-plans-to-make-chatgpt-more-like-amazon-arent-going-so-well',
+};
+const SEL_UCP_SHOPIFY = {
+  label: 'Search Engine Land — Google opens native AI checkout to eligible Shopify merchants (Sep 22, 2026)',
+  url: 'https://searchengineland.com/google-opens-native-ai-checkout-to-eligible-shopify-merchants-490407',
+};
 const PROFOUND_PRICING = { label: 'Profound — Pricing', url: 'https://www.tryprofound.com/pricing' };
 const PROFOUND_CHANGE = {
   label: 'eclincher — Profound alternatives after Profound’s pricing change',
@@ -125,89 +132,118 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: 'appear-in-chatgpt',
     published: '2026-11-11',
-    updated: '2026-11-11',
-    sources: [OPENAI_BOTS, OPENAI_SHOPPING, ANTHROPIC_BOTS, GOOGLE_CRAWLERS, SCHEMA_PRODUCT],
+    updated: '2026-12-16',
+    sources: [OPENAI_BOTS, OPENAI_SHOPPING, ANTHROPIC_BOTS, GOOGLE_CRAWLERS, GOOGLE_AI_FEATURES, SCHEMA_PRODUCT],
     ar: {
-      title: 'كيف يظهر متجرك في إجابات ChatGPT؟ الدليل العملي للمتاجر العربية',
+      title: 'كيف يظهر متجرك في ChatGPT؟ 7 خطوات لمتجرك في سلة أو زد أو Shopify (2026)',
       description:
-        'الخطوات التي تجعل ChatGPT قادراً على قراءة متجرك وذكره: السماح لـOAI-SearchBot، وصفحات تُقرأ بلا JavaScript، وبيانات منتج منظّمة، وحضورٌ في الصفحات التي يعتمد عليها.',
+        'كيف تخلّي ChatGPT يقرا متجرك ويذكره: تسمح لـ OAI-SearchBot، وتحط السعر في كود الصفحة، وتضبط بيانات المنتج، وتسأل سؤال عميلك من بلده. سبع خطوات بالترتيب لصاحب متجر يشتغل لحاله.',
       answer:
-        'يظهر متجرك في ChatGPT حين يستطيع زاحف البحث OAI-SearchBot قراءته، وحين تكون صفحات منتجاته واضحةً للآلة (اسم وسعر وتوفّر في بيانات منظّمة)، وحين تذكرك صفحاتٌ أخرى يعتمد عليها ChatGPT في جوابه. لا توجد طريقة مدفوعة للظهور، ولا ضمان؛ لكن هذه الشروط إن غابت فلن يذكرك أبداً.',
+        'متجرك يطلع في ChatGPT إذا قدر زاحف البحث حقه OAI-SearchBot يقرا صفحاتك، وإذا كانت صفحات منتجاتك واضحة للآلة (الاسم والسعر والتوفر في بيانات منظّمة)، وإذا فيه صفحات ثانية يعتمد عليها ChatGPT تذكرك. ما فيه طريقة مدفوعة تضمن لك الظهور، بس إذا غابت هالشروط ما راح يذكرك أبد.',
       blocks: [
-        { kind: 'h2', text: '1. اسمح للزاحف الصحيح: OAI-SearchBot لا GPTBot' },
+        { kind: 'p', text: 'القوائم الطويلة عن الظهور في ChatGPT مكتوبة لشركات عندها فرق كاملة. صاحب المتجر اللي يشتغل لحاله عنده ساعتين في نهاية الأسبوع، وهذي النسخة المختصرة له: سبع خطوات بالترتيب، وكل خطوة تاخذ دقايق.' },
+        { kind: 'h2', text: '1. اسمح لـ OAI-SearchBot في robots.txt، والتدريب قرارك' },
         {
           kind: 'p',
-          text: 'لدى OpenAI زاحفان مختلفان: OAI-SearchBot يقرأ المواقع ليظهرها في بحث ChatGPT، وGPTBot يجمع محتوى لتدريب النماذج. منعُ GPTBot لا يُخفيك من البحث، أمّا منعُ OAI-SearchBot فيُخفيك. افتح ملف robots.txt في متجرك وتأكّد أن OAI-SearchBot غير محظور:',
+          text: 'عند OpenAI زاحفين مختلفين: OAI-SearchBot يقرا المواقع عشان يطلّعها في بحث ChatGPT، وGPTBot يجمع محتوى لتدريب النماذج. متاجر كثيرة نسخت ملف robots.txt يحجب «كل بوتات الذكاء الاصطناعي» عشان تحمي محتواها، فحجبت الاثنين واختفت من بحث ChatGPT بدون ما أحد ينبّهها. لو تبي تمنع التدريب وتبقى ظاهر، هذا الإعداد:',
         },
-        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /' },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /' },
         {
           kind: 'note',
-          text: 'اقرأ الملف المنشور فعلاً — اكتب في المتصفح yourstore.com/robots.txt بنطاق متجرك — لا الملف في إعداداتك: خدمات مثل Cloudflare قد تضيف قواعد تحظر زواحف الذكاء الاصطناعي بزرّ واحد.',
+          text: 'اقرا الملف المنشور فعلاً: اكتب في المتصفح yourstore.com/robots.txt بنطاق متجرك، مو الملف اللي في الإعدادات. خدمات مثل Cloudflare تقدر تضيف قواعد تحجب بوتات الذكاء الاصطناعي بزر واحد.',
         },
-        { kind: 'h2', text: '2. اجعل صفحاتك تُقرأ بلا JavaScript' },
+        { kind: 'link', text: 'كل الزواحف بالتفصيل: OAI-SearchBot وGPTBot وClaudeBot وPerplexityBot', href: '/guides/ai-crawlers-search-vs-training' },
+        { kind: 'h2', text: '2. خلّ السعر والوصف في كود الصفحة، مو بعد JavaScript' },
         {
           kind: 'p',
-          text: 'بعض الزواحف لا تشغّل JavaScript. إن كان اسم المنتج وسعره ووصفه لا يظهرون في HTML الخام للصفحة، فالزاحف يرى صفحة فارغة. افتح «عرض المصدر» في المتصفّح وابحث عن اسم منتجك؛ إن لم تجده، فالمشكلة هنا.',
+          text: 'بعض الزواحف ما تشغّل JavaScript. إذا اسم المنتج وسعره ووصفه ما يطلعون في HTML الخام، الزاحف يشوف صفحة شبه فاضية. افتح صفحة منتج، واضغط «عرض المصدر»، ودوّر على السعر. إذا ما لقيته، المشكلة هنا.',
         },
-        { kind: 'h2', text: '3. بيانات المنتج المنظّمة' },
+        { kind: 'h2', text: '3. بيانات المنتج المنظّمة، وسعرها نفس سعر الصفحة' },
         {
           kind: 'p',
-          text: 'أضف إلى كلّ صفحة منتج بيانات Product وOffer بصيغة Schema.org: الاسم، والعلامة، والسعر، والعملة، والتوفّر. وتأكّد أن السعر في البيانات المنظّمة هو نفسه الظاهر في الصفحة — التناقض يجعل الآلة لا تثق بأيٍّ منهما.',
+          text: 'كل صفحة منتج تحتاج بيانات Product وOffer بصيغة Schema.org: الاسم، والماركة، والسعر، والعملة، والتوفر. وأهم شي إن السعر في البيانات هو نفسه اللي في الصفحة. خلص التخفيض وبقي السعر القديم في البيانات؟ الصفحة تقول شي والبيانات تقول شي ثاني، والآلة ما تثق في أي واحد منهم.',
         },
         {
           kind: 'ul',
           items: [
-            'المنصّات مثل Shopify وسلة وزد تضيف جزءاً من هذه البيانات تلقائياً؛ تحقّق ممّا ينقص.',
-            'لا تضف تقييماتٍ (AggregateRating) إلا إن كانت مراجعات حقيقية.',
+            'المنصات مثل Shopify وسلة وزد تضيف جزء من هالبيانات تلقائي؛ تأكد من الناقص.',
+            'لا تضيف تقييمات (AggregateRating) إلا إذا كانت من مراجعات حقيقية.',
           ],
         },
-        { kind: 'h2', text: '4. ChatGPT Shopping' },
+        { kind: 'h2', text: '4. اسأل ChatGPT سؤال عميلك، بلغته ومن بلده' },
         {
           kind: 'p',
-          text: 'لدى ChatGPT تجربة تسوّق تعرض المنتجات والمتاجر. تشرح OpenAI في صفحة المساعدة كيف تُحسَّن رؤية المتجر فيها، وأنّ منتجات Shopify تصلها عبر كتالوج Shopify، بينما تعتمد المتاجر الأخرى على الزحف أو على ملفّ منتجات. راجع الصفحة الرسمية في المصادر أدناه، فالتفاصيل تتغيّر.',
+          text: 'سؤال «أفضل متجر عبايات في الرياض» بالعربي من السعودية يعطيك جواب غير جواب نفس السؤال بالإنجليزي من أمريكا. تعلّمنا هالشي بنفسنا: أداتنا مرة صنّفت متجر إيطالي على إنه سعودي، فسألت أسئلة غلط في بلد غلط، وصلّحنا الخطأ. السؤال ما يُحسب إلا إذا كان نفس اللي يكتبه عميلك، من المكان اللي هو فيه.',
         },
-        { kind: 'h2', text: '5. كن حاضراً حيث يقرأ ChatGPT' },
+        { kind: 'h2', text: '5. سجّل مين انذكر بدالك' },
         {
           kind: 'p',
-          text: 'حين يجيب ChatGPT عن «أفضل متجر عطور في الكويت» يستند غالباً إلى صفحات أخرى: قوائم «أفضل المتاجر»، ومقالات، ومنتديات. في تقريرنا نعرض هذه المصادر بالاسم لكلّ إجابة، لأن الظهور فيها طريقٌ للظهور في الجواب.',
+          text: 'هذي قائمة منافسينك الحقيقية. كثير مرات ما يكون المتجر اللي تراقبه، بل سوق مثل أمازون ونون، أو مقالة «أفضل 10». ما تقدر تسد فجوة ما تعرف اسمها.',
         },
-        { kind: 'h2', text: '6. قِس، ثم قِس مجدداً' },
+        { kind: 'h2', text: '6. أول فقرة في كل صفحة هي الجواب' },
         {
           kind: 'p',
-          text: 'الإجابات تتغيّر من يوم لآخر. اسأل ChatGPT أسئلة زبونك الحقيقية، وسجّل من ذُكر ومن غاب، وكرّر ذلك أسبوعياً. إجابة واحدة لا تثبت شيئاً؛ الاتجاه عبر الأسابيع هو المؤشّر.',
+          text: 'وش المنتج، ولمين، وبكم، ومتى يوصل. بعدها القصة. ChatGPT ومحركات الإجابة تقتبس فقرات مو صفحات كاملة، فعطها فقرة تستاهل الاقتباس.',
+        },
+        { kind: 'h2', text: '7. خلّ أحد غيرك يذكرك' },
+        {
+          kind: 'p',
+          text: 'لما ChatGPT يجاوب على «أفضل متجر عطور في الكويت»، غالباً يعتمد على صفحات ثانية: قوائم «أفضل المتاجر»، ومقالات، ومنتديات. ابدأ بذكر واحد برا موقعك: موقع تقييمات، أو دليل، أو جواب حقيقي في نقاش في مجالك. إنك تقول عن نفسك إنك الأفضل هذا ادعاء، وإن غيرك يقولها هذي إشارة.',
+        },
+        { kind: 'h2', text: 'ChatGPT Shopping: كيف توصل منتجاتك' },
+        {
+          kind: 'p',
+          text: 'في ChatGPT تجربة تسوّق تعرض المنتجات والمتاجر. OpenAI تشرح في صفحة المساعدة كيف تحسّن ظهور متجرك فيها، وإن منتجات Shopify توصلها عن طريق كتالوج Shopify، والمتاجر الثانية تعتمد على الزحف أو على ملف منتجات. راجع الصفحة الرسمية في المصادر تحت، لأن التفاصيل تتغيّر.',
+        },
+        { kind: 'h2', text: 'وش تأجّله الحين' },
+        {
+          kind: 'ul',
+          items: [
+            'مقارنة أجوبة واجهات API مع التطبيقات: مفيدة، بس مو مستعجلة لمتجر.',
+            'ملف llms.txt والبيانات الإضافية: تجربة مو أساس. نقول هالكلام وإحنا نقدّم أداة مجانية لـ llms.txt.',
+            'التوثيق والأكواد للوكلاء: هذا للشركات التقنية مو للمتاجر.',
+            'قياس حصتك في عشرات الأسئلة: ابدأ بثلاث أسئلة تراهن عليها.',
+          ],
+        },
+        { kind: 'h2', text: 'وبعدها: نفس الأسئلة كل أسبوع' },
+        {
+          kind: 'p',
+          text: 'الأجوبة تتغيّر من أسبوع لأسبوع، وفحص واحد ما يقول لك شي كثير. نفس الثلاث أسئلة كل أسبوع تقول لك إذا تحسيناتك نفعت أو لا.',
         },
         {
           kind: 'note',
-          text: 'وكيل تشيك يفعل هذا كلّه: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك، ويعرض الإجابة حرفياً، ومن ذُكر بدلاً منك، ويفحص robots.txt والبيانات المنظّمة، ويعطيك الإصلاح. الفحص الأول مجاني.',
+          text: 'وكيل تشيك يسوّي هذا كله عنك: يسأل ChatGPT وGoogle AI Mode أسئلة عميلك من بلده وبلغته، ويعرض لك الجواب حرفياً ومين انذكر بدالك، ويفحص robots.txt والبيانات المنظّمة، ويعطيك الحل. أول فحص مجاني.',
         },
       ],
     },
     en: {
-      title: 'How to rank in ChatGPT: get your store into its answers (practical guide)',
+      title: 'How to rank in ChatGPT: a 7-step checklist to get your store into its answers (2026)',
       description:
-        'What makes ChatGPT able to read and name your store: allowing OAI-SearchBot, pages readable without JavaScript, structured product data, and presence on the pages it relies on.',
+        'How to get ChatGPT to read and name your store: allow OAI-SearchBot, put the price in the page’s HTML, fix your product data, and ask your customer’s question from their country. Seven steps in order, for a store owner working alone.',
       answer:
         'Your store can appear in ChatGPT when its search crawler, OAI-SearchBot, can read it, when your product pages are clear to machines (name, price and availability in structured data), and when other pages ChatGPT relies on mention you. There is no paid route and no guarantee — but without these conditions, it will never name you.',
       blocks: [
-        { kind: 'h2', text: '1. Allow the right crawler: OAI-SearchBot, not GPTBot' },
+        { kind: 'p', text: 'Long checklists for showing up in ChatGPT are written for companies with whole teams. A store owner working alone has two hours at the weekend. This is the short version: seven steps, in order, each a few minutes.' },
+        { kind: 'h2', text: '1. Allow OAI-SearchBot in robots.txt; training is your call' },
         {
           kind: 'p',
-          text: 'OpenAI runs two different crawlers: OAI-SearchBot reads sites to surface them in ChatGPT search, and GPTBot collects content for model training. Blocking GPTBot does not hide you from search; blocking OAI-SearchBot does. Open your robots.txt and make sure OAI-SearchBot is not blocked:',
+          text: 'OpenAI runs two different crawlers: OAI-SearchBot reads sites to surface them in ChatGPT search, and GPTBot collects content for model training. Many stores copied a robots.txt that blocks “all AI bots” to protect their content, blocked both, and disappeared from ChatGPT search with no warning. To opt out of training and stay visible:',
         },
-        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /' },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /' },
         {
           kind: 'note',
           text: 'Read the live file at https://yourstore/robots.txt, not the one in your settings: services such as Cloudflare can add rules that block AI crawlers with a single toggle.',
         },
-        { kind: 'h2', text: '2. Make pages readable without JavaScript' },
+        { kind: 'link', text: 'Every AI crawler explained: OAI-SearchBot, GPTBot, ClaudeBot, PerplexityBot', href: '/en/guides/ai-crawlers-search-vs-training' },
+        { kind: 'h2', text: '2. Put the price and description in the HTML, not only after JavaScript' },
         {
           kind: 'p',
-          text: 'Some crawlers do not run JavaScript. If your product name, price and description are not in the page’s raw HTML, the crawler sees an empty page. Open “view source” and search for your product name; if it is missing, that is the problem.',
+          text: 'Some crawlers do not run JavaScript. If your product name, price and description are not in the page’s raw HTML, the crawler sees an almost empty page. Open a product page, view the source and search for your price. If it is missing, that is the problem.',
         },
-        { kind: 'h2', text: '3. Structured product data' },
+        { kind: 'h2', text: '3. Structured product data, with a price that matches the page' },
         {
           kind: 'p',
-          text: 'Add Schema.org Product and Offer data to every product page: name, brand, price, currency and availability. Make sure the structured price matches the visible one — a mismatch makes machines trust neither.',
+          text: 'Every product page needs Schema.org Product and Offer data: name, brand, price, currency and availability. Above all, the structured price must match the visible one. The sale ended and the data still carries the old price? The page says one thing and the data another, and machines trust neither.',
         },
         {
           kind: 'ul',
@@ -216,24 +252,49 @@ export const GUIDES: readonly Guide[] = [
             'Do not add ratings (AggregateRating) unless they come from real reviews.',
           ],
         },
-        { kind: 'h2', text: '4. ChatGPT shopping' },
+        { kind: 'h2', text: '4. Ask ChatGPT your customer’s question, in their language, from their country' },
+        {
+          kind: 'p',
+          text: '“Best abaya store in Riyadh” asked in Arabic from Saudi Arabia returns a different answer from the same question in English from the US. We learned this ourselves: our tool once profiled an Italian store as a Saudi one and asked the wrong questions in the wrong country, and we fixed it. A question only counts if it is what your customer actually types, where they actually are.',
+        },
+        { kind: 'h2', text: '5. Write down who was named instead of you' },
+        {
+          kind: 'p',
+          text: 'This is your real competitor list. Often it is not the store you watch, but a marketplace like Amazon, or a “best 10” article. You cannot close a gap you have not named.',
+        },
+        { kind: 'h2', text: '6. The first paragraph of every page is the answer' },
+        {
+          kind: 'p',
+          text: 'What it is, who it is for, the price, when it arrives. Then the story. ChatGPT and other answer engines quote paragraphs, not whole pages, so give them one worth quoting.',
+        },
+        { kind: 'h2', text: '7. Get someone else to mention you' },
+        {
+          kind: 'p',
+          text: 'When ChatGPT answers “best perfume store in Kuwait”, it often relies on other pages: “best of” lists, articles, forums. Start with one mention outside your own site: a review site, a directory, or a real answer in a discussion in your niche. Your site saying you are the best is a claim; someone else saying it is a signal.',
+        },
+        { kind: 'h2', text: 'ChatGPT shopping: how your products get there' },
         {
           kind: 'p',
           text: 'ChatGPT has a shopping experience that shows products and stores. OpenAI’s help page explains how to improve a store’s visibility there, and that Shopify products reach it through the Shopify Catalog while other stores rely on crawling or a product feed. Check the official page in the sources below — the details change.',
         },
-        { kind: 'h2', text: '5. Be present where ChatGPT reads' },
+        { kind: 'h2', text: 'What to skip for now' },
         {
-          kind: 'p',
-          text: 'When ChatGPT answers “best perfume store in Kuwait”, it often relies on other pages: “best of” lists, articles, forums. Our report names these sources for every answer, because being on them is a route into the answer.',
+          kind: 'ul',
+          items: [
+            'Comparing API answers with the consumer apps: useful, not urgent for a store.',
+            'llms.txt and extra schema: an experiment, not a foundation. We say this while offering a free llms.txt tool.',
+            'Docs and code samples for agents: that is for software companies, not shops.',
+            'Share of voice across dozens of prompts: start with three questions you would bet on.',
+          ],
         },
-        { kind: 'h2', text: '6. Measure, then measure again' },
+        { kind: 'h2', text: 'Then: the same questions every week' },
         {
           kind: 'p',
-          text: 'Answers change from day to day. Ask ChatGPT your customers’ real questions, log who was named and who was not, and repeat weekly. One answer proves nothing; the trend across weeks is the signal.',
+          text: 'Answers change from week to week, and a single check says little. The same three questions every week tell you whether your fixes worked.',
         },
         {
           kind: 'note',
-          text: 'AITCHEK does all of this: it asks ChatGPT and Google AI Mode your customers’ questions, shows the answer verbatim and who was named instead of you, checks robots.txt and structured data, and gives you the fix. The first scan is free.',
+          text: 'AITCHEK does all of this for you: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer verbatim and who was named instead of you, checks robots.txt and structured data, and gives you the fix. The first scan is free.',
         },
       ],
     },
@@ -241,77 +302,144 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: 'ai-crawlers-search-vs-training',
     published: '2026-11-11',
-    updated: '2026-11-11',
-    sources: [OPENAI_BOTS, ANTHROPIC_BOTS, GOOGLE_CRAWLERS],
+    updated: '2026-12-16',
+    cta: 'crawler-tool',
+    sources: [OPENAI_BOTS, ANTHROPIC_BOTS, PERPLEXITY_BOTS, GOOGLE_CRAWLERS],
     ar: {
-      title: 'OAI-SearchBot أم GPTBot؟ أيّ زواحف الذكاء الاصطناعي تقرّر ظهور متجرك',
+      title: 'OAI-SearchBot أو GPTBot؟ دليل زواحف الذكاء الاصطناعي كامل: وش تسمح له في robots.txt (2026)',
       description:
-        'الفرق بين زواحف البحث المباشر وزواحف التدريب عند OpenAI وAnthropic وGoogle، وما الذي تمنعه أو تسمح به في robots.txt دون أن تختفي من الإجابات.',
+        'كل زواحف الذكاء الاصطناعي في صفحة وحدة: ما هو OAI-SearchBot وGPTBot وChatGPT-User وClaudeBot وPerplexityBot وGoogle-Extended، أيها للبحث وأيها للتدريب، وكيف تضبط robots.txt عشان متجرك يطلع في ChatGPT وGoogle.',
       answer:
-        'زواحف البحث المباشر هي التي تقرّر ظهورك في الإجابات: OAI-SearchBot عند ChatGPT، وClaude-SearchBot عند Claude، وGooglebot عند Google (ومنه AI Overviews وAI Mode)، وBingbot عند Copilot. أمّا GPTBot وClaudeBot وGoogle-Extended فللتدريب؛ منعها يمنع استعمال محتواك في التدريب، ولا يُخفيك من البحث.',
+        'زواحف البحث هي اللي تقرّر إذا متجرك يطلع في الإجابات أو لا: OAI-SearchBot حق ChatGPT، وClaude-SearchBot حق Claude، وPerplexityBot حق Perplexity، وGooglebot حق Google (ومنه AI Overviews وAI Mode)، وBingbot اللي يعتمد عليه Copilot. أما GPTBot وClaudeBot وGoogle-Extended فللتدريب: لو منعتها ما يختفي متجرك من البحث، بس محتواك ما ينستخدم في تدريب النماذج.',
       blocks: [
-        { kind: 'h2', text: 'الجدول المختصر' },
+        { kind: 'h2', text: 'جدول زواحف الذكاء الاصطناعي: بحث أو تدريب' },
         {
           kind: 'ul',
           items: [
-            'OpenAI — OAI-SearchBot: البحث في ChatGPT · GPTBot: التدريب · ChatGPT-User: صفحات يفتحها ChatGPT بطلب مستخدم.',
-            'Anthropic — Claude-SearchBot: البحث في Claude · ClaudeBot: التدريب · Claude-User: صفحات يفتحها Claude بطلب مستخدم.',
-            'Google — Googlebot: البحث وإجاباته الذكية · Google-Extended: يتحكّم في استعمال المحتوى لنماذج Gemini، ولا يؤثّر في الظهور في بحث Google.',
-            'Microsoft — Bingbot: بحث Bing، وعليه يعتمد Copilot.',
+            'OpenAI: OAI-SearchBot للبحث في ChatGPT · GPTBot للتدريب · ChatGPT-User يفتح صفحة لما يطلبها مستخدم.',
+            'Anthropic: Claude-SearchBot للبحث في Claude · ClaudeBot للتدريب · Claude-User يفتح صفحة لما يطلبها مستخدم.',
+            'Perplexity: PerplexityBot للبحث · Perplexity-User يفتح صفحة لما يسأل المستخدم.',
+            'Google: Googlebot للبحث وإجاباته الذكية · Google-Extended رمز يتحكّم في استخدام محتواك لنماذج Gemini، وما يأثر على ظهورك في بحث Google.',
+            'Microsoft: Bingbot لبحث Bing، وعليه يعتمد Copilot.',
           ],
         },
-        { kind: 'h2', text: 'الخطأ الشائع' },
+        { kind: 'h2', text: 'الغلطة اللي تخفي متاجر كثيرة' },
         {
           kind: 'p',
-          text: 'كثير من المتاجر، وبعض الأدوات، تعدّ GPTBot «زاحف ChatGPT» وتحكم على الظهور به. لكن توثيق OpenAI يفصل بينهما: OAI-SearchBot للبحث، وGPTBot للتدريب. فمتجرٌ يمنع GPTBot وحده لم يختفِ من بحث ChatGPT، ومتجرٌ يسمح لـGPTBot ويمنع OAI-SearchBot اختفى منه.',
+          text: 'متاجر كثيرة، وحتى بعض الأدوات، تحسب GPTBot هو «زاحف ChatGPT» وتحكم على الظهور منه. بس توثيق OpenAI يفصل بينهم: OAI-SearchBot للبحث، وGPTBot للتدريب. يعني المتجر اللي يمنع GPTBot بس ما اختفى من بحث ChatGPT، والمتجر اللي يسمح لـ GPTBot ويمنع OAI-SearchBot هو اللي اختفى. والغلطة الثانية قاعدة User-agent: * تحجب الكل، فتشمل زواحف البحث والتدريب مع بعض.',
         },
-        { kind: 'h2', text: 'إعداد robots.txt المقترح لمتجر يريد الظهور' },
+        { kind: 'h2', text: 'ما هو OAI-SearchBot؟ زاحف بحث ChatGPT' },
+        {
+          kind: 'p',
+          text: 'حسب توثيق OpenAI، OAI-SearchBot يقرا المواقع عشان تطلع في بحث ChatGPT. لما عميلك يسأل ChatGPT عن منتج ويدوّر ChatGPT في الويب، يعتمد على اللي قراه هالزاحف، والمواقع اللي تحجبه ما تنعرض في الإجابات. وما ينستخدم لتدريب النماذج. السماح له سطرين:',
+        },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /' },
+        { kind: 'h2', text: 'ما هو GPTBot؟ وهل منعه يخفيك من ChatGPT؟' },
+        {
+          kind: 'p',
+          text: 'GPTBot هو الزاحف اللي تجمع فيه OpenAI محتوى ممكن ينستخدم في تدريب نماذجها. منعه يعني إنك ما تبي محتواك يدخل في التدريب، وما يخفيك من بحث ChatGPT دام OAI-SearchBot مسموح. السماح له أو منعه قرارك، وما يأثر على ظهورك. لو تبي تمنع التدريب وتبقى ظاهر:',
+        },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /' },
+        { kind: 'h2', text: 'ما هو ChatGPT-User؟ وليش يزور متجرك' },
+        {
+          kind: 'p',
+          text: 'ChatGPT-User مو زاحف آلي: يفتح صفحة معيّنة لما مستخدم يطلب من ChatGPT هالشي في المحادثة، أو لما GPT مخصص يشتغل له. توثيق OpenAI يقول إن زياراته يبدأها المستخدم، فممكن قواعد robots.txt ما تنطبق عليها. وإذا شفته في سجلات متجرك، غالباً معناه إن أحد سأل ChatGPT عنك أو عن منتجك. خلّ السعر والتوفر واضحين في الصفحة عشان اللي يقوله ChatGPT عنك يكون صح.',
+        },
+        { kind: 'h2', text: 'ما هو ClaudeBot؟ والفرق بينه وبين Claude-SearchBot وClaude-User' },
+        {
+          kind: 'p',
+          text: 'عند Anthropic ثلاث زواحف: ClaudeBot يجمع بيانات ممكن تنستخدم في تدريب نماذج Claude، وClaude-SearchBot للبحث، ومنعه ممكن يقلل ظهورك في نتائج بحث Claude، وClaude-User لطلبات المستخدمين. توثيق Anthropic يقول إن زواحفها تحترم robots.txt، فلو تبي تمنع التدريب وتبقى ظاهر، امنع ClaudeBot وخلّ Claude-SearchBot مسموح.',
+        },
+        { kind: 'h2', text: 'ما هو PerplexityBot؟' },
+        {
+          kind: 'p',
+          text: 'PerplexityBot هو زاحف البحث عند Perplexity: يقرا المواقع عشان يعرضها ويحط روابطها في نتائج البحث. وPerplexity تقول إنه ما ينستخدم لتدريب نماذج الذكاء الاصطناعي. يعني منعه ما يحمي محتواك من التدريب، بس يخفيك من إجابات Perplexity، وما لك أي مكسب.',
+        },
+        { kind: 'h2', text: 'ما هو Google-Extended؟ وهل منعه يخفيك من Google؟' },
+        {
+          kind: 'p',
+          text: 'Google-Extended مو زاحف مستقل، بل رمز تكتبه في robots.txt تقرّر فيه إذا محتواك ينستخدم لنماذج Gemini. الزحف نفسه يصير بزواحف Google العادية، وحسب Google هالرمز ما يأثر على ظهور موقعك ولا ترتيبه في البحث. وانتبه: لا تمنع Googlebot بداله، لأن Googlebot هو اللي يطلّعك في بحث Google وفي AI Overviews وAI Mode.',
+        },
+        { kind: 'h2', text: 'ملف robots.txt المقترح لمتجر يبي يطلع في ChatGPT وGoogle' },
         {
           kind: 'code',
           text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Bingbot\nAllow: /',
         },
         {
           kind: 'p',
-          text: 'أمّا زواحف التدريب فقرارك: السماح لها لا يضرّ الظهور، ومنعها لا يُخفيك. لا تمنع صفحات المنتجات أو التصنيفات عن زواحف البحث، واحصر المنع في صفحات مثل السلّة والحساب والدفع.',
+          text: 'زواحف التدريب قرارك: السماح لها ما يضر ظهورك، ومنعها ما يخفيك. لا تحجب صفحات المنتجات والتصنيفات عن زواحف البحث، وخلّ الحجب على صفحات مثل السلة والحساب والدفع.',
         },
-        { kind: 'h2', text: 'كيف تتأكّد' },
+        { kind: 'h2', text: 'كيف تتأكد إن متجرك مو حاجب زواحف البحث' },
         {
           kind: 'ol',
           items: [
-            'افتح yourstore.com/robots.txt (بنطاق متجرك) كما هو منشور، لا كما في الإعدادات.',
-            'ابحث عن مجموعة User-agent: * وعن أيّ مجموعة باسم زاحف بحث، وتأكّد أن Disallow: / غير موجود فيها.',
-            'إن كنت تستعمل Cloudflare، تأكّد أن خيارات حظر بوتات الذكاء الاصطناعي لا تشمل زواحف البحث.',
+            'افتح yourstore.com/robots.txt بنطاق متجرك، المنشور فعلاً مو اللي في الإعدادات.',
+            'دوّر على مجموعة باسم الزاحف؛ إذا ما فيه، الحكم لمجموعة User-agent: *. وتأكد إن Disallow: / مو موجودة في المجموعة اللي تنطبق عليه.',
+            'إذا تستخدم Cloudflare، راجع خيارات حجب بوتات الذكاء الاصطناعي: ممكن تحجب زواحف البحث مع زواحف التدريب.',
           ],
         },
         {
           kind: 'note',
-          text: 'وكيل تشيك يقرأ robots.txt بالمجموعات وفق المعيار RFC 9309، ويفصل في تقريره بين زواحف البحث المباشر وزواحف التدريب، فلا يُقال لك إنك محجوب عن ChatGPT وأنت لم تمنع إلا التدريب.',
+          text: 'أو اكتب نطاق متجرك في فاحص الزواحف المجاني تحت: يقرا robots.txt المنشور بالمجموعات حسب معيار RFC 9309، ويقول لك في ثواني أي زواحف البحث وأي زواحف التدريب مسموحة أو محجوبة.',
         },
       ],
     },
     en: {
-      title: 'OAI-SearchBot or GPTBot? Which AI crawlers decide whether your store appears',
+      title: 'OAI-SearchBot vs GPTBot: every AI crawler explained, and which to allow in robots.txt (2026)',
       description:
-        'The difference between live-search and training crawlers at OpenAI, Anthropic and Google, and what you can block in robots.txt without disappearing from AI answers.',
+        'Every AI crawler on one page: what OAI-SearchBot, GPTBot, ChatGPT-User, ClaudeBot, PerplexityBot and Google-Extended are, which are for search and which for training, and how to set robots.txt so your store appears in ChatGPT and Google.',
       answer:
-        'Live-search crawlers decide whether you appear in answers: OAI-SearchBot for ChatGPT, Claude-SearchBot for Claude, Googlebot for Google (including AI Overviews and AI Mode), and Bingbot for Copilot. GPTBot, ClaudeBot and Google-Extended are about training: blocking them stops your content being used for training, and does not hide you from search.',
+        'Live-search crawlers decide whether you appear in answers: OAI-SearchBot for ChatGPT, Claude-SearchBot for Claude, PerplexityBot for Perplexity, Googlebot for Google (including AI Overviews and AI Mode), and Bingbot, which Copilot relies on. GPTBot, ClaudeBot and Google-Extended are about training: blocking them stops your content being used for training, and does not hide you from search.',
       blocks: [
-        { kind: 'h2', text: 'The short table' },
+        { kind: 'h2', text: 'AI crawlers at a glance: search or training' },
         {
           kind: 'ul',
           items: [
-            'OpenAI — OAI-SearchBot: ChatGPT search · GPTBot: training · ChatGPT-User: pages ChatGPT opens at a user’s request.',
-            'Anthropic — Claude-SearchBot: Claude search · ClaudeBot: training · Claude-User: pages Claude opens at a user’s request.',
-            'Google — Googlebot: Search and its AI answers · Google-Extended: controls use of content for Gemini models, and does not affect appearing in Google Search.',
-            'Microsoft — Bingbot: Bing search, which Copilot relies on.',
+            'OpenAI: OAI-SearchBot for ChatGPT search · GPTBot for training · ChatGPT-User opens a page when a user asks.',
+            'Anthropic: Claude-SearchBot for Claude search · ClaudeBot for training · Claude-User opens a page when a user asks.',
+            'Perplexity: PerplexityBot for search · Perplexity-User fetches a page when a user asks a question.',
+            'Google: Googlebot for Search and its AI answers · Google-Extended is a token that controls use of your content for Gemini models, and does not affect appearing in Google Search.',
+            'Microsoft: Bingbot for Bing search, which Copilot relies on.',
           ],
         },
-        { kind: 'h2', text: 'The common mistake' },
+        { kind: 'h2', text: 'The mistake that hides many stores' },
         {
           kind: 'p',
-          text: 'Many stores, and some tools, treat GPTBot as “the ChatGPT crawler” and judge visibility by it. OpenAI’s documentation separates them: OAI-SearchBot for search, GPTBot for training. A store that blocks only GPTBot has not disappeared from ChatGPT search; a store that allows GPTBot but blocks OAI-SearchBot has.',
+          text: 'Many stores, and some tools, treat GPTBot as “the ChatGPT crawler” and judge visibility by it. OpenAI’s documentation separates them: OAI-SearchBot for search, GPTBot for training. A store that blocks only GPTBot has not disappeared from ChatGPT search; a store that allows GPTBot but blocks OAI-SearchBot has. The second mistake is a User-agent: * rule that disallows everything, which covers search and training crawlers at once.',
         },
-        { kind: 'h2', text: 'A suggested robots.txt for a store that wants to appear' },
+        { kind: 'h2', text: 'What is OAI-SearchBot? ChatGPT’s search crawler' },
+        {
+          kind: 'p',
+          text: 'According to OpenAI’s crawler documentation, OAI-SearchBot reads websites so they can be surfaced in ChatGPT search. When a shopper asks ChatGPT about a product and ChatGPT searches the web, it relies on what this crawler has read, and sites that block it are not shown in its answers. It is not used for training. Allowing it takes two lines:',
+        },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /' },
+        { kind: 'h2', text: 'What is GPTBot? Does blocking it hide you from ChatGPT?' },
+        {
+          kind: 'p',
+          text: 'GPTBot is the crawler OpenAI uses to collect content that may be used to train its models. Blocking it says you do not want your content used that way; it does not hide you from ChatGPT search as long as OAI-SearchBot is allowed. Allowing or blocking it is your call, and it does not affect visibility. To opt out of training and stay visible:',
+        },
+        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /' },
+        { kind: 'h2', text: 'What is ChatGPT-User? Why it visits your store' },
+        {
+          kind: 'p',
+          text: 'ChatGPT-User is not an automatic crawler: it opens a specific page when a user asks ChatGPT to during a conversation, or when a custom GPT acts for them. OpenAI’s documentation notes these visits are user-initiated, so robots.txt rules may not apply to them. If you see it in your logs, it usually means someone asked ChatGPT about you or your product. Keep price and availability clear on the page, so what ChatGPT says about you is accurate.',
+        },
+        { kind: 'h2', text: 'What is ClaudeBot? ClaudeBot vs Claude-SearchBot vs Claude-User' },
+        {
+          kind: 'p',
+          text: 'Anthropic runs three agents: ClaudeBot collects web data that may be used to train Claude models; Claude-SearchBot is for search, and blocking it may reduce your visibility in Claude’s search results; Claude-User serves user requests. Anthropic’s documentation says its crawlers respect robots.txt, so to opt out of training and stay visible, block ClaudeBot and leave Claude-SearchBot allowed.',
+        },
+        { kind: 'h2', text: 'What is PerplexityBot?' },
+        {
+          kind: 'p',
+          text: 'PerplexityBot is Perplexity’s search crawler: it reads sites to surface and link them in its search results. Perplexity says it is not used to train AI models. So blocking it does not protect your content from training; it only hides you from Perplexity’s answers, with nothing gained in return.',
+        },
+        { kind: 'h2', text: 'What is Google-Extended? Does blocking it hide you from Google?' },
+        {
+          kind: 'p',
+          text: 'Google-Extended is not a separate crawler but a token you write in robots.txt to decide whether your content may be used for Gemini models. Crawling is done by Google’s usual crawlers, and according to Google the token does not affect your site’s inclusion or ranking in Search. Do not block Googlebot instead: Googlebot is what shows you in Google Search, AI Overviews and AI Mode.',
+        },
+        { kind: 'h2', text: 'A suggested robots.txt for a store that wants to appear in ChatGPT and Google' },
         {
           kind: 'code',
           text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Bingbot\nAllow: /',
@@ -320,131 +448,18 @@ export const GUIDES: readonly Guide[] = [
           kind: 'p',
           text: 'Training crawlers are your call: allowing them does not hurt visibility, and blocking them does not hide you. Never block product or category pages from search crawlers; limit blocks to pages like cart, account and checkout.',
         },
-        { kind: 'h2', text: 'How to check' },
+        { kind: 'h2', text: 'How to check your store does not block search crawlers' },
         {
           kind: 'ol',
           items: [
             'Open https://yourstore/robots.txt as it is published, not as it appears in your settings.',
-            'Find the User-agent: * group and any group naming a search crawler, and make sure Disallow: / is not in it.',
-            'If you use Cloudflare, make sure its AI-bot blocking options do not include search crawlers.',
-          ],
-        },
-        {
-          kind: 'note',
-          text: 'AITCHEK parses robots.txt by groups following RFC 9309, and separates live-search crawlers from training crawlers in its report — so you are never told you are blocked from ChatGPT when you only blocked training.',
-        },
-      ],
-    },
-  },
-  {
-    slug: 'what-is-oai-searchbot',
-    published: '2026-11-27',
-    updated: '2026-11-27',
-    cta: 'crawler-tool',
-    sources: [OPENAI_BOTS, OPENAI_SHOPPING],
-    ar: {
-      title: 'ما هو OAI-SearchBot؟ زاحف بحث ChatGPT، وهل تسمح له في متجرك',
-      description:
-        'OAI-SearchBot هو الزاحف الذي يقرأ به ChatGPT المواقع ليظهرها في إجابات البحث. الفرق بينه وبين GPTBot وChatGPT-User، وكيف تسمح له في robots.txt، وكيف تتأكّد أن متجرك لا يحظره.',
-      answer:
-        'OAI-SearchBot هو الزاحف الذي تستعمله OpenAI لاكتشاف المواقع وقراءتها حتى تظهر في إجابات البحث في ChatGPT. ولا يُستعمل لتدريب النماذج — ذاك GPTBot. إن حظره ملف robots.txt في متجرك، فلن يستطيع بحث ChatGPT عرض صفحاتك في إجاباته. والسماح له سطران: User-agent: OAI-SearchBot ثم Allow: /.',
-      blocks: [
-        { kind: 'h2', text: 'ماذا يفعل OAI-SearchBot' },
-        {
-          kind: 'p',
-          text: 'حسب توثيق OpenAI لزواحفها، يقرأ OAI-SearchBot المواقع لتظهر في ميزات البحث في ChatGPT. فحين يسأل زبونٌ ChatGPT عن منتج ويبحث ChatGPT في الويب، يعتمد على ما قرأه هذا الزاحف. والمواقع التي تمنعه لا تُعرض في إجابات البحث.',
-        },
-        { kind: 'h2', text: 'OAI-SearchBot وGPTBot وChatGPT-User: ثلاثة زواحف لثلاثة أغراض' },
-        {
-          kind: 'ul',
-          items: [
-            'OAI-SearchBot — البحث في ChatGPT. هو ما يقرّر ظهورك في الإجابات.',
-            'GPTBot — جمع محتوى لتدريب نماذج OpenAI. منعه لا يُخفيك من بحث ChatGPT.',
-            'ChatGPT-User — يفتح صفحةً بعينها حين يطلب مستخدمٌ من ChatGPT ذلك أثناء المحادثة، لا زحفاً آلياً.',
-          ],
-        },
-        {
-          kind: 'p',
-          text: 'الخلط بين الأوّل والثاني أكثر خطأٍ نراه: متجرٌ يمنع GPTBot يظنّ أنه اختفى من ChatGPT ولم يختفِ، ومتجرٌ يسمح لـGPTBot ويمنع OAI-SearchBot يظنّ أنه ظاهر وهو محجوب عن البحث.',
-        },
-        { kind: 'h2', text: 'كيف تسمح له' },
-        { kind: 'p', text: 'أضف هذه المجموعة إلى ملف robots.txt في جذر متجرك:' },
-        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /' },
-        {
-          kind: 'p',
-          text: 'وإن أردت منع التدريب مع البقاء ظاهراً في البحث، فامنع GPTBot وحده واترك OAI-SearchBot مسموحاً:',
-        },
-        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /' },
-        { kind: 'h2', text: 'كيف تتأكّد أن متجرك لا يحظره' },
-        {
-          kind: 'ol',
-          items: [
-            'افتح yourstore.com/robots.txt بنطاق متجرك، كما هو منشور لا كما في إعداداتك.',
-            'ابحث عن مجموعة باسم OAI-SearchBot؛ فإن لم توجد فالحكم لمجموعة User-agent: *. وتأكّد أن Disallow: / ليست في المجموعة التي تنطبق عليه.',
-            'إن كنت تستعمل Cloudflare، راجع خيارات حظر بوتات الذكاء الاصطناعي: قد تحظر زواحف البحث مع زواحف التدريب.',
-          ],
-        },
-        {
-          kind: 'note',
-          text: 'أو اكتب نطاق متجرك في فاحص الزواحف المجاني أسفل هذه الصفحة: يقرأ robots.txt المنشور بالمجموعات، ويقول لك في ثوانٍ هل OAI-SearchBot مسموح أم محظور.',
-        },
-        { kind: 'h2', text: 'هل السماح له يضمن ظهورك؟' },
-        {
-          kind: 'p',
-          text: 'لا. السماح شرطٌ لا ضمان: بعده يحتاج ChatGPT أن يفهم صفحاتك (محتوى يُقرأ بلا JavaScript، وبيانات منتج منظّمة) وأن يجد ما يجعلك جواباً مناسباً. لكن إن كان محظوراً، فلن يذكرك بحث ChatGPT مهما كان متجرك جيداً.',
-        },
-      ],
-    },
-    en: {
-      title: 'What is OAI-SearchBot? ChatGPT’s search crawler, explained for store owners',
-      description:
-        'OAI-SearchBot is the crawler ChatGPT uses to read websites so they can appear in search answers. How it differs from GPTBot and ChatGPT-User, how to allow it in robots.txt, and how to check your store does not block it.',
-      answer:
-        'OAI-SearchBot is the crawler OpenAI uses to discover and read websites so they can appear in ChatGPT search answers. It is not used to train OpenAI’s models — that is GPTBot. If your store’s robots.txt blocks OAI-SearchBot, ChatGPT search cannot show your pages in its answers. Allowing it takes two lines: User-agent: OAI-SearchBot, then Allow: /.',
-      blocks: [
-        { kind: 'h2', text: 'What OAI-SearchBot does' },
-        {
-          kind: 'p',
-          text: 'According to OpenAI’s crawler documentation, OAI-SearchBot reads websites so they can be surfaced in ChatGPT’s search features. When a shopper asks ChatGPT about a product and ChatGPT searches the web, it relies on what this crawler has read. Sites that block it are not shown in search answers.',
-        },
-        { kind: 'h2', text: 'OAI-SearchBot vs GPTBot vs ChatGPT-User' },
-        {
-          kind: 'ul',
-          items: [
-            'OAI-SearchBot — ChatGPT search. This is the one that decides whether you appear in answers.',
-            'GPTBot — collects content to train OpenAI’s models. Blocking it does not hide you from ChatGPT search.',
-            'ChatGPT-User — opens a specific page when a user asks ChatGPT to during a conversation; it is not automatic crawling.',
-          ],
-        },
-        {
-          kind: 'p',
-          text: 'Mixing up the first two is the most common mistake we see: a store that blocks GPTBot thinks it has vanished from ChatGPT and has not, while a store that allows GPTBot but blocks OAI-SearchBot thinks it is visible and is in fact hidden from search.',
-        },
-        { kind: 'h2', text: 'How to allow it' },
-        { kind: 'p', text: 'Add this group to the robots.txt file at the root of your store:' },
-        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /' },
-        {
-          kind: 'p',
-          text: 'If you want to opt out of training but stay visible in search, block GPTBot alone and leave OAI-SearchBot allowed:',
-        },
-        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /' },
-        { kind: 'h2', text: 'How to check your store does not block it' },
-        {
-          kind: 'ol',
-          items: [
-            'Open https://yourstore/robots.txt as it is published, not as it appears in your settings.',
-            'Look for a group named OAI-SearchBot; if there is none, the User-agent: * group applies. Make sure Disallow: / is not in the group that applies to it.',
+            'Look for a group naming the crawler; if there is none, the User-agent: * group applies. Make sure Disallow: / is not in the group that applies to it.',
             'If you use Cloudflare, review its AI-bot blocking options: they can block search crawlers along with training crawlers.',
           ],
         },
         {
           kind: 'note',
-          text: 'Or type your store’s domain into the free crawler checker below: it reads your published robots.txt by groups and tells you in seconds whether OAI-SearchBot is allowed or blocked.',
-        },
-        { kind: 'h2', text: 'Does allowing it guarantee you appear?' },
-        {
-          kind: 'p',
-          text: 'No. Allowing it is a requirement, not a guarantee: ChatGPT still needs to understand your pages (content readable without JavaScript, structured product data) and find a reason to make you the answer. But if it is blocked, ChatGPT search will not name you, however good your store is.',
+          text: 'Or type your store’s domain into the free crawler checker below: it reads your published robots.txt by groups following RFC 9309, and tells you in seconds which search and training crawlers are allowed or blocked.',
         },
       ],
     },
@@ -452,8 +467,8 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: 'agentic-commerce',
     published: '2026-11-28',
-    updated: '2026-11-28',
-    sources: [OPENAI_INSTANT, STRIPE_ACP, GOOGLE_UCP, GOOGLE_AP2, SHOPIFY_AGENTIC],
+    updated: '2026-12-16',
+    sources: [OPENAI_INSTANT, STRIPE_ACP, GOOGLE_UCP, GOOGLE_AP2, SHOPIFY_AGENTIC, TC_INSTANT_CHECKOUT, SEL_UCP_SHOPIFY],
     ar: {
       title: 'ما هي التجارة بالوكلاء (Agentic Commerce)؟ ACP وUCP وAP2 للمتاجر (2026)',
       description:
@@ -470,7 +485,15 @@ export const GUIDES: readonly Guide[] = [
             'AP2 (Agent Payments Protocol) — من Google في سبتمبر 2025: «تفويضات» موقّعة رقمياً تثبت ما أذن به المستخدم للوكيل أن يشتريه، ليُحاسَب كلّ طرف على ما فعل.',
           ],
         },
-        { kind: 'note', text: 'الإعلانات تتطوّر بسرعة: تقارير مارس 2026 قالت إن تكامل Shopify مع ChatGPT صار يُتمّ الشراء في متجر التاجر لا داخل المحادثة. راجع المصادر أسفل الصفحة قبل أن تبني عليها.' },
+        { kind: 'h2', text: 'آخر التطوّرات (ديسمبر 2026)' },
+        {
+          kind: 'ul',
+          items: [
+            'OpenAI: في مارس 2026 نقلت TechCrunch أن OpenAI لم تعد تجعل Instant Checkout ميزةً مستقلة أولوية، وأنها تسمح للتجّار باستعمال صفحات الدفع الخاصّة بهم. صار تركيز ChatGPT على اكتشاف المنتجات، وبقي ACP معياراً مفتوحاً.',
+            'Google: في سبتمبر 2026 فتحت Google الدفع داخل AI Mode وتطبيق Gemini، عبر UCP، لتجّار Shopify المؤهّلين، حسب Search Engine Land: تاجرٌ في الولايات المتحدة يبيع لزبائن فيها، وله حساب Merchant Center ومنتجات مؤهّلة. الميزة مفعّلة افتراضياً، ويمكن إيقافها من قنوات البيع في Shopify.',
+          ],
+        },
+        { kind: 'note', text: 'الإعلانات تتطوّر بسرعة، والشروط تتغيّر. راجع المصادر أسفل الصفحة قبل أن تبني عليها.' },
         { kind: 'h2', text: 'ماذا يعني لمتجرك' },
         {
           kind: 'p',
@@ -511,7 +534,15 @@ export const GUIDES: readonly Guide[] = [
             'AP2 (Agent Payments Protocol) — from Google in September 2025: cryptographically signed “mandates” that prove what a user authorized an agent to buy, so each party is accountable for what it did.',
           ],
         },
-        { kind: 'note', text: 'These announcements move fast: reports in March 2026 said Shopify’s ChatGPT integration now completes purchases on the merchant’s own store rather than inside the chat. Check the sources at the bottom before building on them.' },
+        { kind: 'h2', text: 'Latest changes (December 2026)' },
+        {
+          kind: 'ul',
+          items: [
+            'OpenAI: in March 2026 TechCrunch reported that OpenAI was deprioritizing Instant Checkout as a stand-alone feature and letting merchants use their own checkout. ChatGPT’s focus moved to product discovery, and ACP remains an open standard.',
+            'Google: in September 2026 Google opened checkout inside AI Mode and the Gemini app, through UCP, to eligible Shopify merchants, per Search Engine Land: US-based, selling to US customers, with a Merchant Center account and eligible products. It is on by default, and merchants can turn it off in Shopify’s sales channels.',
+          ],
+        },
+        { kind: 'note', text: 'These announcements move fast, and the conditions change. Check the sources at the bottom before building on them.' },
         { kind: 'h2', text: 'What it means for your store' },
         {
           kind: 'p',
@@ -962,65 +993,160 @@ export const GUIDES: readonly Guide[] = [
     },
   },
   {
-    slug: 'ai-seo',
+    slug: 'generative-engine-optimization',
     published: '2026-11-28',
-    updated: '2026-11-28',
-    sources: [GOOGLE_AI_FEATURES, OPENAI_BOTS, GEO_PAPER],
+    updated: '2026-12-16',
+    sources: [GEO_PAPER, GOOGLE_AI_FEATURES, GOOGLE_FEATURED_SNIPPETS, GOOGLE_FAQ_CHANGE, OPENAI_BOTS, SCHEMA_PRODUCT],
     ar: {
-      title: 'ما هو AI SEO؟ معنيان مختلفان، وما يجب أن تقيسه أداة AI SEO (2026)',
+      title: 'ما هو GEO؟ تحسين الظهور في محركات الذكاء الاصطناعي، والفرق بين GEO وSEO وAEO وAI SEO',
       description:
-        'AI SEO قد يعني استعمال الذكاء الاصطناعي في السيو، أو تحسين ظهورك في إجابات الذكاء الاصطناعي. الفرق بينهما، وسبعة أشياء تسأل عنها قبل أن تشتري أداة AI SEO.',
+        'GEO يعني إن ChatGPT وPerplexity وGoogle AI يذكرون متجرك في إجاباتهم. وش الفرق بينه وبين SEO وAEO، ووش يعني AI SEO، والخطوات العملية لمتجرك، وسبعة أسئلة قبل ما تشتري أداة.',
       answer:
-        'لـ«AI SEO» معنيان: استعمال الذكاء الاصطناعي لأداء أعمال السيو المعتادة (كتابة، وبحث كلمات، وتحليل)، أو تحسين ظهورك داخل إجابات ChatGPT وGoogle AI وPerplexity — ويُسمّى أيضاً GEO. الأوّل يوفّر الوقت؛ والثاني يقرّر هل يذكرك المساعد الذكي حين يسأله زبونك. وأداة AI SEO الجيّدة للمعنى الثاني تريك الجواب نفسه، لا رقماً وحده.',
+        'GEO (Generative Engine Optimization) يعني تشتغل عشان ChatGPT وPerplexity وإجابات Google الذكية يذكرون متجرك بالاسم لما أحد يسألهم عن اللي تبيعه. الفرق عن SEO إن النتيجة مو ترتيب في قائمة روابط، بل اسمك داخل جواب مكتوب، أو غيابه. ويسمّونه بعد AEO وAI SEO وLLM SEO، والأساس واحد: صفحات تنقرا، وجواب واضح، وناس غيرك يذكرونك.',
       blocks: [
-        { kind: 'h2', text: 'المعنى الأوّل: الذكاء الاصطناعي يعمل لسيوك' },
+        { kind: 'h2', text: 'من وين جا مصطلح GEO' },
         {
           kind: 'p',
-          text: 'كتابة المسوّدات، واقتراح العناوين، وتجميع الكلمات، وقراءة تقارير Search Console. مفيد، لكنه سيو تقليدي بأداة أسرع: الهدف ما زال الترتيب في صفحة نتائج Google.',
+          text: 'المصطلح جا من بحث أكاديمي انتشر في نوفمبر 2023 بعنوان «GEO: Generative Engine Optimization»، درس كيف محركات الإجابة التوليدية تختار اللي تقتبسه. البحث جرّب طرق لتعديل المحتوى، ولقى إن إضافة الأرقام والاقتباسات والإحالة لمصادر موثوقة رفعت ظهور المحتوى في الأجوبة لين 40٪ في تجاربه، والأثر اختلف من مجال لمجال. أما حشو الكلمات المفتاحية، الحيلة القديمة، فما نفع.',
         },
-        { kind: 'h2', text: 'المعنى الثاني: سيوك يعمل للذكاء الاصطناعي' },
+        { kind: 'h2', text: 'الفرق بين GEO وSEO' },
         {
-          kind: 'p',
-          text: 'أن تُقرأ صفحاتك وتُفهم وتُقتبس حين يكتب ChatGPT أو Google AI Mode جواباً. هذا ما يُسمّى GEO أو AEO.',
-        },
-        { kind: 'link', text: 'اقرأ الدليل: ما هو GEO؟', href: '/guides/generative-engine-optimization' },
-        { kind: 'h2', text: 'سبعة أشياء تسأل عنها قبل أن تشتري أداة AI SEO' },
-        {
-          kind: 'ol',
+          kind: 'ul',
           items: [
-            'هل تريني الجواب حرفياً؟ رقمٌ مثل «ظهورك 42٪» بلا الجواب الذي بُني عليه لا يُراجع.',
-            'هل تريني من ذُكر بدلاً منّي؟ المنافس المذكور هو ما تحتاج أن تعرفه.',
-            'هل تسأل من بلدي وبلغة زبوني؟ جواب ChatGPT لزبونٍ في الكويت غير جوابه لزبونٍ في أمريكا.',
-            'هل تريني المصادر التي استند إليها الجواب؟ هناك تعرف أين يجب أن تُذكر.',
-            'هل تفحص الأسباب التقنية؟ زواحف البحث المحظورة وبيانات المنتج تُفسّر الغياب أكثر من أيّ رقم.',
-            'هل تقيس عبر الزمن؟ الإجابات تتغيّر من أسبوع لآخر؛ القياس الواحد صورةٌ لا اتجاه.',
-            'هل تقول ما لا تقيسه؟ بعض الإجابات لا واجهة عامة لها؛ أداةٌ تدّعي أنها تقيس كلّ شيء تخمّن.',
+            'النتيجة: في SEO عشر روابط يختار منها العميل. في GEO جواب واحد، فيه اسم أو اثنين أو ولا أحد.',
+            'القياس: في SEO المركز والنقرات في Search Console. في GEO هل انذكرت في جواب سؤال عميلك، ومين انذكر بدالك.',
+            'الإشارة: في SEO الروابط لصفحتك. في GEO إن اسمك ينذكر في مصادر مستقلة يثق فيها النموذج، حتى بدون رابط.',
+            'الوقت: في SEO الترتيب يتغيّر ببطء. في GEO الأجوبة تتغيّر من سؤال لسؤال ومن يوم ليوم، فتحتاج تقيس كل أسبوع.',
           ],
         },
         {
+          kind: 'p',
+          text: 'والثابت: Google تقول في وثيقتها عن ميزات الذكاء الاصطناعي في البحث إن الظهور في AI Overviews وAI Mode ما يحتاج متطلبات تقنية إضافية. يكفي إن الصفحة مفهرسة ومؤهلة تطلع بمقتطف في البحث العادي، وبعدها ما فيه ضمان. وبحث ChatGPT يقرا الويب بزاحفه OAI-SearchBot. يعني الصفحة اللي ما تنفهرس وما تنقرا ما تترتّب وما تنقتبس.',
+        },
+        { kind: 'h2', text: 'هل GEO يلغي السيو؟' },
+        {
+          kind: 'p',
+          text: 'لا. المحركات التوليدية تبحث في الويب وبعدين تكتب، فاللي ما يطلع في البحث نادراً يدخل الجواب. بس السيو لحاله ما يكفي: صفحة في المركز الأول ممكن ما تنذكر في جواب ChatGPT إذا فقرتها الأولى مو جواب، أو إذا ما أحد غيرك يذكر اسمك.',
+        },
+        { kind: 'h2', text: 'وش الفرق بين AEO وGEO؟' },
+        {
+          kind: 'ul',
+          items: [
+            'الهدف: AEO إنك تكون أنت الجواب. GEO إنك تنذكر وتنقتبس داخل جواب مكتوب.',
+            'وين: AEO في المقتطفات المميزة في Google وSiri وAlexa ومساعد Google. GEO في ChatGPT وPerplexity وGemini وClaude وGoogle AI Mode وAI Overviews.',
+            'كيف المحرك يختار: AEO صفحة وحدة تجاوب على السؤال بوضوح. GEO يجمع من مصادر كثيرة، ويقتبس اللي يثق فيه ويتكرر في مواقع مستقلة.',
+            'وش تقيس: AEO هل صفحتك طلعت كجواب. GEO هل انذكر اسمك، وبأي صفة، ومين انذكر بدالك.',
+          ],
+        },
+        {
+          kind: 'p',
+          text: 'وتنبيه عن FAQ: كان FAQ Schema أشهر أداة AEO، بس من أغسطس 2023 صارت Google تعرض نتائج FAQ الموسّعة بس لمواقع حكومية وصحية معروفة. كتابة الصفحة سؤال وجواب للحين تنفع لأن المحركات تقرا النص، بس لا تنتظر شكل خاص في نتائج Google من الـ Schema لحاله.',
+        },
+        { kind: 'h2', text: 'وش يعني AI SEO؟ معنيين مختلفين' },
+        {
+          kind: 'p',
+          text: 'AI SEO له معنيين. الأول: تستخدم الذكاء الاصطناعي في شغل السيو العادي، مثل كتابة المسودات واقتراح العناوين وتجميع الكلمات وقراءة تقارير Search Console. هذا يوفّر وقتك، بس هدفه للحين الترتيب في نتائج Google. الثاني: تخلّي صفحاتك تنقرا وتنفهم وتنقتبس لما ChatGPT أو Google AI Mode يكتب جواب، وهذا هو GEO نفسه.',
+        },
+        { kind: 'h2', text: 'خطوات GEO العملية لمتجرك' },
+        {
+          kind: 'ol',
+          items: [
+            'اسمح لزواحف البحث: OAI-SearchBot حق ChatGPT، وClaude-SearchBot، وPerplexityBot، وGooglebot، وBingbot. منع زواحف التدريب ما يخفيك، ومنع هذي يخفيك.',
+            'خلّ الاسم والسعر والوصف في HTML الخام، مو بعد ما يشتغل JavaScript.',
+            'أضف بيانات Product وOffer المنظّمة، وسعرها نفس سعر الصفحة.',
+            'خلّ عنوان الصفحة هو السؤال، والجواب في أول فقرة بجملتين أو ثلاث.',
+            'حط رقم أو معلومة لها مصدر ما هي موجودة في صفحات منافسينك.',
+            'اسم واحد لعلامتك في كل مكان، وخلّ اسمك ينذكر في المقارنات والمراجعات والنقاشات في مجالك.',
+          ],
+        },
+        { kind: 'link', text: 'الخطوات بالتفصيل: كيف يظهر متجرك في ChatGPT', href: '/guides/appear-in-chatgpt' },
+        { kind: 'h2', text: 'سبعة أسئلة قبل ما تشتري أداة AI SEO' },
+        {
+          kind: 'ol',
+          items: [
+            'تعرض لي الجواب حرفياً؟ رقم مثل «ظهورك 42٪» بدون الجواب اللي انبنى عليه ما تقدر تراجعه.',
+            'تعرض لي مين انذكر بدالي؟ المنافس اللي انذكر هو اللي تحتاج تعرفه.',
+            'تسأل من بلدي وبلغة عميلي؟ جواب ChatGPT لعميل في الكويت غير جوابه لعميل في أمريكا.',
+            'تعرض لي المصادر اللي اعتمد عليها الجواب؟ هناك تعرف وين لازم تنذكر.',
+            'تفحص الأسباب التقنية؟ زواحف البحث المحجوبة وبيانات المنتج تفسّر الغياب أكثر من أي رقم.',
+            'تقيس مع الوقت؟ الأجوبة تتغيّر من أسبوع لأسبوع، وقياس واحد صورة مو اتجاه.',
+            'تقول لي وش اللي ما تقيسه؟ بعض الإجابات ما لها واجهة عامة، والأداة اللي تدّعي إنها تقيس كل شي تخمّن.',
+          ],
+        },
+        { kind: 'h2', text: 'كيف تقيس GEO بدل ما تخمّن' },
+        {
+          kind: 'p',
+          text: 'اسأل المحركات أسئلة عميلك الحقيقية، مثل «وين أشتري عطر عربي في الكويت؟»، وشوف هل انذكرت، ومين انذكر بدالك، ووش المصادر اللي اعتمد عليها الجواب. وكرّر نفس الأسئلة كل أسبوع، لأن التحسّن ما يبان إلا بالمقارنة. والاهتمام بالموضوع يزيد: في أمريكا «generative engine optimization» حوالي 4,400 بحث في الشهر (+45٪)، و«answer engine optimization» حوالي 2,400 (+51٪)، حسب بيانات Google Ads عن طريق DataForSEO، نوفمبر 2026.',
+        },
+        {
           kind: 'note',
-          text: 'بنينا AITCHEK على هذه السبعة: الجواب حرفياً، ومن ذُكر، ومن بلد متجرك وبلغته، والمصادر، والسبب التقني، ومتابعة أسبوعية — ونقول ما لا نقيسه. الفحص الأوّل مجاني.',
+          text: 'وكيل تشيك مبني على هالسبعة: يسأل ChatGPT وGoogle AI Mode أسئلة عميلك من بلده وبلغته، ويعرض الجواب حرفياً ومين انذكر بدالك، والمصادر، والسبب التقني والحل، ويتابع كل أسبوع، ويقول لك وش اللي ما يقيسه. أول فحص مجاني.',
         },
       ],
     },
     en: {
-      title: 'What is AI SEO? AI search optimization explained, and what to measure (2026)',
+      title: 'What is GEO (Generative Engine Optimization)? AI search optimization vs SEO, AEO and AI SEO (2026)',
       description:
-        'AI SEO can mean using AI to do SEO, or optimizing to appear in AI answers. How they differ, and seven questions to ask before you buy an AI SEO tool.',
+        'GEO is getting ChatGPT, Perplexity and Google’s AI answers to name your store. How it differs from SEO and AEO, the two meanings of AI SEO, the practical steps for a store, and seven questions to ask before buying a tool.',
       answer:
-        '“AI SEO” has two meanings: using AI to do the usual SEO work (writing, keyword research, analysis), or optimizing your visibility inside ChatGPT, Google AI and Perplexity answers — also called GEO. The first saves time; the second decides whether the assistant names you when your customer asks. A good AI SEO tool for the second meaning shows you the answer itself, not just a score.',
+        'Generative Engine Optimization (GEO) is the work of getting ChatGPT, Perplexity and Google’s AI answers to name your store when they are asked about what you sell. Unlike SEO, the result is not a rank in a list of links but your name inside a written answer — or its absence. It is also called AEO, AI SEO or LLM SEO, and the foundation is the same: readable pages, a clear answer, and other people mentioning you.',
       blocks: [
-        { kind: 'h2', text: 'Meaning one: AI working for your SEO' },
+        { kind: 'h2', text: 'Where the term GEO comes from' },
         {
           kind: 'p',
-          text: 'Drafting content, suggesting titles, clustering keywords, reading Search Console reports. Useful, but it is classic SEO with a faster tool: the goal is still ranking on Google’s results page.',
+          text: 'It was coined in an academic paper published in November 2023, “GEO: Generative Engine Optimization”, which studied how generative answer engines choose what to cite. The paper tested ways of rewriting content and found that adding statistics, quotations and citations to credible sources raised content visibility in generative engine answers by up to 40% in its experiments. The effect varied by field. Keyword stuffing — the old trick — did not help.',
         },
-        { kind: 'h2', text: 'Meaning two: your SEO working for AI' },
+        { kind: 'h2', text: 'GEO vs SEO: what changes' },
+        {
+          kind: 'ul',
+          items: [
+            'Result: SEO gives ten links the shopper chooses from. GEO gives one answer, with one or two names in it, or none.',
+            'Measurement: SEO is position and clicks in Search Console. GEO is whether you were named in the answer to your customer’s question, and who was named instead.',
+            'Signal: SEO counts links to your page. GEO counts your name being mentioned on independent sources the model trusts, even without a link.',
+            'Time: SEO rankings move slowly. GEO answers change from question to question and day to day, so you need to measure weekly.',
+          ],
+        },
         {
           kind: 'p',
-          text: 'Making your pages readable, understood and quoted when ChatGPT or Google AI Mode writes an answer. This is what is called GEO or AEO.',
+          text: 'What stays the same: Google says in its documentation on AI features in Search that appearing in AI Overviews and AI Mode has no extra technical requirements. The page needs to be indexed and eligible for a snippet in regular Search, and even then there is no guarantee. ChatGPT search reads the web with its OAI-SearchBot crawler. A page that is not indexed or readable is neither ranked nor cited.',
         },
-        { kind: 'link', text: 'Read the guide: what is Generative Engine Optimization?', href: '/en/guides/generative-engine-optimization' },
+        { kind: 'h2', text: 'Does GEO replace SEO?' },
+        {
+          kind: 'p',
+          text: 'No. Generative engines search the web and then write, so what does not show up in search rarely enters the answer. But SEO alone is not enough: a page ranked first may not be named in ChatGPT’s answer if its first paragraph is not an answer, or if nobody else mentions your name.',
+        },
+        { kind: 'h2', text: 'AEO vs GEO: what is the difference?' },
+        {
+          kind: 'ul',
+          items: [
+            'Goal: AEO is being the answer. GEO is being named and cited inside a written answer.',
+            'Where: AEO shows in Google featured snippets, Siri, Alexa and Google Assistant. GEO shows in ChatGPT, Perplexity, Gemini, Claude, Google AI Mode and AI Overviews.',
+            'How the engine picks: AEO wants one page that answers the question clearly. GEO gathers from several sources and cites what it trusts and sees repeated on independent sites.',
+            'What you measure: AEO asks whether your page showed as the answer. GEO asks whether your name was mentioned, how, and who was named instead.',
+          ],
+        },
+        {
+          kind: 'p',
+          text: 'A note on FAQ markup: FAQ schema used to be the best-known AEO tool, but since August 2023 Google shows FAQ rich results only for well-known government and health sites. Writing pages as question and answer still helps, because engines read the text — but do not expect a special Google result from the schema alone.',
+        },
+        { kind: 'h2', text: 'What is AI SEO? Two different meanings' },
+        {
+          kind: 'p',
+          text: 'AI SEO has two meanings. The first is using AI to do the usual SEO work: drafting, suggesting titles, clustering keywords, reading Search Console reports. It saves time, but the goal is still ranking on Google’s results page. The second is making your pages readable, understood and quoted when ChatGPT or Google AI Mode writes an answer — which is GEO itself.',
+        },
+        { kind: 'h2', text: 'Practical GEO steps for a store' },
+        {
+          kind: 'ol',
+          items: [
+            'Allow the search crawlers: OAI-SearchBot (ChatGPT), Claude-SearchBot, PerplexityBot, Googlebot and Bingbot. Blocking training crawlers does not hide you; blocking these does.',
+            'Put the name, price and description in the raw HTML, not only after JavaScript runs.',
+            'Add Product and Offer structured data, with a price that matches the page.',
+            'Title the page as the question, and answer it in the first paragraph in two or three sentences.',
+            'Add a number or fact, with its source, that your competitors’ pages do not have.',
+            'Use one brand name everywhere, and get mentioned in comparisons, reviews and discussions in your niche.',
+          ],
+        },
+        { kind: 'link', text: 'The steps in detail: how to rank in ChatGPT', href: '/en/guides/appear-in-chatgpt' },
         { kind: 'h2', text: 'Seven questions to ask before buying an AI SEO tool' },
         {
           kind: 'ol',
@@ -1034,221 +1160,14 @@ export const GUIDES: readonly Guide[] = [
             'Does it say what it does not measure? Some answers have no public interface; a tool that claims to measure everything is guessing.',
           ],
         },
-        {
-          kind: 'note',
-          text: 'We built AITCHEK around these seven: the answer verbatim, who was named, from your store’s country and language, the sources, the technical cause, and weekly monitoring — and we say what we do not measure. The first scan is free.',
-        },
-      ],
-    },
-  },
-  {
-    slug: 'generative-engine-optimization',
-    published: '2026-11-28',
-    updated: '2026-11-28',
-    sources: [GEO_PAPER, GOOGLE_AI_FEATURES, OPENAI_BOTS, SCHEMA_PRODUCT],
-    ar: {
-      title: 'ما هو GEO (تحسين محرّكات الذكاء الاصطناعي)؟ الدليل العملي للمتاجر',
-      description:
-        'GEO أو Generative Engine Optimization: أن يذكرك ChatGPT وPerplexity وGoogle AI في إجاباتهم. الفرق بينه وبين SEO، والخطوات العملية، وكيف تقيسه بدل أن تخمّنه.',
-      answer:
-        'GEO (Generative Engine Optimization) هو العمل على أن يذكرك ChatGPT وPerplexity وإجابات Google الذكية حين يُسألون عمّا تبيع. يختلف عن SEO في أن النتيجة ليست ترتيباً في قائمة روابط، بل اسمك داخل جوابٍ مكتوب — أو غيابه. ويُسمّى أيضاً AEO (تحسين محرّكات الإجابة) وLLM SEO.',
-      blocks: [
-        { kind: 'h2', text: 'من أين جاء المصطلح' },
+        { kind: 'h2', text: 'How to measure GEO instead of guessing' },
         {
           kind: 'p',
-          text: 'صاغه بحثٌ أكاديمي نُشر في نوفمبر 2023 بعنوان «GEO: Generative Engine Optimization»، درس كيف تختار محرّكات الإجابة التوليدية ما تقتبسه، وكيف يغيّر شكلُ المحتوى فرصَ اقتباسه.',
-        },
-        { kind: 'h2', text: 'SEO وGEO: ما الذي يتغيّر' },
-        {
-          kind: 'ul',
-          items: [
-            'SEO: يرى الزبون عشرة روابط ويختار. GEO: يقرأ جواباً واحداً، وفيه اسمٌ أو اثنان.',
-            'SEO: تُقاس بالمركز في الصفحة الأولى. GEO: تُقاس بهل ذُكرت، وبأيّ صفة، ومن ذُكر بدلاً منك.',
-            'الأساس واحد: صفحاتٌ تُقرأ، ومحتوى يجيب عن السؤال، وثقةٌ من مواقع أخرى. GEO لا يلغي SEO بل يبني عليه.',
-          ],
-        },
-        { kind: 'h2', text: 'الخطوات العملية لمتجر' },
-        {
-          kind: 'ol',
-          items: [
-            'اسمح لزواحف البحث: OAI-SearchBot (ChatGPT)، وClaude-SearchBot، وPerplexityBot، وGooglebot، وBingbot. منع زواحف التدريب لا يُخفيك، ومنع هذه يُخفيك.',
-            'اجعل صفحاتك تُقرأ بلا JavaScript: الاسم والسعر والوصف في HTML الخام.',
-            'أضف بيانات Product وOffer المنظّمة، بسعرٍ يطابق الصفحة.',
-            'اكتب الجواب في أوّل فقرة: المحرّكات تقتبس فقرات لا صفحات كاملة.',
-            'اسمٌ واحد لعلامتك في كلّ مكان: موقعك، وملفاتك، والأدلة التي تذكرك.',
-            'كن مذكوراً حيث تبحث المحرّكات: مقالات المقارنة، والمراجعات، والنقاشات في مجالك.',
-          ],
-        },
-        { kind: 'h2', text: 'كيف تقيسه بدل أن تخمّنه' },
-        {
-          kind: 'p',
-          text: 'اسأل المحرّكات أسئلة زبونك الحقيقية — «أين أشتري عطراً عربياً في الكويت؟» — وانظر هل ذُكرت، ومن ذُكر بدلاً منك، وما المصادر التي استند إليها الجواب. ثم كرّر القياس أسبوعياً: الإجابات تتغيّر، والتحسّن لا يُرى إلا بالمقارنة.',
+          text: 'Ask the engines your customers’ real questions — “where can I buy Arabic perfume in Kuwait?” — and look at whether you were named, who was named instead, and which sources the answer relied on. Repeat the same questions weekly: progress only shows by comparison. Interest is rising: in the US, “generative engine optimization” gets about 4,400 searches a month (+45%) and “answer engine optimization” about 2,400 (+51%), per Google Ads data via DataForSEO, November 2026.',
         },
         {
           kind: 'note',
-          text: 'هذا ما يفعله AITCHEK: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، والسبب التقني والإصلاح. الفحص الأوّل مجاني.',
-        },
-      ],
-    },
-    en: {
-      title: 'What is Generative Engine Optimization (GEO)? A practical guide for online stores',
-      description:
-        'GEO, or Generative Engine Optimization: getting named by ChatGPT, Perplexity and Google’s AI answers. How it differs from SEO, the practical steps, and how to measure it instead of guessing.',
-      answer:
-        'Generative Engine Optimization (GEO) is the work of getting ChatGPT, Perplexity and Google’s AI answers to name you when they are asked about what you sell. Unlike SEO, the result is not a rank in a list of links but your name inside a written answer — or its absence. It is also called AEO (answer engine optimization) or LLM SEO.',
-      blocks: [
-        { kind: 'h2', text: 'Where the term comes from' },
-        {
-          kind: 'p',
-          text: 'It was coined in an academic paper published in November 2023, “GEO: Generative Engine Optimization”, which studied how generative answer engines choose what to cite, and how the form of content changes its chances of being cited.',
-        },
-        { kind: 'h2', text: 'SEO vs GEO: what changes' },
-        {
-          kind: 'ul',
-          items: [
-            'SEO: the shopper sees ten links and chooses. GEO: they read one answer, with one or two names in it.',
-            'SEO is measured by position on page one. GEO is measured by whether you were named, how, and who was named instead.',
-            'The foundation is the same: readable pages, content that answers the question, and trust from other sites. GEO does not replace SEO; it builds on it.',
-          ],
-        },
-        { kind: 'h2', text: 'Practical steps for a store' },
-        {
-          kind: 'ol',
-          items: [
-            'Allow the search crawlers: OAI-SearchBot (ChatGPT), Claude-SearchBot, PerplexityBot, Googlebot and Bingbot. Blocking training crawlers does not hide you; blocking these does.',
-            'Make your pages readable without JavaScript: name, price and description in the raw HTML.',
-            'Add Product and Offer structured data, with a price that matches the page.',
-            'Put the answer in the first paragraph: engines quote paragraphs, not whole pages.',
-            'Use one name for your brand everywhere: your site, your profiles, and the guides that mention you.',
-            'Be mentioned where engines look: comparison articles, reviews and discussions in your niche.',
-          ],
-        },
-        { kind: 'h2', text: 'How to measure it instead of guessing' },
-        {
-          kind: 'p',
-          text: 'Ask the engines your customers’ real questions — “where can I buy Arabic perfume in Kuwait?” — and look at whether you were named, who was named instead, and which sources the answer relied on. Then repeat it weekly: answers change, and progress only shows by comparison.',
-        },
-        {
-          kind: 'note',
-          text: 'This is what AITCHEK does: it asks ChatGPT and Google AI Mode your customers’ questions, shows the answer verbatim and who was named instead of you, with the technical cause and the fix. The first scan is free.',
-        },
-      ],
-    },
-  },
-  {
-    slug: 'aeo-vs-geo',
-    published: '2026-11-30',
-    updated: '2026-11-30',
-    sources: [GEO_PAPER, GOOGLE_FEATURED_SNIPPETS, GOOGLE_FAQ_CHANGE, GOOGLE_AI_FEATURES, OPENAI_BOTS],
-    ar: {
-      title: 'AEO وGEO: ما الفرق بينهما، وأيّهما يحتاجه متجرك؟',
-      description:
-        'AEO أن تكون الجواب المباشر في Google والمساعدات الصوتية، وGEO أن يذكرك ChatGPT وPerplexity وGoogle AI في جوابٍ يكتبونه. الفرق بجدول، وما يشتركان فيه، وخطوات المتجر لكليهما.',
-      answer:
-        'AEO (Answer Engine Optimization) هو أن تكون صفحتك الجوابَ المباشر الذي يعرضه محرّكٌ أو مساعدٌ صوتي، مثل المقتطف المميّز في Google. وGEO (Generative Engine Optimization) هو أن يذكرك ويقتبسك ChatGPT وPerplexity وGoogle AI حين يكتبون جواباً من عدّة مصادر. الأوّل يسأل: هل أنا الجواب؟ والثاني: هل أنا في الجواب، وهل يثق بي؟ ويشتركان في الأساس نفسه.',
-      blocks: [
-        { kind: 'h2', text: 'الفرق في جدول مختصر' },
-        {
-          kind: 'ul',
-          items: [
-            'الهدف — AEO: أن تكون أنت الجواب. GEO: أن تُذكر وتُقتبس داخل جوابٍ مكتوب.',
-            'أين — AEO: المقتطفات المميّزة في Google، وSiri وAlexa ومساعد Google. GEO: ChatGPT وPerplexity وGemini وClaude وGoogle AI Mode وAI Overviews.',
-            'كيف يختار المحرّك — AEO: صفحةٌ واحدة تجيب عن السؤال بوضوح. GEO: يجمع من عدّة مصادر، ويقتبس ما يثق به ويتكرّر في مواقع مستقلّة.',
-            'ما تقيسه — AEO: هل ظهرت صفحتك جواباً. GEO: هل ذُكر اسمك، وبأيّ صفة، ومن ذُكر بدلاً منك.',
-            'العمر — AEO: مع المقتطفات المميّزة والبحث الصوتي في العقد الماضي. GEO: صاغه بحثٌ أكاديمي في نوفمبر 2023.',
-          ],
-        },
-        { kind: 'h2', text: 'ما يشتركان فيه' },
-        {
-          kind: 'p',
-          text: 'كلاهما يبدأ من صفحةٍ تُقرأ وتجيب. المحرّك — تقليدياً كان أو توليدياً — لا يقتبس ما لا يستطيع زاحفه قراءته، ولا ما يدفن الجواب في الفقرة العاشرة. لهذا يُستعمل الاسمان أحياناً بمعنى واحد. والفرق الحقيقي في الخطوة الأخيرة: AEO يكسب بالوضوح، وGEO يحتاج الوضوح ثم الثقة — أن يذكرك آخرون.',
-        },
-        { kind: 'h2', text: 'ما يرجّح الاقتباس في GEO — من البحث' },
-        {
-          kind: 'p',
-          text: 'البحث الذي صاغ المصطلح اختبر طرقاً لتعديل المحتوى، ووجد أن إضافة الأرقام، والاقتباسات، والإحالة إلى مصادر موثوقة رفعت ظهور المحتوى في أجوبة المحرّكات التوليدية حتى 40٪ في تجاربه. واختلف الأثر من مجالٍ إلى آخر. أمّا حشو الكلمات المفتاحية — الحيلة القديمة — فلم يُفد.',
-        },
-        { kind: 'h2', text: 'تنبيهٌ عن FAQ' },
-        {
-          kind: 'p',
-          text: 'كان FAQ Schema أداة AEO الأشهر. منذ أغسطس 2023 قصرت Google نتائج FAQ الموسّعة على مواقع حكومية وصحّية معروفة. صياغة الصفحة سؤالاً وجواباً ما زالت تنفع لأن المحرّكات تقرأ النصّ، لكن لا تنتظر شكلاً خاصّاً في نتائج Google من الـSchema وحده.',
-        },
-        { kind: 'h2', text: 'خطوات المتجر: واحدةٌ تخدم الاثنين' },
-        {
-          kind: 'ol',
-          items: [
-            'اسمح لزواحف البحث: Googlebot وBingbot وOAI-SearchBot وPerplexityBot. منعها يُخفيك من الاثنين معاً.',
-            'اجعل الاسم والسعر والوصف في HTML الخام، لا بعد تشغيل JavaScript.',
-            'اكتب عنوان الصفحة بصيغة السؤال، والجواب في أوّل فقرة بجملتين أو ثلاث. (AEO)',
-            'ضع رقماً أو معلومة لها مصدر لا توجد في صفحات منافسيك. (GEO)',
-            'أضف بيانات Product وOffer المنظّمة بسعرٍ يطابق الصفحة.',
-            'اسمٌ واحد لعلامتك في كلّ مكان، وكن مذكوراً في المقارنات والمراجعات والنقاشات في مجالك. (GEO)',
-          ],
-        },
-        { kind: 'h2', text: 'أيّهما يحتاجه متجرك؟' },
-        {
-          kind: 'p',
-          text: 'الاثنان، بالترتيب: AEO أوّلاً لأنه الأساس ويُنجز في صفحاتك، ثم GEO لأنه يبني على الأساس ويحتاج وقتاً. والطلب على الاثنين يصعد: في أمريكا، «generative engine optimization» نحو 4,400 بحث شهرياً (+45٪)، و«answer engine optimization» نحو 2,400 (+51٪) — حسب بيانات Google Ads عبر DataForSEO، نوفمبر 2026.',
-        },
-        {
-          kind: 'note',
-          text: 'AITCHEK يقيس الجانبين: هل تُقرأ صفحاتك (AEO)، وهل يذكرك ChatGPT وGoogle AI Mode ومن ذكروا بدلاً منك (GEO) — بالجواب حرفياً. الفحص الأوّل مجاني.',
-        },
-      ],
-    },
-    en: {
-      title: 'AEO vs GEO: what is the difference, and which does your store need?',
-      description:
-        'AEO is becoming the direct answer in Google and voice assistants; GEO is getting named by ChatGPT, Perplexity and Google AI inside an answer they write. The difference in one table, what they share, and the steps for a store.',
-      answer:
-        'AEO (Answer Engine Optimization) is making your page the direct answer an engine or voice assistant shows, like a Google featured snippet. GEO (Generative Engine Optimization) is getting ChatGPT, Perplexity and Google AI to name and cite you when they write an answer from several sources. AEO asks “am I the answer?”; GEO asks “am I in the answer, and is it trusting me?” Both rest on the same foundation.',
-      blocks: [
-        { kind: 'h2', text: 'The difference at a glance' },
-        {
-          kind: 'ul',
-          items: [
-            'Goal — AEO: be the answer. GEO: be named and cited inside a written answer.',
-            'Where — AEO: Google featured snippets, Siri, Alexa and Google Assistant. GEO: ChatGPT, Perplexity, Gemini, Claude, Google AI Mode and AI Overviews.',
-            'How the engine picks — AEO: one page that answers the question clearly. GEO: it gathers from several sources and cites what it trusts and sees repeated on independent sites.',
-            'What you measure — AEO: did your page show as the answer. GEO: was your name mentioned, how, and who was named instead.',
-            'Age — AEO: grew with featured snippets and voice search over the past decade. GEO: coined in an academic paper in November 2023.',
-          ],
-        },
-        { kind: 'h2', text: 'What they share' },
-        {
-          kind: 'p',
-          text: 'Both start from a page that can be read and that answers. No engine, classic or generative, quotes what its crawler cannot read, or an answer buried in the tenth paragraph. That is why the two names are sometimes used interchangeably. The real difference is the last step: AEO wins on clarity; GEO needs clarity and then trust — other people mentioning you.',
-        },
-        { kind: 'h2', text: 'What makes GEO citations more likely — from the research' },
-        {
-          kind: 'p',
-          text: 'The paper that coined the term tested ways of rewriting content and found that adding statistics, quotations and citations to credible sources raised content visibility in generative engine answers by up to 40% in its experiments. The effect varied by field. Keyword stuffing — the old trick — did not help.',
-        },
-        { kind: 'h2', text: 'A note on FAQ markup' },
-        {
-          kind: 'p',
-          text: 'FAQ schema used to be the best-known AEO tool. Since August 2023 Google shows FAQ rich results only for well-known, authoritative government and health sites. Writing pages as question and answer still helps, because engines read the text — but do not expect a special Google result from the schema alone.',
-        },
-        { kind: 'h2', text: 'Store steps: one list that serves both' },
-        {
-          kind: 'ol',
-          items: [
-            'Allow the search crawlers: Googlebot, Bingbot, OAI-SearchBot and PerplexityBot. Blocking them hides you from both at once.',
-            'Put the name, price and description in the raw HTML, not only after JavaScript runs.',
-            'Title the page as the question, and answer it in the first paragraph in two or three sentences. (AEO)',
-            'Add a number or fact, with its source, that your competitors’ pages do not have. (GEO)',
-            'Add Product and Offer structured data with a price that matches the page.',
-            'Use one brand name everywhere, and get mentioned in comparisons, reviews and discussions in your niche. (GEO)',
-          ],
-        },
-        { kind: 'h2', text: 'Which one does your store need?' },
-        {
-          kind: 'p',
-          text: 'Both, in order: AEO first, because it is the foundation and happens on your own pages; then GEO, because it builds on that foundation and takes time. Demand for both is rising: in the US, “generative engine optimization” gets about 4,400 searches a month (+45%) and “answer engine optimization” about 2,400 (+51%), per Google Ads data via DataForSEO, November 2026.',
-        },
-        {
-          kind: 'note',
-          text: 'AITCHEK measures both sides: whether your pages can be read (AEO), and whether ChatGPT and Google AI Mode name you and who they name instead (GEO) — with the answer verbatim. The first scan is free.',
+          text: 'We built AITCHEK around those seven questions: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer verbatim and who was named instead of you, the sources, the technical cause and the fix, tracks it weekly, and says what it does not measure. The first scan is free.',
         },
       ],
     },
@@ -1365,118 +1284,6 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'note',
           text: 'AITCHEK runs this measurement for you: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer word for word and who was named instead, and tells you when the problem is technical. The first scan is free.',
-        },
-      ],
-    },
-  },
-  {
-    slug: 'geo-vs-seo',
-    published: '2026-12-07',
-    updated: '2026-12-07',
-    sources: [GOOGLE_AI_FEATURES, OPENAI_BOTS, GEO_PAPER],
-    ar: {
-      title: 'GEO أم SEO؟ ما الذي يتغيّر، وما الذي يبقى كما هو (2026)',
-      description:
-        'SEO يرتّبك في قائمة روابط، وGEO يجعلك اسماً داخل جوابٍ يكتبه الذكاء الاصطناعي. ما الذي يتغيّر في النتيجة والقياس، ولماذا لا يلغي GEO السيو، وكيف يعمل متجرٌ صغير على الاثنين معاً.',
-      answer:
-        'SEO هو أن تظهر صفحتك في قائمة نتائج البحث، وGEO هو أن يذكرك ChatGPT وGoogle AI بالاسم داخل جوابٍ مكتوب. الأساس واحد: صفحاتٌ تُقرأ، ومحتوى يجيب. والمختلف هو النتيجة وطريقة قياسها: في SEO مركزٌ ونقرات، وفي GEO هل ذُكرت، وبأيّ صفة، ومن ذُكر بدلاً منك. GEO لا يلغي SEO، بل يبني عليه.',
-      blocks: [
-        { kind: 'h2', text: 'ما الذي يتغيّر' },
-        {
-          kind: 'ul',
-          items: [
-            'النتيجة — SEO: عشرة روابط يختار منها الزبون. GEO: جوابٌ واحد، فيه اسمٌ أو اثنان أو لا أحد.',
-            'القياس — SEO: المركز والنقرات في Search Console. GEO: هل ذُكرت في جواب سؤال زبونك، ومن ذُكر بدلاً منك.',
-            'الإشارة — SEO: الروابط إلى صفحتك. GEO: أن يُذكر اسمك في مصادر مستقلّة يثق بها النموذج، ولو بلا رابط.',
-            'الزمن — SEO: ترتيبٌ يتغيّر ببطء. GEO: أجوبة تتغيّر من سؤالٍ لآخر ومن يومٍ لآخر، فتحتاج قياساً متكرّراً.',
-          ],
-        },
-        { kind: 'h2', text: 'ما الذي يبقى كما هو' },
-        {
-          kind: 'p',
-          text: 'تقول Google في وثيقتها عن ميزات الذكاء الاصطناعي في البحث إن الظهور في AI Overviews وAI Mode لا يحتاج متطلّباتٍ تقنية إضافية: أن تكون الصفحة مفهرسة ومؤهّلة للظهور بمقتطف في البحث العادي — ولا ضمان للظهور بعد ذلك. وبحث ChatGPT يقرأ الويب بزاحفه OAI-SearchBot. فالصفحة التي لا تُفهرس ولا تُقرأ لا تُرتَّب ولا تُقتبس.',
-        },
-        {
-          kind: 'ul',
-          items: [
-            'زواحف البحث مسموحة في robots.txt، والمحتوى في HTML لا بعد JavaScript.',
-            'صفحة لكلّ سؤال، والجواب في أوّل فقرة.',
-            'بيانات منظّمة صحيحة، وسعرٌ يطابق الصفحة.',
-            'سرعةٌ معقولة وروابط داخلية بين صفحاتك.',
-          ],
-        },
-        { kind: 'h2', text: 'هل يلغي GEO السيو؟' },
-        {
-          kind: 'p',
-          text: 'لا. المحرّكات التوليدية تبحث في الويب ثم تكتب، فما لا يظهر في البحث نادراً ما يدخل الجواب. لكنّ السيو وحده لا يكفي: صفحةٌ في المركز الأوّل قد لا تُذكر في جواب ChatGPT إن لم تكن فقرتها الأولى جواباً، أو إن لم يذكر اسمَك أحدٌ غيرك.',
-        },
-        { kind: 'h2', text: 'متجرٌ صغير: كيف يعمل على الاثنين' },
-        {
-          kind: 'ol',
-          items: [
-            'الأساس التقني مرّة واحدة: الزواحف، وHTML، والبيانات المنظّمة. يخدم الاثنين.',
-            'صفحات المنتجات والفئات بجوابٍ في أوّلها ومواصفات بالأرقام. يخدم الاثنين.',
-            'Search Console لـ SEO كلّ أسبوع: ما الكلمات التي تظهر لها؟',
-            'سؤال زبونك لـ ChatGPT وGoogle AI كلّ أسبوع: هل ذُكرت؟ ومن ذُكر بدلاً منك؟',
-            'أن يُذكر اسمك خارج موقعك: المراجعات، والمقارنات، والنقاشات في مجالك. هذا ما يميّز GEO.',
-          ],
-        },
-        {
-          kind: 'note',
-          text: 'AITCHEK يقيس الجانب الذي لا يقيسه Search Console: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك من بلده وبلغته، ويعرض الجواب حرفياً، ومن ذُكر بدلاً منك — متجراً منافساً أو سوقاً كأمازون ونون. الفحص الأوّل مجاني.',
-        },
-      ],
-    },
-    en: {
-      title: 'GEO vs SEO: what changes, and what stays the same (2026)',
-      description:
-        'SEO ranks you in a list of links; GEO gets you named inside an answer AI writes. What changes in the result and how you measure it, why GEO does not replace SEO, and how a small store works on both.',
-      answer:
-        'SEO is getting your page into the list of search results; GEO is getting ChatGPT and Google AI to name you inside a written answer. The foundation is the same: pages that can be read and content that answers. What differs is the result and how you measure it: in SEO a position and clicks, in GEO whether you were named, how, and who was named instead. GEO does not replace SEO; it builds on it.',
-      blocks: [
-        { kind: 'h2', text: 'What changes' },
-        {
-          kind: 'ul',
-          items: [
-            'The result. SEO: ten links the shopper chooses from. GEO: one answer, with one or two names in it, or none.',
-            'The measurement. SEO: position and clicks in Search Console. GEO: whether you were named in the answer to your customer’s question, and who was named instead.',
-            'The signal. SEO: links to your page. GEO: your name mentioned in independent sources the model trusts, even without a link.',
-            'The pace. SEO: rankings that move slowly. GEO: answers that change from one question to the next and one day to the next, so you need repeated measurement.',
-          ],
-        },
-        { kind: 'h2', text: 'What stays the same' },
-        {
-          kind: 'p',
-          text: 'Google says in its documentation on AI features in Search that appearing in AI Overviews and AI Mode has no additional technical requirements: the page must be indexed and eligible to show with a snippet in regular Search, and even then nothing is guaranteed. ChatGPT search reads the web with its OAI-SearchBot crawler. A page that is not indexed and cannot be read is neither ranked nor quoted.',
-        },
-        {
-          kind: 'ul',
-          items: [
-            'Search crawlers allowed in robots.txt, and content in the HTML, not only after JavaScript.',
-            'One page per question, with the answer in the first paragraph.',
-            'Valid structured data, and a price that matches the page.',
-            'Reasonable speed and internal links between your pages.',
-          ],
-        },
-        { kind: 'h2', text: 'Does GEO replace SEO?' },
-        {
-          kind: 'p',
-          text: 'No. Generative engines search the web and then write, so what does not show up in search rarely makes it into the answer. But SEO alone is not enough: a page ranked first may still not be named in a ChatGPT answer if its first paragraph is not an answer, or if nobody else mentions your name.',
-        },
-        { kind: 'h2', text: 'A small store: how to work on both' },
-        {
-          kind: 'ol',
-          items: [
-            'The technical foundation, once: crawlers, HTML, structured data. It serves both.',
-            'Product and category pages that open with an answer and give specs in numbers. Both again.',
-            'Search Console for SEO every week: which queries do you show up for?',
-            'Your customer’s question to ChatGPT and Google AI every week: were you named, and who was named instead?',
-            'Your name mentioned outside your site: reviews, comparisons, discussions in your niche. This is what sets GEO apart.',
-          ],
-        },
-        {
-          kind: 'note',
-          text: 'AITCHEK measures the side Search Console cannot: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer word for word, and who was named instead of you, whether a competing store or a marketplace like Amazon or Noon. The first scan is free.',
         },
       ],
     },
@@ -1699,96 +1506,6 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
   },
-  {
-    slug: 'aeo-checklist-small-store',
-    published: '2026-12-09',
-    updated: '2026-12-09',
-    cta: 'crawler-tool',
-    sources: [OPENAI_BOTS, GOOGLE_AI_FEATURES, SCHEMA_PRODUCT],
-    ar: {
-      title: 'قائمة AEO للمتجر الصغير: 7 خطوات هذا الأسبوع، وما تؤجّله (2026)',
-      description:
-        'قوائم الظهور في الذكاء الاصطناعي الطويلة مكتوبة لفرق كاملة. صاحب المتجر وحده يحتاج سبع خطوات بالترتيب، كلٌّ منها في دقائق: من robots.txt والسعر في HTML إلى سؤال عميلك من بلده ومن ذُكر بدلاً منك.',
-      answer:
-        'إن كنت تدير متجراً وحدك، فلا تبدأ بقائمة من 55 بنداً. ابدأ بسبع خطوات بهذا الترتيب: اسمح لزواحف البحث في robots.txt، وضع السعر والوصف في HTML، وطابق سعر البيانات المنظّمة مع الصفحة، واسأل سؤال عميلك بلغته ومن بلده، ودوّن من ذُكر بدلاً منك، واجعل أوّل فقرة في كل صفحة جواباً، واحصل على ذكرٍ واحد خارج موقعك. ثم أعد الأسئلة نفسها كل أسبوع.',
-      blocks: [
-        { kind: 'p', text: 'تنتشر قوائم طويلة للظهور في ChatGPT وGoogle AI، وكثيرٌ منها صحيح. لكنها مكتوبة لشركات عندها مكالمات مبيعات وفرق دعم وصفحات تقييم ومن يتابع التحسينات كل أسبوع. صاحب المتجر الصغير عنده ساعتان في نهاية الأسبوع. هذه النسخة المختصرة، بالترتيب الذي نبدأ به.' },
-        { kind: 'h2', text: '1. افتح الباب لزواحف البحث، والتدريب قرارك' },
-        { kind: 'p', text: 'لـ OpenAI زاحفان: GPTBot يجمع بيانات التدريب، وOAI-SearchBot يقرأ به بحث ChatGPT المواقع. متاجر كثيرة نسخت ملف robots.txt يحظر «كل بوتات الذكاء الاصطناعي» لتحمي محتواها، فحظرت الاثنين، واختفت من بحث ChatGPT بلا أي تنبيه.' },
-        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /' },
-        { kind: 'h2', text: '2. السعر والوصف في كود الصفحة' },
-        { kind: 'p', text: 'افتح صفحة منتج، واعرض مصدر الصفحة، وابحث عن السعر. إن لم تجده فهو يظهر بعد JavaScript، وزواحف كثيرة سترى صفحة شبه فارغة.' },
-        { kind: 'h2', text: '3. سعر البيانات المنظّمة يطابق الصفحة' },
-        { kind: 'p', text: 'انتهى التخفيض وبقي السعر القديم في بيانات Product. الصفحة تقول شيئاً والبيانات تقول غيره. هذا التناقض سهل أن يفوتك، ويُضعف ثقة محرّكات الإجابة بصفحتك.' },
-        { kind: 'h2', text: '4. اسأل سؤال عميلك، بلغته، ومن بلده' },
-        { kind: 'p', text: 'سؤال «أفضل متجر عبايات في الرياض» بالعربية من السعودية يُنتج جواباً غير جواب السؤال نفسه بالإنجليزية من الولايات المتحدة. تعلّمنا هذا بأنفسنا: صنّفت أداتنا مرةً متجراً إيطالياً على أنه سعودي، فسألت أسئلةً خاطئة في بلدٍ خاطئ، وأصلحنا ذلك. السؤال لا يُحسب إلا إذا كان ما يكتبه عميلك فعلاً، من حيث هو.' },
-        { kind: 'h2', text: '5. دوّن من ذُكر بدلاً منك' },
-        { kind: 'p', text: 'هذه قائمة منافسيك الحقيقية. كثيراً ما لا يكون المتجر الذي تراقبه، بل سوقٌ كأمازون ونون، أو مقالة «أفضل 10». لا تسدّ فجوةً لم تسمّها.' },
-        { kind: 'h2', text: '6. أوّل فقرة في كل صفحة هي الجواب' },
-        { kind: 'p', text: 'ما المنتج، ولمن، وبكم، ومتى يصل. ثم القصة. المحرّكات تقتبس فقرات لا صفحات، فأعطها فقرةً تستحق الاقتباس.' },
-        { kind: 'h2', text: '7. ذِكرٌ واحد خارج موقعك' },
-        { kind: 'p', text: 'موقع تقييمات، أو دليل، أو جواب حقيقي في منتدى أو نقاش في مجالك. أن يقول موقعك إنك الأفضل ادّعاء، وأن يقولها غيرك إشارة.' },
-        { kind: 'h2', text: 'ما نؤجّله الآن' },
-        {
-          kind: 'ul',
-          items: [
-            'مقارنة أجوبة واجهات API بالتطبيقات: مفيدة، لكنها ليست عاجلة لمتجر.',
-            'llms.txt والبيانات الإضافية: تجربة، لا أساس. نقول هذا ونحن نقدّم أداةً مجانية لـ llms.txt.',
-            'التوثيق والأكواد للوكلاء: هذا للشركات التقنية لا للمتاجر.',
-            'قياس حصّتك في عشرات الأسئلة: ابدأ بثلاثة أسئلة تراهن عليها.',
-          ],
-        },
-        { kind: 'h2', text: 'ثم أعد الأسئلة نفسها كل أسبوع' },
-        { kind: 'p', text: 'الأجوبة تتغيّر من أسبوعٍ لآخر، وفحصٌ واحد لا يقول الكثير. الأسئلة الثلاثة نفسها كل أسبوع تقول لك هل نجحت تحسيناتك.' },
-        {
-          kind: 'note',
-          text: 'الخطوة الأولى تأخذ عشر ثوانٍ: فاحص الزواحف المجاني يخبرك إن كان متجرك يحظر ChatGPT أو Google AI. وAITCHEK يتولّى الخطوتين الرابعة والخامسة: يسأل ChatGPT وGoogle AI Mode من بلد عميلك وبلغته، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك.',
-        },
-      ],
-    },
-    en: {
-      title: 'The AEO checklist for a small store: 7 steps this week, and what to skip (2026)',
-      description:
-        'Long AI-visibility checklists are written for whole teams. A store owner working alone needs seven steps in order, each a few minutes: from robots.txt and the price in your HTML to asking your customer’s question from their country and noting who was named instead of you.',
-      answer:
-        'If you run a store alone, don’t start with a 55-item checklist. Start with seven steps in this order: allow search crawlers in robots.txt, put the price and description in the HTML, match your structured-data price to the page, ask your customer’s question in their language and from their country, note who was named instead of you, make the first paragraph of every page an answer, and get one mention outside your own site. Then rerun the same questions every week.',
-      blocks: [
-        { kind: 'p', text: 'Long checklists for showing up in ChatGPT and Google AI are everywhere, and many of them are right. But they are written for companies with sales calls, support teams, review pages and someone who owns the reruns. A small store owner has two hours at the weekend. This is the short version, in the order we would do it.' },
-        { kind: 'h2', text: '1. Let the search crawlers in; training is your call' },
-        { kind: 'p', text: 'OpenAI runs two crawlers: GPTBot collects training data, and OAI-SearchBot is what ChatGPT search reads. Many stores copied a robots.txt that blocks “all AI bots” to protect their content, blocked both, and disappeared from ChatGPT search with no warning.' },
-        { kind: 'code', text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /' },
-        { kind: 'h2', text: '2. Price and description in the HTML' },
-        { kind: 'p', text: 'Open a product page, view the page source and search for your price. If it is not there, it loads with JavaScript, and many crawlers will see an almost empty page.' },
-        { kind: 'h2', text: '3. Your structured-data price matches the page' },
-        { kind: 'p', text: 'The sale ended and the Product data still carries the old price. The page says one thing, the data another. It is easy to miss, and it makes answer engines trust your page less.' },
-        { kind: 'h2', text: '4. Ask your customer’s question, in their language, from their country' },
-        { kind: 'p', text: '“Best abaya store in Riyadh” asked in Arabic from Saudi Arabia returns a different answer from the same question in English from the US. We learned this ourselves: our tool once profiled an Italian store as a Saudi one and asked the wrong questions in the wrong country, and we fixed it. A question only counts if it is what your customer actually types, where they actually are.' },
-        { kind: 'h2', text: '5. Write down who was named instead of you' },
-        { kind: 'p', text: 'This is your real competitor list. Often it is not the store you watch, but a marketplace like Amazon, or a “best 10” article. You cannot close a gap you have not named.' },
-        { kind: 'h2', text: '6. The first paragraph of every page is the answer' },
-        { kind: 'p', text: 'What it is, who it is for, the price, when it arrives. Then the story. Engines quote paragraphs, not pages, so give them one worth quoting.' },
-        { kind: 'h2', text: '7. One mention outside your own site' },
-        { kind: 'p', text: 'A review site, a directory, or a real answer in a forum or discussion in your niche. Your site saying you are the best is a claim; someone else saying it is a signal.' },
-        { kind: 'h2', text: 'What we would skip for now' },
-        {
-          kind: 'ul',
-          items: [
-            'Comparing API answers with the consumer apps: useful, not urgent for a store.',
-            'llms.txt and extra schema: an experiment, not a foundation. We say this while offering a free llms.txt tool.',
-            'Docs and code samples for agents: that is for software companies, not shops.',
-            'Share of voice across dozens of prompts: start with three questions you would bet on.',
-          ],
-        },
-        { kind: 'h2', text: 'Then rerun the same questions every week' },
-        { kind: 'p', text: 'Answers change from week to week, and a single check says little. The same three questions every week tell you whether your fixes worked.' },
-        {
-          kind: 'note',
-          text: 'Step one takes ten seconds: the free crawler checker tells you whether your store blocks ChatGPT or Google AI. AITCHEK handles steps four and five: it asks ChatGPT and Google AI Mode from your customer’s country and language, and shows the answer word for word and who was named instead of you.',
-        },
-      ],
-    },
-  },
-  ...CRAWLER_GUIDES,
 ];
 
 export const guideBySlug = (slug: string): Guide | undefined => GUIDES.find((g) => g.slug === slug);
@@ -1807,7 +1524,7 @@ export const guideCta = (guide: Guide, lang: 'ar' | 'en'): string =>
       : '/en';
 
 /**
- * أدلّةٌ يقترحها الدليل في آخره — من مجموعته أولاً (أدلّة الزواحف معاً)، ثم
+ * أدلّةٌ يقترحها الدليل في آخره — من مجموعته أولاً (ما يقود إلى الفاحص معاً)، ثم
  * الباقي بترتيبه. ربطٌ داخلي يوزّع ما يصل إلى صفحةٍ على أخواتها.
  */
 export function relatedGuides(slug: string, n = 3): Guide[] {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PAGES, SITE, alternatesFor, jsonLd, robotsRules, sitemapEntries } from '../lib/seo';
+import { PAGES, SITE, alternatesFor, guideAuthorJsonLd, jsonLd, robotsRules, sitemapEntries } from '../lib/seo';
 
 /**
  * موقعنا أوّل من يجتاز قواعدنا: زواحف البحث المباشر مرحَّبٌ بها بالاسم،
@@ -60,15 +60,17 @@ test('الأدلة في الخريطة بلغتيها، وكلّ دليلٍ بج
   }
 });
 
-test('دليل OAI-SearchBot: عنوانه يطابق ما يبحث عنه الناس، ويقود إلى الفاحص المجاني', async () => {
+test('دليل زواحف الذكاء الاصطناعي: OAI-SearchBot وGPTBot في العنوان، ويقود إلى الفاحص المجاني', async () => {
   const { guideBySlug, guideCta } = await import('../lib/guides');
-  const g = guideBySlug('what-is-oai-searchbot');
+  const g = guideBySlug('ai-crawlers-search-vs-training');
   assert.ok(g, 'الدليل موجود');
-  // Search Console: «what is oai searchbot» و«oai-searchbot» — العنوان يقول ذلك حرفياً.
-  assert.match(g.en.title, /^What is OAI-SearchBot\?/);
-  assert.match(g.ar.title, /OAI-SearchBot/);
-  // الفرق عن GPTBot هو جوهر الجواب.
-  for (const lang of ['ar', 'en'] as const) assert.match(g[lang].answer, /GPTBot/);
+  // Search Console: «what is oai searchbot» و«oai-searchbot» — الاسمان في العنوان حرفياً.
+  for (const lang of ['ar', 'en'] as const) {
+    assert.match(g[lang].title, /OAI-SearchBot/);
+    assert.match(g[lang].title, /GPTBot/);
+    // الفرق بين البحث والتدريب هو جوهر الجواب.
+    assert.match(g[lang].answer, /GPTBot/);
+  }
   assert.equal(guideCta(g, 'ar'), '/tools/ai-crawlers');
   assert.equal(guideCta(g, 'en'), '/en/tools/ai-crawlers');
 });
@@ -81,25 +83,44 @@ test('الدليل بلا وجهةٍ محدّدة يقود إلى الفحص ف�
   assert.equal(guideCta(g, 'en'), '/en');
 });
 
-test('صفحة لكلّ زاحف يُبحث عنه: العنوان هو السؤال، والجواب يقول بحثٌ أم تدريب', async () => {
-  const { guideBySlug, guideCta } = await import('../lib/guides');
-  const cases = [
-    ['what-is-gptbot', 'GPTBot'],
-    ['what-is-claudebot', 'ClaudeBot'],
-    ['what-is-perplexitybot', 'PerplexityBot'],
-    ['what-is-google-extended', 'Google-Extended'],
-    ['what-is-chatgpt-user', 'ChatGPT-User'],
-  ] as const;
-  for (const [slug, bot] of cases) {
-    const g = guideBySlug(slug);
-    assert.ok(g, slug);
-    assert.ok(g.en.title.startsWith(`What is ${bot}?`), slug);
-    assert.ok(g.ar.title.includes(bot), slug);
+test('دليل الزواحف يجيب عن سؤال كلّ زاحفٍ باسمه: «What is …?» عنوانٌ داخله، بعد دمج صفحاتها فيه', async () => {
+  // كانت صفحةً لكلّ زاحف (27–28 نوفمبر)؛ دُمجت في 16 ديسمبر لأنّ قوقل لم يفهرس
+  // أغلبها. السؤال باقٍ عنواناً داخل الدليل، والرابط القديم يُحوَّل إليه بـ301.
+  const { guideBySlug } = await import('../lib/guides');
+  const g = guideBySlug('ai-crawlers-search-vs-training');
+  assert.ok(g);
+  const h2 = (lang: 'ar' | 'en') => g[lang].blocks.flatMap((b) => (b.kind === 'h2' ? [b.text] : []));
+  for (const bot of ['OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) {
+    assert.ok(h2('en').some((t) => t.startsWith(`What is ${bot}?`)), bot);
+    assert.ok(h2('ar').some((t) => t.includes(bot)), bot);
+  }
+  for (const host of ['openai.com', 'claude.com', 'perplexity.ai', 'developers.google.com']) {
+    assert.ok(g.sources.some((s) => s.url.includes(host)), host);
+  }
+});
+
+test('اثنا عشر دليلاً لكلّ لغة، وكلّ رابطٍ قديم يُحوَّل بـ301 إلى دليلٍ حيّ بلغته', async () => {
+  const { GUIDES, guideBySlug } = await import('../lib/guides');
+  const { MERGED_GUIDES, guideRedirects } = await import('../lib/guide-redirects');
+  assert.equal(GUIDES.length, 12);
+  for (const [from, to] of Object.entries(MERGED_GUIDES)) {
+    assert.equal(guideBySlug(from), undefined, `${from} لم يعد صفحة`);
+    assert.ok(guideBySlug(to), `${from} → ${to}`);
+  }
+  const r = guideRedirects();
+  assert.equal(r.length, Object.keys(MERGED_GUIDES).length * 2);
+  assert.ok(r.every((x) => x.statusCode === 301));
+  assert.ok(r.some((x) => x.source === '/guides/what-is-gptbot' && x.destination === '/guides/ai-crawlers-search-vs-training'));
+  assert.ok(r.some((x) => x.source === '/en/guides/ai-seo' && x.destination === '/en/guides/generative-engine-optimization'));
+  // ولا رابط داخلي يمرّ بتحويل: الأدلة تربط بالبيت الجديد مباشرةً.
+  for (const g of GUIDES) {
     for (const lang of ['ar', 'en'] as const) {
-      assert.match(g[lang].answer, lang === 'ar' ? /بحث|تدريب/ : /search|train/i, `${slug} ${lang}`);
+      for (const b of g[lang].blocks) {
+        if (b.kind !== 'link') continue;
+        const slug = b.href.split('/').pop() ?? '';
+        assert.ok(!(slug in MERGED_GUIDES), `${g.slug}: ${b.href}`);
+      }
     }
-    assert.equal(guideCta(g, 'en'), '/en/tools/ai-crawlers');
-    assert.ok(g.sources.length > 0);
   }
 });
 
@@ -165,20 +186,20 @@ test('أدلّةٌ مرتبطة: ثلاثة غير الدليل نفسه، وم�
     assert.ok(rel.every((r) => r.slug !== g.slug));
     assert.equal(new Set(rel.map((r) => r.slug)).size, 3);
   }
-  const rel = relatedGuides('what-is-gptbot');
-  assert.equal(rel[0]?.cta, 'crawler-tool', 'دليل زاحف يقترح زواحف أخرى أولاً');
+  const rel = relatedGuides('appear-in-chatgpt');
+  assert.notEqual(rel[0]?.cta, 'crawler-tool', 'دليلٌ يقود إلى الفحص يقترح أخواته أولاً');
 });
 
 test('مسار الصفحة (BreadcrumbList): الرئيسية ← الأدلة ← الدليل، بروابط مطلقة بلغته', async () => {
   const { breadcrumbJsonLd } = await import('../lib/seo');
   const { guideBySlug } = await import('../lib/guides');
-  const g = guideBySlug('what-is-gptbot');
+  const g = guideBySlug('ai-crawlers-search-vs-training');
   assert.ok(g);
   const ld = breadcrumbJsonLd(g, 'en');
   assert.equal(ld['@type'], 'BreadcrumbList');
   assert.deepEqual(
     ld.itemListElement.map((i) => i.item),
-    [`${SITE}/en`, `${SITE}/en/guides`, `${SITE}/en/guides/what-is-gptbot`]
+    [`${SITE}/en`, `${SITE}/en/guides`, `${SITE}/en/guides/ai-crawlers-search-vs-training`]
   );
   assert.deepEqual(ld.itemListElement.map((i) => i.position), [1, 2, 3]);
 });
@@ -243,16 +264,19 @@ test('دليل التجارة بالوكلاء: البروتوكولات الث�
   }
 });
 
-test('دليل AI SEO: يفرّق بين المعنيين، ويقول ما يجب أن تقيسه الأداة — ويربط بدليل GEO لا يكرّره', async () => {
+test('دليل GEO يجمع AI SEO وAEO وGEO مقابل SEO: الأسماء في العنوان، وكلٌّ بعنوانٍ داخله', async () => {
+  // دُمجت صفحات ai-seo وgeo-vs-seo وaeo-vs-geo فيه (16 ديسمبر): صفحةٌ أقوى بدل أربع خفيفة.
   const { guideBySlug } = await import('../lib/guides');
-  const g = guideBySlug('ai-seo');
+  const g = guideBySlug('generative-engine-optimization');
   assert.ok(g);
-  assert.match(g.en.title, /AI SEO/);
-  assert.match(g.ar.title, /AI SEO/);
   for (const lang of ['ar', 'en'] as const) {
-    const all = JSON.stringify(g[lang]);
-    assert.match(all, /GEO/);
-    assert.ok(g[lang].blocks.some((b) => b.kind === 'link' && b.href.endsWith('/guides/generative-engine-optimization')), 'رابطٌ إلى دليل GEO');
+    for (const name of ['AI SEO', 'AEO', 'SEO']) assert.match(g[lang].title, new RegExp(name));
+    const h2 = g[lang].blocks.flatMap((b) => (b.kind === 'h2' ? [b.text] : []));
+    assert.ok(h2.some((t) => /AI SEO/.test(t)), 'AI SEO');
+    assert.ok(h2.some((t) => /AEO/.test(t)), 'AEO');
+  }
+  for (const host of ['arxiv.org', 'developers.google.com']) {
+    assert.ok(g.sources.some((s) => s.url.includes(host)), host);
   }
 });
 
@@ -282,6 +306,18 @@ test('عنوانا دليلين يحملان كلمتين صاعدتين (تقر
   // DataForSEO، أمريكا، 7 ديسمبر 2026: «ai search optimization» 1,600 (+36%)،
   // و«how to rank in chatgpt» 170 (+100%). العنوان هو ما يُطابَق في النتيجة.
   const { guideBySlug } = await import('../lib/guides');
-  assert.match(guideBySlug('ai-seo')?.en.title ?? '', /AI search optimization/);
+  assert.match(guideBySlug('generative-engine-optimization')?.en.title ?? '', /AI search optimization/);
   assert.match(guideBySlug('appear-in-chatgpt')?.en.title ?? '', /rank in ChatGPT/);
+});
+
+test('كاتب الأدلة شخصٌ باسمه، يربط بصفحة «من نحن» بلغتها وبحسابه، ويعمل في AITCHEK', () => {
+  // E-E-A-T: Article بلا كاتبٍ حقيقي أضعف من Article بكاتب. الاسم من «من نحن» حرفياً.
+  for (const lang of ['ar', 'en'] as const) {
+    const a = guideAuthorJsonLd(lang);
+    assert.equal(a['@type'], 'Person');
+    assert.equal(a.name, 'Boussetta Mohamed');
+    assert.equal(a.url, `${SITE}${lang === 'ar' ? '/about' : '/en/about'}`);
+    assert.ok(a.sameAs.every((u) => u.startsWith('https://')));
+    assert.equal(a.worksFor.name, 'AITCHEK');
+  }
 });

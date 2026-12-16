@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ScanResult, StoreProfile } from '@wakeelcheck/core';
 import { memoryStore } from '@wakeelcheck/limits';
-import { handleReportEmail, summarize, REPORT_MAILS_PER_IP_PER_DAY, type ReportEmailDeps } from '../lib/report-email';
+import { handleReportEmail, summarize, REPORT_FIXES_MAX, REPORT_MAILS_PER_IP_PER_DAY, type ReportEmailDeps } from '../lib/report-email';
+import { reportEmail } from '../lib/mailer';
 import type { Mail } from '../lib/mailer';
 import { leadKey } from '../lib/scan-post';
 import { hashIp } from '@wakeelcheck/limits';
@@ -14,7 +15,10 @@ const scan = (over: Partial<ScanResult> = {}): ScanResult => ({
   kind: 'quick',
   status: 'done',
   profile: { domain: 'aboalizz.com' } as StoreProfile,
-  questions: [],
+  questions: [
+    { id: 'q1', text: 'وش أفضل محل عود في الرياض؟', intent: 'discovery' },
+    { id: 'q2', text: 'عود كمبودي أصلي مع توصيل سريع؟', intent: 'price' },
+  ],
   answers: [
     {
       questionId: 'q1',
@@ -85,7 +89,8 @@ test('البريد يُحفظ مع scan_id، والتقرير يُرسل بلغ�
   assert.deepEqual(h.leads, [{ email: 'owner@store.com', domain: 'aboalizz.com', scanId: 'scan-1', locale: 'ar' }]);
   assert.equal(h.sent.length, 1);
   assert.equal(h.sent[0]?.to, 'owner@store.com');
-  assert.ok(h.sent[0]?.html.includes('https://aitchek.online/?r=scan-1'));
+  assert.ok(h.sent[0]?.html.includes('https://aitchek.online/?r=scan-1&amp;full=1'), 'الرابط يفتح الحلول مباشرة');
+  assert.ok(h.sent[0]?.text.includes('https://aitchek.online/?r=scan-1&full=1'));
   assert.ok(h.sent[0]?.text.includes('ذُكر متجرك في 1 من 2 إجابات.'));
 });
 
@@ -160,6 +165,8 @@ test('فشل الحفظ لا يُسقط الطلب، ويُذكر في السج�
   assert.equal(h.sent.length, 1, 'التقرير وصل رغم سقوط الحفظ');
 });
 
+// 16 ديسمبر 2026: الملخّص صار التقرير الكامل — الأسئلة التي غاب عنها المتجر
+// والحلول خطوةً بخطوة — لأن النتيجة على الشاشة صارت مختصرة والتفاصيل بالبريد.
 test('الملخّص من الفحص وحده: المتاجر فقط، بلا تكرار، وأثقل قاعدة راسبة', () => {
   const s = summarize(scan(), 'en');
   assert.deepEqual(s, {
@@ -168,5 +175,73 @@ test('الملخّص من الفحص وحده: المتاجر فقط، بلا ت
     answers: 2,
     rivals: ['تيله', 'سوق سارة'],
     fix: 'Add AggregateRating',
+    missed: [{ question: 'عود كمبودي أصلي مع توصيل سريع؟', engines: ['Google AI Mode'], named: ['سوق سارة'] }],
+    fixes: [{ title: 'Add AggregateRating', evidence: '' }],
+    failed: 1,
   });
+});
+
+test('محرّكٌ لم يُجب ليس غياباً: لا يُعدّ ولا يُذكر في الأسئلة', () => {
+  const base = scan();
+  const silent = { ...base.answers[1]!, questionId: 'q1', engine: 'ai_mode' as const, answerText: '  ', storeMentioned: false };
+  const s = summarize({ ...base, answers: [...base.answers, silent] }, 'ar');
+  assert.equal(s.answers, 2);
+  assert.deepEqual(s.missed?.map((m) => m.question), ['عود كمبودي أصلي مع توصيل سريع؟']);
+});
+
+test('الحلول بترتيب الوزن، مع الدليل والكود، وبحدٍّ أقصى', () => {
+  const rules = Array.from({ length: REPORT_FIXES_MAX + 3 }, (_, i) => ({
+    key: `r${i}`,
+    passed: false,
+    weight: i,
+    detail: { ar: `قاعدة ${i}`, en: `Rule ${i}` },
+    evidence: i === REPORT_FIXES_MAX + 2 ? 'robots.txt: Disallow: /' : '',
+    ...(i === REPORT_FIXES_MAX + 2 ? { fixSnippet: 'User-agent: OAI-SearchBot\nAllow: /' } : {}),
+  }));
+  const s = summarize(scan({ rules: [...rules, { key: 'ok', passed: true, weight: 99, detail: { ar: 'تمام', en: 'OK' }, evidence: '' }] }), 'ar');
+  assert.equal(s.fixes?.length, REPORT_FIXES_MAX);
+  assert.equal(s.failed, REPORT_FIXES_MAX + 3);
+  assert.deepEqual(s.fixes?.[0], {
+    title: `قاعدة ${REPORT_FIXES_MAX + 2}`,
+    evidence: 'robots.txt: Disallow: /',
+    snippet: 'User-agent: OAI-SearchBot\nAllow: /',
+  });
+  assert.ok(s.fixes?.every((f) => f.title !== 'تمام'), 'الناجحة لا تدخل الحلول');
+});
+
+test('رسالة التقرير الكامل: الأسئلة الغائبة والحلول والكود، بلا HTML يكسرها', () => {
+  const s = summarize(
+    scan({
+      rules: [
+        {
+          key: 'robots.oai',
+          passed: false,
+          weight: 9,
+          detail: { ar: 'اسمح لـ OAI-SearchBot', en: 'Allow OAI-SearchBot' },
+          evidence: 'Disallow: /',
+          fixSnippet: '<meta name="robots" content="index">',
+        },
+        { key: 'schema.rating', passed: false, weight: 5, detail: { ar: 'أضف AggregateRating', en: 'Add AggregateRating' }, evidence: '' },
+      ],
+    }),
+    'ar'
+  );
+  const mail = reportEmail(s, { to: 'o@s.com', url: 'https://aitchek.online/?r=scan-1&full=1', locale: 'ar' });
+  assert.ok(mail.html.includes('الأسئلة اللي ما بان فيها متجرك'));
+  assert.ok(mail.html.includes('عود كمبودي أصلي مع توصيل سريع؟'));
+  assert.ok(mail.html.includes('الحلول خطوة بخطوة'));
+  assert.ok(mail.html.includes('&lt;meta name=&quot;robots&quot;'), 'الكود يُهرَّب');
+  assert.ok(!mail.html.includes('<meta name="robots"'));
+  assert.ok(mail.text.includes('1. اسمح لـ OAI-SearchBot'));
+  assert.ok(mail.text.includes('2. أضف AggregateRating'));
+  assert.ok(mail.html.indexOf('اسمح لـ') < mail.html.indexOf('أضف AggregateRating'), 'الأثقل أوّلاً');
+});
+
+test('ملخّصٌ قديم بلا قوائم: السطر الواحد «أوّل شي تصلّحه» يبقى', () => {
+  const mail = reportEmail(
+    { domain: 'x.com', mentioned: 0, answers: 2, rivals: [], fix: 'أضف AggregateRating' },
+    { to: 'o@s.com', url: 'https://aitchek.online/?r=1', locale: 'ar' }
+  );
+  assert.ok(mail.text.includes('أوّل شي تصلّحه: أضف AggregateRating'));
+  assert.ok(!mail.html.includes('الحلول خطوة بخطوة'));
 });

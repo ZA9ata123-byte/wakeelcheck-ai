@@ -16,7 +16,8 @@ import type { ScanResult } from '@wakeelcheck/core';
 import { StoreUnavailableError, hashIp, type KeyValueStore } from '@wakeelcheck/limits';
 import { createHash } from 'node:crypto';
 import { pickCause } from './cause';
-import { reportEmail, reportUrl, type Mailer } from './mailer';
+import { reportEmail, type Mailer, type ReportSummary } from './mailer';
+import { fullReportUrl } from './report-gate';
 import { EMAIL, clientIp, leadKey } from './scan-post';
 
 export interface ReportEmailDeps {
@@ -39,21 +40,70 @@ export const REPORT_MAILS_PER_IP_PER_DAY = 5;
 
 const digestOf = (email: string): string => createHash('sha256').update(email).digest('hex').slice(0, 24);
 
-/** ما يقوله البريد — من الفحص وحده. */
-export function summarize(scan: ScanResult, locale: 'ar' | 'en') {
-  const rivals: string[] = [];
-  for (const a of scan.answers) {
+const ENGINE_NAMES: Record<string, string> = {
+  chatgpt: 'ChatGPT',
+  ai_mode: 'Google AI Mode',
+  ai_overviews: 'Google AI Overviews',
+  perplexity: 'Perplexity',
+  copilot: 'Copilot',
+};
+
+/** أقصى عدد إصلاحات في الرسالة — الباقي في الرابط. */
+export const REPORT_FIXES_MAX = 10;
+
+const storeNames = (answers: ScanResult['answers']): string[] => {
+  const names: string[] = [];
+  for (const a of answers) {
     for (const c of a.competitors) {
-      if ((c.kind ?? 'store') === 'store' && !rivals.includes(c.name)) rivals.push(c.name);
+      if ((c.kind ?? 'store') === 'store' && !names.includes(c.name)) names.push(c.name);
     }
   }
+  return names;
+};
+
+/**
+ * ما يقوله البريد — من الفحص وحده (القاعدة 06).
+ *
+ * «غاب عنها» تُحسب من الإجابات التي وصلت فعلاً: محرّكٌ لم يُجب ليس غياباً.
+ */
+export function summarize(scan: ScanResult, locale: 'ar' | 'en'): ReportSummary {
   const cause = pickCause(scan.rules);
+  const measured = scan.answers.filter((a) => a.answerText.trim() !== '');
+
+  const order = scan.questions.map((q) => q.id);
+  for (const a of measured) if (!order.includes(a.questionId)) order.push(a.questionId);
+  const missed = order
+    .map((id) => {
+      const absent = measured.filter((a) => a.questionId === id && !a.storeMentioned);
+      const text = scan.questions.find((q) => q.id === id)?.text ?? '';
+      return {
+        question: text,
+        engines: [...new Set(absent.map((a) => ENGINE_NAMES[a.engine] ?? a.engine))],
+        named: storeNames(absent).slice(0, 5),
+      };
+    })
+    .filter((m) => m.engines.length > 0 && m.question !== '');
+
+  const hasFix = (r: ScanResult['rules'][number]): number => (r.fixSnippet !== undefined && r.fixSnippet !== '' ? 1 : 0);
+  const fixes = scan.rules
+    .filter((r) => !r.passed)
+    .sort((a, b) => b.weight - a.weight || hasFix(b) - hasFix(a))
+    .slice(0, REPORT_FIXES_MAX)
+    .map((r) => ({
+      title: r.detail[locale],
+      evidence: r.evidence,
+      ...(r.fixSnippet !== undefined && r.fixSnippet !== '' ? { snippet: r.fixSnippet } : {}),
+    }));
+
   return {
     domain: scan.profile?.domain ?? '',
-    mentioned: scan.answers.filter((a) => a.storeMentioned).length,
-    answers: scan.answers.length,
-    rivals,
+    mentioned: measured.filter((a) => a.storeMentioned).length,
+    answers: measured.length,
+    rivals: storeNames(scan.answers),
     fix: cause === null ? null : cause.detail[locale],
+    missed,
+    fixes,
+    failed: scan.rules.filter((r) => !r.passed).length,
   };
 }
 
@@ -107,7 +157,7 @@ export async function handleReportEmail(req: Request, deps: ReportEmailDeps): Pr
   if (deps.mailer !== null) {
     const mail = reportEmail(summarize(scan, locale), {
       to: email,
-      url: reportUrl(deps.site, scanId, locale),
+      url: fullReportUrl(deps.site, scanId, locale),
       locale,
     });
     steps.push(['report_sent', deps.mailer(mail)]);

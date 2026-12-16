@@ -1258,8 +1258,8 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
       <div className="agent-card">
         <div className="agent-card-head">
           <div>
-            <h3>{t.agentTitle}</h3>
-            <p>{t.agentDesc}</p>
+            <h3>{t.agentReadyTitle}</h3>
+            <p>{t.agentReadyDesc}</p>
           </div>
           <div className="summary-stat score">
             <strong>{agentReport.score}</strong>
@@ -1273,7 +1273,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             return (
               <div className={`summary-stat ${ok === inGroup.length ? 'passed' : 'needs'}`} key={g.key}>
                 <strong>{t.scoreOf(ok, inGroup.length)}</strong>
-                <span>{t.agentLines[g.key]}</span>
+                <span>{t.agentReadyLines[g.key]}</span>
               </div>
             );
           })}

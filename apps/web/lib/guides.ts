@@ -48,6 +48,17 @@ const OPENAI_SHOPPING = {
   label: 'OpenAI Help — Improving the visibility of your store in ChatGPT shopping',
   url: 'https://help.openai.com/en/articles/11128490-improving-the-visibility-of-your-store-in-chatgpt-shopping',
 };
+const SALLA_MUSE = {
+  label: 'سلة — سلة تنضم إلى إطلاق Muse في السعودية (15 ديسمبر 2026)',
+  url: 'https://salla.com/blog/meta-salla-muse-ai-commerce-saudi-arabia',
+};
+const KT_MUSE_GULF = {
+  label: 'Khaleej Times — Meta’s Muse rolled out in Gulf countries (Dec 10, 2026)',
+  url: 'https://www.khaleejtimes.com/tech/meta-muse-ai-assistant-rolled-out-gulf-countries',
+};
+const ZID_WHATSAPP = { label: 'زد — واتساب زد', url: 'https://zid.sa/ar/solutions/zid-whatsapp/' };
+const ZID_REPLY_FLOWS = { label: 'مدونة زد — شجرة الردود في واتساب', url: 'https://zid.sa/ar/blog/zid-whatsapp-reply-flows/' };
+const ZID_VOICE = { label: 'زد — زد فويس', url: 'https://zid.sa/ar/solutions/zid-voice/' };
 const SCHEMA_PRODUCT = { label: 'Schema.org — Product', url: 'https://schema.org/Product' };
 const GEO_PAPER = {
   label: 'Aggarwal et al. — GEO: Generative Engine Optimization (arXiv:2311.09735)',
@@ -684,6 +695,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'p',
           text: 'الإعدادات تجعل متجرك قابلاً للقراءة، لكنها لا تقول لك هل يذكرك ChatGPT حين يسأله زبونٌ سعودي «أين أشتري…؟»، ولا من يذكر بدلاً منك. هذا يُقاس بسؤاله فعلاً.',
         },
+        { kind: 'link', text: 'جديد: سلة شريكة إطلاق Muse من ميتا، وش يعني هذا لمتجرك؟', href: '/guides/salla-muse-zid-whatsapp-chatgpt' },
         {
           kind: 'note',
           text: 'AITCHEK يسأل ChatGPT وGoogle AI Mode أسئلة زبونك من بلد متجرك، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، ويفحص robots.txt وبيانات المنتج في متجرك على سلة. الفحص الأوّل مجاني.',
@@ -723,6 +735,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'p',
           text: 'The settings make your store readable, but they do not tell you whether ChatGPT names you when a Saudi shopper asks “where can I buy…?”, or who it names instead. That is measured by actually asking it.',
         },
+        { kind: 'link', text: 'New: Salla joins Meta’s Muse launch. What it means for your store', href: '/en/guides/salla-muse-zid-whatsapp-chatgpt' },
         {
           kind: 'note',
           text: 'AITCHEK asks ChatGPT and Google AI Mode your customers’ questions from your store’s country, shows the answer verbatim and who was named instead of you, and checks robots.txt and product data on your Salla store. The first scan is free.',
@@ -1502,6 +1515,142 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'note',
           text: 'AITCHEK checks whether your store blocks AI crawlers, asks ChatGPT and Google AI Mode your customers’ questions, and shows the answer word for word and who was named instead of you. The first scan is free.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'salla-muse-zid-whatsapp-chatgpt',
+    published: '2026-12-16',
+    updated: '2026-12-16',
+    sources: [SALLA_MUSE, KT_MUSE_GULF, ZID_WHATSAPP, ZID_REPLY_FLOWS, ZID_VOICE, OPENAI_SHOPPING, GOOGLE_AI_FEATURES],
+    ar: {
+      title: 'Muse في سلة وواتساب زد: يبيعون لعميلك داخل المحادثة، بس مين يجيب لك العميل من ChatGPT؟ (2026)',
+      description:
+        'سلة صارت من شركاء إطلاق ميوز (Muse)، وكيل ميتا الذكي في السعودية، وزد تبيع لك عبر واتساب من داخل لوحة متجرك. وش يعني هذا لتاجر سلة وزد، وليش يبقى سؤال ثاني: هل ChatGPT وGoogle AI Mode يذكرون متجرك أصلاً؟',
+      answer:
+        'في ديسمبر 2026 بدأت ميتا تطرح وكيلها Muse في السعودية والخليج، وأعلنت سلة إنها من شركاء الإطلاق: منتجات تجارها تطلع في محادثة التسوّق داخل Muse، والعميل يكمل الشراء في متجر التاجر. وزد عندها «واتساب زد» داخل لوحة المتجر يرد على العميل ويذكّره بسلته. الخطوتين تخدمك لما يكون العميل داخل المحادثة، بس كثير من العملاء يسألون ChatGPT وGoogle AI Mode قبلها، وهذا ما يقيسه أي واحد من الإعلانين.',
+      blocks: [
+        { kind: 'h2', text: 'وش أعلنت سلة بالضبط؟' },
+        {
+          kind: 'p',
+          text: 'في 15 ديسمبر 2026 أعلنت سلة انضمامها لإطلاق Muse في السعودية كأحد شركاء الإطلاق. Muse وكيل ذكاء اصطناعي شخصي من ميتا: ما يكتفي بالجواب، ينفّذ مهام عن المستخدم، ويطلب موافقته قبل أي مهمة مثل الشراء. وحسب إعلان سلة، المستخدم يكتشف المنتجات ويتسوّق بالمحادثة، ويكمل الشراء في متجر التاجر نفسه.',
+        },
+        {
+          kind: 'ul',
+          items: [
+            'وين يشتغل: تطبيق Muse على iOS وAndroid، وموقع muse.ai، وواتساب، بأكثر من 40 لغة منها العربية، لمن عمره 18 وفوق.',
+            'متى: بدأ الطرح في دول الخليج الست في 10 ديسمبر 2026 حسب Khaleej Times، وإعلان سلة نزل بعدها.',
+            'وش على التاجر يسوي: إعلان سلة ما ذكر أي خطوة مطلوبة من التاجر، ولا شروط تجارية.',
+          ],
+        },
+        { kind: 'note', text: 'التفاصيل من إعلان سلة الرسمي. إذا نزّلت سلة إعدادات أو شروط للتجار، إعلانها هو المرجع.' },
+        { kind: 'h2', text: 'وزد؟ البيع من داخل واتساب' },
+        {
+          kind: 'p',
+          text: 'زد راهنت على القناة اللي عميلك فيها أصلاً: «واتساب زد» مبني داخل لوحة المتجر، بنفس العملاء ونفس الطلبات. يرسل رد ترحيبي تلقائي حتى برا وقت الدوام، ويذكّر العميل بسلته المتروكة وبحالة طلبه، ومن سبتمبر 2026 صار فيه «شجرة الردود» اللي تحوّل الرد الآلي لمسارات دعم. وعند زد كذلك «زد فويس»، وكيل صوتي يتصل بالعميل اللي ترك سلته، وهو حسب صفحة زد في إطلاق تجريبي محدود.',
+        },
+        { kind: 'h2', text: 'المشترك بينهم: يشتغلون لما العميل يكون وصلك' },
+        {
+          kind: 'p',
+          text: 'Muse يعرض منتجات تجار سلة لما المستخدم يتسوّق داخله، وواتساب زد يرد على العميل لما يراسلك. خطوات زينة للتاجر، والاثنين يبيعون لك داخل المحادثة. بس فيه لحظة قبلها: العميل يكتب في ChatGPT «وين ألقى عود أصلي في الرياض؟»، أو يبحث في Google ويطلع له AI Mode. هناك الجواب يذكر متجر أو اثنين، يختارهم المحرك من مصادر في الويب، مو من كتالوج منصتك.',
+        },
+        { kind: 'h2', text: 'اللي ما يقيسه أي واحد من الإعلانين' },
+        {
+          kind: 'ul',
+          items: [
+            'هل ChatGPT يذكر متجرك لما عميل من بلدك يسأل عن منتجك؟',
+            'مين المنافس اللي يذكره بدالك، وبأي جملة بالضبط؟',
+            'هل Google AI Mode يطلّع متجرك في جوابه، ولا يطلّع غيرك؟',
+            'هل ملف robots.txt حق متجرك يسمح لزاحف بحث ChatGPT (OAI-SearchBot) يقرا صفحاتك؟',
+          ],
+        },
+        {
+          kind: 'p',
+          text: 'هذا مو تقصير من سلة ولا من زد: شغلهم البيع وإدارة المتجر والمحادثة مع العميل، وسوّوه زين. أما وش تقوله محركات الذكاء الاصطناعي عن متجرك برا المنصة، فما أحد يعرفه إلا اللي يسألها.',
+        },
+        { kind: 'h2', text: 'وش تسوي هالأسبوع' },
+        {
+          kind: 'ol',
+          items: [
+            'إذا متجرك على سلة: تابع إعلان Muse من سلة، وكمّل أسماء منتجاتك وأسعارها ووصفها، لأن هذا اللي ينعرض في أي محادثة.',
+            'إذا متجرك على زد: فعّل واتساب زد، واضبط الرد الترحيبي وشجرة الردود عشان ما يضيع عليك عميل راسلك.',
+            'في الحالتين: افتح yourstore.com/robots.txt بنطاق متجرك، وتأكد إن OAI-SearchBot وGooglebot مو محجوبين.',
+            'اسأل ChatGPT سؤال عميلك بلهجته ومن بلده، وشوف مين يذكر.',
+          ],
+        },
+        { kind: 'link', text: 'إعدادات الظهور في لوحة سلة خطوة بخطوة', href: '/guides/salla-ai-visibility' },
+        { kind: 'link', text: 'سبع خطوات عشان يطلع متجرك في ChatGPT', href: '/guides/appear-in-chatgpt' },
+        { kind: 'link', text: 'Google AI Mode وAI Overviews: كيف يظهر متجرك في إجابات Google', href: '/guides/google-ai-mode-and-ai-overviews' },
+        { kind: 'link', text: 'وكلاء التسوّق بالذكاء الاصطناعي: هل متجرك يحجبهم بالغلط؟', href: '/guides/ai-shopping-agents' },
+        {
+          kind: 'note',
+          text: 'AITCHEK يسأل ChatGPT وGoogle AI Mode أسئلة عميلك من بلد متجرك، ويعرض الجواب حرفياً ومين انذكر بدالك، ويفحص robots.txt وبيانات المنتج في متجرك على سلة أو زد. الفحص الأول مجاني.',
+        },
+      ],
+    },
+    en: {
+      title: 'Salla joins Meta’s Muse, Zid sells on WhatsApp: who brings you the shopper from ChatGPT? (2026)',
+      description:
+        'Salla is a launch partner for Muse, Meta’s AI agent, in Saudi Arabia, and Zid sells through WhatsApp from inside your store dashboard. What that means for Salla and Zid merchants, and why a second question remains: do ChatGPT and Google AI Mode name your store at all?',
+      answer:
+        'In December 2026 Meta began rolling out its Muse agent in Saudi Arabia and the Gulf, and Salla announced it is a launch partner: its merchants’ products appear in Muse’s shopping conversations, and the shopper completes the purchase on the merchant’s store. Zid offers WhatsApp Zid inside the store dashboard to reply to shoppers and remind them of their carts. Both help once the shopper is in the conversation, but many shoppers ask ChatGPT and Google AI Mode first, and neither announcement measures that.',
+      blocks: [
+        { kind: 'h2', text: 'What exactly did Salla announce?' },
+        {
+          kind: 'p',
+          text: 'On December 15, 2026 Salla announced it has joined the Muse launch in Saudi Arabia as one of its launch partners. Muse is Meta’s personal AI agent: it does not just answer, it carries out tasks for the user and asks for approval before any task such as a purchase. According to Salla’s announcement, the user discovers products and shops through conversation, then completes the purchase on the merchant’s own store.',
+        },
+        {
+          kind: 'ul',
+          items: [
+            'Where it runs: the Muse app on iOS and Android, muse.ai, and WhatsApp, in more than 40 languages including Arabic, for users 18 and over.',
+            'When: the rollout in the six Gulf countries began on December 10, 2026 according to Khaleej Times, and Salla’s announcement followed.',
+            'What merchants must do: Salla’s announcement does not list any required merchant step or commercial terms.',
+          ],
+        },
+        { kind: 'note', text: 'Details are from Salla’s official announcement. If Salla publishes merchant settings or terms, its announcement is the reference.' },
+        { kind: 'h2', text: 'And Zid? Selling from inside WhatsApp' },
+        {
+          kind: 'p',
+          text: 'Zid bets on the channel your shopper already uses: WhatsApp Zid is built into the store dashboard, with the same customers and the same orders. It sends an instant welcome reply even outside working hours, reminds shoppers of abandoned carts and order status, and since September 2026 it has reply flows that turn auto-replies into support paths. Zid also has Zid Voice, a voice agent that calls shoppers who left a cart, which Zid’s page describes as a limited trial launch.',
+        },
+        { kind: 'h2', text: 'What they share: they work once the shopper has reached you' },
+        {
+          kind: 'p',
+          text: 'Muse shows Salla merchants’ products when the user shops inside it, and WhatsApp Zid replies when a shopper messages you. Both are good steps for merchants, and both sell for you inside the conversation. But there is a moment before that: the shopper types into ChatGPT “where can I find authentic oud in Riyadh?”, or searches Google and gets AI Mode. There, the answer names one or two stores, chosen by the engine from web sources, not from your platform’s catalog.',
+        },
+        { kind: 'h2', text: 'What neither announcement measures' },
+        {
+          kind: 'ul',
+          items: [
+            'Does ChatGPT name your store when a shopper in your country asks about your product?',
+            'Which competitor does it name instead, and in what exact sentence?',
+            'Does Google AI Mode show your store in its answer, or someone else’s?',
+            'Does your store’s robots.txt let ChatGPT’s search crawler (OAI-SearchBot) read your pages?',
+          ],
+        },
+        {
+          kind: 'p',
+          text: 'This is not a shortcoming of Salla or Zid: their job is selling, running the store and talking to the shopper, and they do it well. What AI engines say about your store outside the platform is only known to whoever asks them.',
+        },
+        { kind: 'h2', text: 'What to do this week' },
+        {
+          kind: 'ol',
+          items: [
+            'If your store is on Salla: follow Salla’s Muse announcement, and complete your product names, prices and descriptions, because that is what any conversation shows.',
+            'If your store is on Zid: turn on WhatsApp Zid, and set up the welcome reply and reply flows so no shopper who messages you is lost.',
+            'Either way: open yourstore.com/robots.txt on your own domain and make sure OAI-SearchBot and Googlebot are not blocked.',
+            'Ask ChatGPT your shopper’s question, in their dialect and from their country, and see who it names.',
+          ],
+        },
+        { kind: 'link', text: 'Visibility settings in the Salla dashboard, step by step', href: '/en/guides/salla-ai-visibility' },
+        { kind: 'link', text: 'Seven steps to get your store into ChatGPT', href: '/en/guides/appear-in-chatgpt' },
+        { kind: 'link', text: 'Google AI Mode and AI Overviews: how your store shows up in Google’s AI answers', href: '/en/guides/google-ai-mode-and-ai-overviews' },
+        { kind: 'link', text: 'AI shopping agents: is your store blocking them by accident?', href: '/en/guides/ai-shopping-agents' },
+        {
+          kind: 'note',
+          text: 'AITCHEK asks ChatGPT and Google AI Mode your shoppers’ questions from your store’s country, shows the answer word for word and who was named instead of you, and checks robots.txt and product data on your Salla or Zid store. The first scan is free.',
         },
       ],
     },

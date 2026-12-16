@@ -31,12 +31,15 @@ export type LangAction = { kind: 'none' } | { kind: 'ask'; suggest: Lang } | { k
 /**
  * ماذا نفعل بالزائر على صفحةٍ بلغة `pageLang`:
  * - اختار من قبل لغةً أخرى ← نأخذه إليها (يفعلها `LANG_BOOT` قبل الرسم).
- * - لم يختر بعد ← نسأله مرّةً، ونبرز الإنجليزية إلا لمن متصفّحه عربي.
+ * - لم يختر بعد ومتصفّحه بلغة الصفحة ← لا شيء.
+ * - لم يختر بعد ومتصفّحه بغيرها ← نسأله مرّةً، ونبرز الإنجليزية إلا لمن متصفّحه عربي.
  * - اختار هذه اللغة، أو أغلق السؤال قديماً ← لا شيء.
  */
 export function langAction(pageLang: Lang, languages: readonly string[], chosen: string | null): LangAction {
   if (chosen === 'ar' || chosen === 'en') return chosen === pageLang ? { kind: 'none' } : { kind: 'redirect', to: chosen };
   if (chosen === 'dismissed') return { kind: 'none' };
+  // على صفحةٍ بلغة متصفّحه لا يُسأل (16 ديسمبر): زرّ اللغة في الرأس يكفيه.
+  if (preferredLang(languages) === pageLang) return { kind: 'none' };
   // الإنجليزية افتراضية (قرار الرئيس، 4 ديسمبر)، إلا لمن متصفّحه عربي.
   return { kind: 'ask', suggest: preferredLang(languages) === 'ar' ? 'ar' : 'en' };
 }

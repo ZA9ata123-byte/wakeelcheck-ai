@@ -25,7 +25,11 @@ test('لغة المتصفّح: أوّل لغةٍ عندنا، والباقي ي�
 
 test('لم يختر بعد: نسأله — والإنجليزية افتراضية، إلا لمن متصفّحه عربي', () => {
   assert.deepEqual(langAction('en', ['ar-SA'], null), { kind: 'ask', suggest: 'ar' });
-  assert.deepEqual(langAction('ar', ['ar'], null), { kind: 'ask', suggest: 'ar' }, 'على لغته: نسأله أيضاً، مرّة');
+  // 16 ديسمبر، بطلب الرئيس: من صفحته بلغة متصفّحه لا يُسأل — زرّ AR/EN فوق يكفيه.
+  // أغلب الزوّار من X على آيفون عربي، والشريط اللاصق كان يغطّي خانة الفحص.
+  assert.deepEqual(langAction('ar', ['ar'], null), { kind: 'none' }, 'على لغته: لا سؤال');
+  assert.deepEqual(langAction('ar', ['ar-SA', 'en'], null), { kind: 'none' });
+  assert.deepEqual(langAction('en', ['en-US'], null), { kind: 'none' });
   assert.deepEqual(langAction('en', ['fr'], null), { kind: 'ask', suggest: 'en' });
   // قرار الرئيس 4 ديسمبر: الإنجليزية هي الافتراض — حتى على الصفحة العربية.
   assert.deepEqual(langAction('ar', ['fr-FR'], null), { kind: 'ask', suggest: 'en' });

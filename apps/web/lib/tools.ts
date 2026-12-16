@@ -21,17 +21,17 @@ export interface FreeTool {
 export const FREE_TOOLS: readonly FreeTool[] = [
   {
     slug: 'ai-crawlers',
-    ar: { name: 'فاحص زواحف الذكاء الاصطناعي', question: 'هل ChatGPT وGoogle AI يستطيعان قراءة متجرك، أم أنهما محجوبان عنه؟', time: '10 ثوانٍ', cta: 'افحص متجرك' },
+    ar: { name: 'هل ChatGPT محجوب عن متجرك؟', question: 'نقول لك في ثوانٍ هل ChatGPT وقوقل يقدرون يقرؤون متجرك، أو فيه شي يمنعهم.', time: '10 ثوانٍ', cta: 'افحص متجرك' },
     en: { name: 'AI crawler checker', question: 'Can ChatGPT and Google AI read your store, or are they blocked from it?', time: '10 seconds', cta: 'Check your store' },
   },
   {
     slug: 'robots-txt-generator',
-    ar: { name: 'مولّد robots.txt للذكاء الاصطناعي', question: 'ملفٌّ يُبقي ChatGPT يقرأ متجرك، ويحمي السلّة والدفع والحسابات.', time: 'دقيقة واحدة', cta: 'أنشئ الملف' },
+    ar: { name: 'كيف أخلّي ChatGPT يقرأ متجري؟', question: 'نجهّز لك ملفاً تحطه في متجرك: يسمح للذكاء الاصطناعي بالقراءة، ويحمي السلة والدفع والحسابات.', time: 'دقيقة واحدة', cta: 'جهّز الملف' },
     en: { name: 'AI robots.txt generator', question: 'A file that keeps ChatGPT reading your store and keeps cart, checkout and accounts private.', time: '1 minute', cta: 'Build the file' },
   },
   {
     slug: 'llms-txt',
-    ar: { name: 'فاحص ومولّد llms.txt', question: 'هل ملف llms.txt في موقعك صحيح؟ أو أنشئ واحداً في دقيقتين.', time: 'دقيقتان', cta: 'افحص الملف' },
+    ar: { name: 'هل الذكاء الاصطناعي يفهم متجرك؟', question: 'نشوف هل عندك تعريف مختصر لمتجرك يقرؤه الذكاء الاصطناعي، أو نجهّزه لك في دقيقتين.', time: 'دقيقتان', cta: 'افحص متجرك' },
     en: { name: 'llms.txt checker and generator', question: 'Is your llms.txt valid? Or create one in two minutes.', time: '2 minutes', cta: 'Check the file' },
   },
 ];

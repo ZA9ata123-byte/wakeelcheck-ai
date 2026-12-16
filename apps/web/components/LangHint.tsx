@@ -9,7 +9,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { LANG_KEY, counterpartPath, langAction, type Lang } from '@/lib/lang-hint';
 
-function remember(value: Lang) {
+function remember(value: Lang | 'dismissed') {
   try {
     localStorage.setItem(LANG_KEY, value);
   } catch {
@@ -51,6 +51,17 @@ export default function LangHint({ lang }: { lang: Lang }) {
         <bdi lang="ar">اختر لغتك</bdi> · <bdi lang="en">Choose your language</bdi>
       </span>
       <span className="lang-choices">{lang === 'ar' ? [stay, go] : [go, stay]}</span>
+      <button
+        type="button"
+        className="lang-close"
+        aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
+        onClick={() => {
+          remember('dismissed');
+          setSuggest(null);
+        }}
+      >
+        ×
+      </button>
     </div>
   );
 }

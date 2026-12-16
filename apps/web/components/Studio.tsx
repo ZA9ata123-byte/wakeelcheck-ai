@@ -526,10 +526,10 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
           </span>
         </button>
         <nav className="nav" aria-label={t.menu}>
+          <a href={t.toolsHref}>{t.tools}</a>
           <button onClick={() => goSection('how')}>{t.how}</button>
           <button onClick={() => (scan !== null ? go('report') : goSection('evidence'))}>{t.report}</button>
           <button onClick={() => goSection('pricing')}>{t.pricing}</button>
-          <a href={t.toolsHref}>{t.tools}</a>
         </nav>
         <div className="header-tools">
           <label className="lang-wrap">
@@ -568,11 +568,11 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
       </div>
       {menu && (
         <nav className="mobile-menu" id="mobile-menu" aria-label={t.menu}>
-          <button onClick={() => go('home')}>{t.home}</button>
+          <button onClick={() => go('home')}>{t.scan}</button>
+          <a href={t.toolsHref}>{t.tools}</a>
           <button onClick={() => goSection('how')}>{t.how}</button>
           <button onClick={() => (scan !== null ? go('report') : goSection('evidence'))}>{t.report}</button>
           <button onClick={() => goSection('pricing')}>{t.pricing}</button>
-          <a href={t.toolsHref}>{t.tools}</a>
         </nav>
       )}
     </header>
@@ -657,7 +657,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
                   aria-describedby="domain-error"
                 />
                 <button className="button primary" type="submit">
-                  {t.scan}
+                  {t.heroCta}
                   {arrow}
                 </button>
               </div>

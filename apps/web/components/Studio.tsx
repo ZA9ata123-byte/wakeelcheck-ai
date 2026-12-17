@@ -27,6 +27,7 @@ import { purchaseOnReturn, track } from '@/lib/track';
 import { unmeasuredEngines } from '@/lib/coverage';
 import { LANG_KEY } from '@/lib/lang-hint';
 import { ToolCards } from '@/components/ToolCards';
+import { cleanDomain, prefillFrom, takeScan } from '@/lib/scan-handoff';
 
 // ── الأيقونات: مسارات الحزمة نفسها ─────────────────────────────
 
@@ -132,18 +133,6 @@ function reportIdFrom(search: string): string | null {
   return id !== null && /^[A-Za-z0-9-]{1,64}$/.test(id) ? id : null;
 }
 
-function cleanDomain(input: string): string | null {
-  const raw = input.trim();
-  if (raw === '' || /\s/.test(raw)) return null;
-  try {
-    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
-    if (!['http:', 'https:'].includes(u.protocol) || !u.hostname.includes('.')) return null;
-    return u.hostname.replace(/^www\./, '');
-  } catch {
-    return null;
-  }
-}
-
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 type Page = 'home' | 'scan' | 'report';
@@ -152,7 +141,12 @@ type Failure = 'error' | 'quota' | 'human' | 'gone';
 
 // ─────────────────────────────────────────────────────────────
 
-export default function Studio({ locale }: { locale: StudioLocale }) {
+/**
+ * `guides`: روابط الأدلة لتذييل الرئيسية، من الخادم (app/(ar)/page.tsx) — فلا
+ * يدخل محتوى الأدلة حزمة المتصفّح. الرئيسية أقوى صفحة، ورابطٌ منها إلى كلّ دليل
+ * يساعد Google على الزحف إلى ما وجده ولم يفهرسه.
+ */
+export default function Studio({ locale, guides = [] }: { locale: StudioLocale; guides?: readonly { href: string; title: string }[] }) {
   const t: StudioCopy = studioCopy[locale];
   const ar = locale === 'ar';
   const { box: humanBox, take: takeHumanToken } = useTurnstile(TURNSTILE_SITE_KEY, locale);
@@ -334,7 +328,8 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
   }, []);
 
   const runScan = useCallback(
-    async (target: string, email: string | null = null) => {
+    // `preset`: رمز Turnstile أُخذ قبل مغادرة الرئيسية (تسليمٌ من صفحة سلة أو زد).
+    async (target: string, email: string | null = null, preset?: string | null) => {
       clearTimers();
       cancelled.current = false;
       setScan(null);
@@ -358,7 +353,7 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
 
       track('scan_start', { lang: locale });
       try {
-        const token = await takeHumanToken();
+        const token = preset !== undefined ? preset : await takeHumanToken();
         const res = await fetch('/api/scan', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -405,6 +400,32 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
     },
     [clearTimers, go, locale, poll, showResult, t, takeHumanToken]
   );
+
+  // تسليمٌ من صفحة ثابتة (سلة، زد) — lib/scan-handoff.ts. يبقى الزائر في الرئيسية حتى
+  // يصل رمز Turnstile: الويدجت في نموذجها، ومغادرتها قبله تُسقطه. ثم يبدأ الفحص.
+  // وبلا تسليم: `?domain=` من نموذجٍ بلا JavaScript يملأ الحقل فقط.
+  useEffect(() => {
+    if (reportIdFrom(window.location.search) !== null) return;
+    let store: Storage | undefined;
+    try {
+      store = window.sessionStorage;
+    } catch {
+      store = undefined;
+    }
+    const handed = takeScan(store);
+    if (handed === null) {
+      const pre = prefillFrom(window.location.search);
+      if (pre !== null) {
+        setInput(pre);
+        window.setTimeout(() => document.getElementById('domain')?.focus(), 50);
+      }
+      return;
+    }
+    setInput(handed);
+    void takeHumanToken().then((token) => runScan(handed, null, token));
+    // مرّةً عند التحميل.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const submit = useCallback(
     (e: React.FormEvent) => {
@@ -586,6 +607,9 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
           <p>{t.footerNote}</p>
           <nav className="footer-links" aria-label={legalNav[locale].terms}>
             <a href={ar ? '/guides' : '/en/guides'}>{ar ? 'الأدلة' : 'Guides'}</a>
+            {/* صفحتا المنصّتين بالعربية وحدها: جمهورهما تجّار الخليج. */}
+            <a href="/salla">{ar ? 'متاجر سلة في ChatGPT' : 'Salla stores (Arabic)'}</a>
+            <a href="/zid">{ar ? 'متاجر زد في ChatGPT' : 'Zid stores (Arabic)'}</a>
             <a href={ar ? '/tools/ai-crawlers' : '/en/tools/ai-crawlers'}>{ar ? 'فاحص زواحف الذكاء الاصطناعي' : 'AI crawler checker'}</a>
             <a href={ar ? '/tools/llms-txt' : '/en/tools/llms-txt'}>{ar ? 'فاحص llms.txt' : 'llms.txt checker'}</a>
             <a href={ar ? '/tools/robots-txt-generator' : '/en/tools/robots-txt-generator'}>{ar ? 'مولّد robots.txt' : 'robots.txt generator'}</a>
@@ -599,6 +623,15 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             <a href={CREEM_PORTAL} rel="noopener">{legalNav[locale].manage}</a>
             <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
           </nav>
+          {guides.length > 0 && (
+            <nav className="footer-links footer-guides" aria-label={ar ? 'الأدلة' : 'Guides'}>
+              {guides.map((g) => (
+                <a key={g.href} href={g.href}>
+                  {g.title}
+                </a>
+              ))}
+            </nav>
+          )}
         </div>
         <div className="footer-controls">
           <span className="micro">{t.footer}</span>

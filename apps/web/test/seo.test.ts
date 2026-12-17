@@ -25,7 +25,9 @@ test('واجهات البرمجة خارج الفهرسة، والصفحات د�
 
 test('الخريطة: كلّ صفحة بلغتيها، بلا /api ولا تكرار', () => {
   const urls = sitemapEntries(new Date('2026-11-11T00:00:00Z')).map((e) => e.url);
-  assert.equal(urls.length, PAGES.length * 2);
+  // صفحات سلة وزد عربية فقط: رابطٌ واحد لكلّ منها، والباقي بلغتيه.
+  const expected = PAGES.reduce((n, p) => n + (p.en === null ? 1 : 2), 0);
+  assert.equal(urls.length, expected);
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.includes(SITE));
   assert.ok(urls.includes(`${SITE}/en`));

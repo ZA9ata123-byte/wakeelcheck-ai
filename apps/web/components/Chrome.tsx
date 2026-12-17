@@ -5,6 +5,7 @@
 
 import { SUPPORT_EMAIL, legalNav } from '@/lib/legal-copy';
 import { CREEM_PORTAL } from '@/lib/creem-public';
+import { GUIDES, guidePath } from '@/lib/guides';
 
 type Lang = 'ar' | 'en';
 
@@ -60,6 +61,9 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <nav className="footer-links" aria-label={nav.terms}>
             <a href={guidesOf(lang)}>{NAV[lang].guides}</a>
             <a href={lang === 'ar' ? '/tools' : '/en/tools'}>{NAV[lang].tool}</a>
+            {/* صفحتا المنصّتين بالعربية وحدها: جمهورهما تجّار الخليج. */}
+            <a href="/salla">{lang === 'ar' ? 'متاجر سلة في ChatGPT' : 'Salla stores (Arabic)'}</a>
+            <a href="/zid">{lang === 'ar' ? 'متاجر زد في ChatGPT' : 'Zid stores (Arabic)'}</a>
             <a href={lang === 'ar' ? '/tools/llms-txt' : '/en/tools/llms-txt'}>{lang === 'ar' ? 'فاحص llms.txt' : 'llms.txt checker'}</a>
             <a href={lang === 'ar' ? '/tools/robots-txt-generator' : '/en/tools/robots-txt-generator'}>{lang === 'ar' ? 'مولّد robots.txt' : 'robots.txt generator'}</a>
             <a href={lang === 'ar' ? '/about' : '/en/about'}>{lang === 'ar' ? 'من نحن' : 'About'}</a>
@@ -72,8 +76,26 @@ export function SiteFooter({ lang }: { lang: Lang }) {
             <a href={CREEM_PORTAL} rel="noopener">{nav.manage}</a>
             <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
           </nav>
+          <GuideLinks lang={lang} />
         </div>
       </div>
     </footer>
+  );
+}
+
+/**
+ * كلّ دليلٍ برابطه في تذييل كلّ صفحة. Google وجد أغلب الأدلة ولم يزحف إليها
+ * («Discovered – currently not indexed»): كانت على بُعد نقرتين من كلّ صفحة، عبر
+ * فهرس الأدلة وحده. رابطٌ من كلّ صفحة يقول إنها مهمّة.
+ */
+export function GuideLinks({ lang, guides = GUIDES.map((g) => ({ href: guidePath(g.slug, lang), title: g[lang].title })) }: { lang: Lang; guides?: readonly { href: string; title: string }[] }) {
+  return (
+    <nav className="footer-links footer-guides" aria-label={NAV[lang].guides}>
+      {guides.map((g) => (
+        <a key={g.href} href={g.href}>
+          {g.title}
+        </a>
+      ))}
+    </nav>
   );
 }

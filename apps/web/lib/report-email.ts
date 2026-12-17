@@ -50,6 +50,7 @@ export function summarize(scan: ScanResult, locale: 'ar' | 'en') {
   const cause = pickCause(scan.rules);
   return {
     domain: scan.profile?.domain ?? '',
+    type: scan.profile?.type ?? 'store',
     mentioned: scan.answers.filter((a) => a.storeMentioned).length,
     answers: scan.answers.length,
     rivals,

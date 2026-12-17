@@ -6,17 +6,24 @@
  */
 
 import * as cheerio from 'cheerio';
-import type { BuyingQuestion, Platform, QuestionIntent, StoreProfile } from '@wakeelcheck/core';
+import type { BusinessType, BuyingQuestion, Platform, QuestionIntent, StoreProfile } from '@wakeelcheck/core';
 import { parseJson, type LlmProvider } from '@wakeelcheck/llm';
 
 // ── بصمات المنصات ────────────────────────────────────────────
 
+/**
+ * بصمات المنصّة في كود الصفحة، لا في كلامها.
+ *
+ * 17 ديسمبر 2026: ثلاث شركات خدمات قُرئت «magento» لأن `mage/` تطابق داخل
+ * `image/`. وشركة تخدم متاجر سلة وزد تذكر `salla.sa` في روابطها، فلا يكفي
+ * ذكر الاسم: البصمة أصلٌ يُحمَّل من المنصّة أو كائنٌ في الصفحة.
+ */
 const PLATFORM_SIGNS: readonly [Platform, RegExp][] = [
-  ['salla', /salla\.(sa|network|dev)|window\.Salla|cdn\.salla/i],
-  ['zid', /zid\.(sa|store)|cdn\.zid|window\.zid/i],
-  ['shopify', /cdn\.shopify\.com|myshopify\.com|Shopify\.theme/i],
-  ['woocommerce', /woocommerce|wp-content\/plugins\/woocommerce|wc-ajax/i],
-  ['magento', /Magento_|mage\/|static\/version\d+\/frontend/i],
+  ['salla', /window\.Salla\b|cdn\.salla\.(sa|network)|salla\.network\/|salla-theme/i],
+  ['zid', /window\.zid\b|cdn\.zid\.(sa|store)|media\.zid\.store|zid-theme/i],
+  ['shopify', /cdn\.shopify\.com|\.myshopify\.com|Shopify\.theme/i],
+  ['woocommerce', /wp-content\/plugins\/woocommerce|wc-ajax|woocommerce-(page|cart|product)\b/i],
+  ['magento', /Magento_[A-Z]|static\/version\d+\/frontend\/|mage\/cookies|"Magento\//],
 ];
 
 export function detectPlatform(html: string): Platform {
@@ -114,25 +121,65 @@ export function detectCurrency(html: string): string | null {
 interface Country {
   code: string;
   ar: string;
+  en: string;
   phone: string;
-  currency: string;
+  /** `null` حين تتشاركها بلدان (اليورو): العملة وحدها لا تدلّ على بلد. */
+  currency: string | null;
 }
 
+/**
+ * الخليج والعرب أوّلاً، ثم أسواقٌ فحصناها فعلاً بلا بلد (rinato.studio في
+ * إيطاليا، 17 ديسمبر 2026). بلدٌ خارج القائمة يبقى كما كُتب في الصفحة.
+ */
 const COUNTRIES: readonly Country[] = [
-  { code: 'kw', ar: 'الكويت', phone: '965', currency: 'KWD' },
-  { code: 'sa', ar: 'السعودية', phone: '966', currency: 'SAR' },
-  { code: 'ae', ar: 'الإمارات', phone: '971', currency: 'AED' },
-  { code: 'qa', ar: 'قطر', phone: '974', currency: 'QAR' },
-  { code: 'bh', ar: 'البحرين', phone: '973', currency: 'BHD' },
-  { code: 'om', ar: 'عُمان', phone: '968', currency: 'OMR' },
-  { code: 'ma', ar: 'المغرب', phone: '212', currency: 'MAD' },
-  { code: 'jo', ar: 'الأردن', phone: '962', currency: 'JOD' },
-  { code: 'eg', ar: 'مصر', phone: '20', currency: 'EGP' },
+  { code: 'kw', ar: 'الكويت', en: 'Kuwait', phone: '965', currency: 'KWD' },
+  { code: 'sa', ar: 'السعودية', en: 'Saudi Arabia', phone: '966', currency: 'SAR' },
+  { code: 'ae', ar: 'الإمارات', en: 'the UAE', phone: '971', currency: 'AED' },
+  { code: 'qa', ar: 'قطر', en: 'Qatar', phone: '974', currency: 'QAR' },
+  { code: 'bh', ar: 'البحرين', en: 'Bahrain', phone: '973', currency: 'BHD' },
+  { code: 'om', ar: 'عُمان', en: 'Oman', phone: '968', currency: 'OMR' },
+  { code: 'ma', ar: 'المغرب', en: 'Morocco', phone: '212', currency: 'MAD' },
+  { code: 'jo', ar: 'الأردن', en: 'Jordan', phone: '962', currency: 'JOD' },
+  { code: 'eg', ar: 'مصر', en: 'Egypt', phone: '20', currency: 'EGP' },
+  { code: 'iq', ar: 'العراق', en: 'Iraq', phone: '964', currency: 'IQD' },
+  { code: 'lb', ar: 'لبنان', en: 'Lebanon', phone: '961', currency: 'LBP' },
+  { code: 'dz', ar: 'الجزائر', en: 'Algeria', phone: '213', currency: 'DZD' },
+  { code: 'tn', ar: 'تونس', en: 'Tunisia', phone: '216', currency: 'TND' },
+  { code: 'tr', ar: 'تركيا', en: 'Turkey', phone: '90', currency: 'TRY' },
+  { code: 'it', ar: 'إيطاليا', en: 'Italy', phone: '39', currency: null },
+  { code: 'fr', ar: 'فرنسا', en: 'France', phone: '33', currency: null },
+  { code: 'es', ar: 'إسبانيا', en: 'Spain', phone: '34', currency: null },
+  { code: 'de', ar: 'ألمانيا', en: 'Germany', phone: '49', currency: null },
+  { code: 'uk', ar: 'بريطانيا', en: 'the UK', phone: '44', currency: 'GBP' },
 ];
+
+const COUNTRY_ALIASES: Readonly<Record<string, string>> = { gb: 'uk', 'united kingdom': 'uk', uae: 'ae', ksa: 'sa' };
 
 /** «الكويت» ← «kw». */
 export function countryCode(country: string | null): string | null {
   return COUNTRIES.find((c) => c.ar === country)?.code ?? null;
+}
+
+/** اسم البلد بلغة السؤال: «الكويت» ← «Kuwait» للإنجليزية. خارج القائمة: كما هو. */
+export function countryName(country: string, lang: 'ar' | 'en'): string {
+  const c = COUNTRIES.find((x) => x.ar === country || x.en === country);
+  return c === undefined ? country : c[lang];
+}
+
+/** «IT» أو «Italy» أو «إيطاليا» ← «إيطاليا». غير معروف ← `null`. */
+export function countryFrom(value: string): string | null {
+  const v = value.trim().toLowerCase();
+  const code = COUNTRY_ALIASES[v] ?? v;
+  const c = COUNTRIES.find((x) => x.code === code || x.en.toLowerCase().replace(/^the /, '') === v || x.ar === value.trim());
+  return c?.ar ?? null;
+}
+
+/** العنوان في JSON-LD: `addressCountry` و`addressLocality` — أصدق ما في الصفحة. */
+export function detectAddress(html: string): { country: string | null; city: string | null } {
+  const country = /"addressCountry"\s*:\s*(?:"([^"]{2,60})"|\{[^}]*"name"\s*:\s*"([^"]{2,60})")/.exec(html);
+  const city = /"addressLocality"\s*:\s*"([^"]{2,60})"/.exec(html);
+  const raw = country?.[1] ?? country?.[2] ?? null;
+  return { country: raw === null ? null : countryFrom(raw), city: city?.[1]?.trim() ?? null };
 }
 
 /**
@@ -156,13 +203,17 @@ export function regionalLocale(locale: string, country: string | null): string {
  */
 export function detectCountry(html: string, domain: string, lang: string | null, currency: string | null): string | null {
   const host = domain.toLowerCase();
-  const byTld = COUNTRIES.find((c) => host.endsWith(`.${c.code}`));
+  const byTld = COUNTRIES.find((c) => host.endsWith(`.${c.code}`) || (c.code === 'uk' && host.endsWith('.co.uk')));
   if (byTld !== undefined) return byTld.ar;
+
+  // العنوان المعلن في البيانات المنظّمة: صريحٌ لا استنتاج.
+  const address = detectAddress(html).country;
+  if (address !== null) return address;
 
   let best: { c: Country; n: number } | null = null;
   for (const c of COUNTRIES) {
     // مصر (+20) بلا تكملةٍ صارمة تطابق أيّ رقم: تُشترط صيغة الجوال المصريّ.
-    const tail = c.phone === '20' ? String.raw`1\d{9}` : String.raw`\d{7,9}`;
+    const tail = c.phone === '20' ? String.raw`1\d{9}` : c.phone.length === 2 ? String.raw`\d{8,10}` : String.raw`\d{7,9}`;
     const re = new RegExp(String.raw`(?:\+|%2B|00|wa\.me/|phone=)\s?${c.phone}[\s-]?${tail}`, 'g');
     const n = html.match(re)?.length ?? 0;
     if (n > 0 && (best === null || n > best.n)) best = { c, n };
@@ -173,16 +224,39 @@ export function detectCountry(html: string, domain: string, lang: string | null,
   const byLang = COUNTRIES.find((c) => c.code === region);
   if (byLang !== undefined) return byLang.ar;
 
+  if (currency === null) return null;
   return COUNTRIES.find((c) => c.currency === currency)?.ar ?? null;
 }
 
-const PROFILE_SYSTEM = `تقرأ صفحة متجر إلكتروني وتستخرج تخصّصه ومدينته.
+const PROFILE_SYSTEM = `تقرأ صفحة نشاط تجاري على الإنترنت: متجر، أو شركة خدمات، أو تطبيق. وتستخرج ما يقدّمه.
 
-أعِد JSON فقط: {"category":"...","city":"..."|null,"brandName":"..."|null}
+أعِد JSON فقط: {"type":"store|service|app","category":"...","city":"..."|null,"country":"..."|null,"brandName":"..."|null}
 
-- category: ما يبيعه المتجر بكلمات زبونه، مثل "عبايات نسائية" أو "قهوة مختصة".
-- city: المدينة إن ذُكرت صراحةً في الصفحة، وإلا null. لا تستنتجها من العملة ولا من اللغة.
-- brandName: اسم المتجر كما يكتبه هو، وإلا null.`;
+- type:
+  store: يبيع منتجات تُشترى من الموقع نفسه (سلّة، أسعار منتجات، صفحات منتجات).
+  service: يقدّم خدمة تُطلب: وكالة، تسويق، SEO، برمجة، تصميم، استشارات، تدريب، عيادة، صيانة.
+  app: المنتج الأساسي تطبيقٌ يُحمَّل (App Store، Google Play) أو برنامجٌ يُشترك فيه.
+- category: ما يقدّمه بالدقّة وبكلمات عميله، لا تصنيفاً عامّاً.
+  نعم: "خدمات SEO وشات بوت للمتاجر الإلكترونية" · "تطبيق تمارين منزلية" · "عبايات نسائية".
+  لا: "حلول ومنتجات رقمية واستشارات" · "صحة ولياقة" · "متجر إلكتروني".
+- city: المدينة إن ذُكرت صراحةً في الصفحة (العنوان، التذييل، الهاتف)، وإلا null.
+- country: البلد بالإنجليزية إن ذُكر صراحةً في الصفحة (العنوان، التذييل)، وإلا null. لا تستنتجه من اللغة.
+- brandName: اسم النشاط كما يكتبه هو، وإلا null.`;
+
+/** روابط متاجر التطبيقات: دليلٌ أنّ المنتج تطبيق. */
+const APP_LINK = /apps\.apple\.com\/|play\.google\.com\/store\/apps/i;
+const TYPES: readonly BusinessType[] = ['store', 'service', 'app'];
+
+/**
+ * النوع: منصّة متجرٍ معروفة تحسم «متجر» مهما قال النموذج — المتاجر لا تتغيّر
+ * عمّا كانت. وبلا منصّة يُؤخذ قول النموذج، وبلا نموذج: روابط التطبيقات ← تطبيق،
+ * وإلا متجر كما كان قبل الأنواع.
+ */
+export function decideType(platform: Platform, said: unknown, html: string): BusinessType {
+  if (platform !== 'custom') return 'store';
+  if (typeof said === 'string' && (TYPES as readonly string[]).includes(said)) return said as BusinessType;
+  return APP_LINK.test(html) ? 'app' : 'store';
+}
 
 export interface ProfileResult {
   profile: StoreProfile;
@@ -191,6 +265,8 @@ export interface ProfileResult {
 }
 
 interface ProfileShape {
+  type?: unknown;
+  country?: unknown;
   category?: unknown;
   city?: unknown;
   brandName?: unknown;
@@ -232,17 +308,31 @@ export async function buildProfile(
     .join('\n')
     .replace(/\s+/g, ' ')
     .slice(0, 1200);
+  // العنوان والتذييل: أين يكون المكان صراحةً («Milano, Italy»، رقمٌ بمفتاح بلده).
+  const whereabouts = [$('address').text(), $('footer').text()].join(' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+  const platform = detectPlatform(html);
+  const productUrls = findProductUrls(html, baseUrl, sitemapXml, productLimit);
   const locale = inferLocale(lang, excerpt);
 
   let category = 'متجر إلكتروني';
   let city: string | null = null;
   let brandName: string | null = null;
+  let said: unknown = undefined;
+  let saidCountry: string | null = null;
   let costMicros = 0;
 
   try {
     const response = await llm.complete({
       system: PROFILE_SYSTEM,
-      user: `النطاق: ${domain}\n${excerpt}`,
+      user: [
+        `النطاق: ${domain}`,
+        excerpt,
+        whereabouts === '' ? '' : `العنوان والتذييل: ${whereabouts}`,
+        `روابط App Store أو Google Play: ${APP_LINK.test(html) ? 'نعم' : 'لا'}`,
+        `صفحات منتجات وُجدت: ${productUrls.length}`,
+      ]
+        .filter((x) => x !== '')
+        .join('\n'),
       json: true,
       temperature: 0,
       maxTokens: 300,
@@ -259,20 +349,30 @@ export async function buildProfile(
     if (typeof parsed.brandName === 'string' && parsed.brandName.trim().length > 0) {
       brandName = parsed.brandName.trim();
     }
+    said = parsed.type;
+    if (typeof parsed.country === 'string' && parsed.country.trim().length > 1) saidCountry = parsed.country.trim();
   } catch {
     // فشل التوصيف لا يُسقط الفحص — نكمل بالاستدلالات المجانية.
   }
 
+  const type = decideType(platform, said, html);
+  const address = detectAddress(html);
+  // البلد: أدلّة الصفحة أوّلاً، ثم ما قرأه النموذج صراحةً في العنوان والتذييل.
+  const country =
+    detectCountry(html, domain, lang ?? null, currency) ?? (saidCountry === null ? null : countryFrom(saidCountry) ?? saidCountry);
+  if (type !== 'store' && category === 'متجر إلكتروني') category = type === 'app' ? 'تطبيق' : 'خدمات';
+
   return {
     profile: {
       domain,
-      platform: detectPlatform(html),
+      type,
+      platform,
       category,
-      city,
-      country: detectCountry(html, domain, lang ?? null, currency),
+      city: city ?? address.city,
+      country,
       locale,
       currency,
-      productUrls: findProductUrls(html, baseUrl, sitemapXml, productLimit),
+      productUrls,
     },
     brandName,
     costMicros,
@@ -281,17 +381,41 @@ export async function buildProfile(
 
 // ── أسئلة الشراء ─────────────────────────────────────────────
 
-const QUESTIONS_SYSTEM = `تكتب أسئلة يسألها متسوّق حقيقي لمساعد ذكاء اصطناعي (مثل ChatGPT) قبل الشراء.
+const QUESTION_RULES = `- لا يخاطب السائل البائع: لا «عندكم» ولا «هل لديكم» ولا "do you have" ولا "your sizes". هذا سؤالٌ لبائع، والمساعد يجيب عنه متقمّصاً النشاط فلا يقيس شيئاً.
+- اذكر ما يُطلب بالدقّة كما هو معطى، والبلد أو المدينة المعطاة. لا تذكر مكاناً غير المعطى. وإن قيل «غير معروف» فاكتب سؤالاً بلا مكان.
+- اكتب باللغة المعطاة. بالعربية: بلهجة السوق المحلية، لا بالفصحى الرسمية.
+- لا تذكر اسم النشاط ولا نطاقه إطلاقاً — نريد أسئلة يسألها من لا يعرفه.`;
+
+/**
+ * الأسئلة بنوع النشاط. 17 ديسمبر 2026: شركة SEO سُئل عنها «وش المتاجر اللي
+ * تنصحون فيها لشراء منتجات رقمية» فجاء جرير — سؤال متجرٍ عن شركة خدمات.
+ */
+const QUESTIONS_SYSTEM: Record<BusinessType, string> = {
+  store: `تكتب أسئلة يسألها متسوّق حقيقي لمساعد ذكاء اصطناعي (مثل ChatGPT) قبل الشراء.
 
 أعِد JSON فقط: {"questions":[{"text":"...","intent":"discovery|price|shipping|comparison"}]}
 
 - المتسوّق لا يعرف المتجر بعد. يسأل المساعد من أين يشتري وأيّ متجر يرشّح — كلّ سؤال يطلب ترشيح متاجر أو مكان شراء.
   أمثلة: «وين ألقى عبايات سوداء ناعمة بالكويت؟» · «وش أفضل متجر أونلاين للعطور النسائية؟» · "Where can I buy modest dresses online in Kuwait?"
-- لا يخاطب المتسوّق متجراً ولا بائعاً: لا «عندكم» ولا «هل لديكم» ولا "do you have" ولا "your sizes". هذا سؤالٌ لبائع، والمساعد يجيب عنه متقمّصاً المتجر فلا يقيس شيئاً.
-- اذكر التخصص، والبلد المعطى. لا تذكر مدينةً ولا بلداً غير المعطى: متجرٌ في الكويت لا يُسأل عنه في الرياض.
-- اكتب باللغة المعطاة. بالعربية: بلهجة سوق المتجر المحلية، لا بالفصحى الرسمية.
-- لا تذكر اسم المتجر ولا نطاقه إطلاقاً — نريد أسئلة يسألها من لا يعرفه.
-- نوّع النوايا: اكتشاف، سعر، شحن، مقارنة.`;
+${QUESTION_RULES}
+- نوّع النوايا: اكتشاف، سعر، شحن، مقارنة.`,
+  service: `تكتب أسئلة يسألها شخصٌ يبحث عن شركة أو مزوّد خدمة، لمساعد ذكاء اصطناعي (مثل ChatGPT) قبل أن يتعاقد.
+
+أعِد JSON فقط: {"questions":[{"text":"...","intent":"discovery|price|comparison"}]}
+
+- السائل لا يعرف الشركة بعد. يطلب ترشيح شركات أو وكالات أو مزوّدين لهذه الخدمة بالذات — لا متاجر ولا منتجات.
+  أمثلة: «وش أفضل شركة SEO للمتاجر الإلكترونية في السعودية؟» · «مين أحسن وكالة تسوي شات بوت لمتجري؟» · "Which branding agencies in Milan work with small fashion brands?"
+${QUESTION_RULES}
+- نوّع النوايا: اكتشاف، سعر، مقارنة.`,
+  app: `تكتب أسئلة يسألها مستخدمٌ يبحث عن تطبيق، لمساعد ذكاء اصطناعي (مثل ChatGPT) قبل أن يحمّل.
+
+أعِد JSON فقط: {"questions":[{"text":"...","intent":"discovery|price|comparison"}]}
+
+- السائل لا يعرف التطبيق بعد. يطلب ترشيح تطبيقات لهذه الحاجة بالذات — لا متاجر ولا متاجر تطبيقات.
+  أمثلة: «وش أفضل تطبيق تمارين منزلية بالعربي؟» · «أبي تطبيق يساعدني أنظم أكلي، وش تنصحني؟» · "What's the best home workout app for beginners?"
+${QUESTION_RULES}
+- نوّع النوايا: اكتشاف، سعر، مقارنة.`,
+};
 
 /**
  * سؤالٌ يخاطب البائع لا المساعد — «عندكم المقاس؟»، "Do you have it in plus?".
@@ -313,10 +437,21 @@ export function addressesSeller(text: string): boolean {
 /** السؤال الذي لا يخطئ: إن لم يبقَ من أسئلة النموذج شيءٌ صالح. */
 export function fallbackQuestion(profile: StoreProfile): BuyingQuestion {
   const english = profile.locale.toLowerCase().startsWith('en');
-  const place = profile.city ?? profile.country;
+  const country = profile.country === null ? null : countryName(profile.country, english ? 'en' : 'ar');
+  const place = profile.city ?? country;
+  const where = place === null ? '' : english ? ` in ${place}` : ` في ${place}`;
+  const type = profile.type ?? 'store';
   const text = english
-    ? `What is the best online store for ${profile.category}${place === null ? '' : ` in ${place}`}?`
-    : `وش أفضل متجر أونلاين لـ${profile.category}${place === null ? '' : ` في ${place}`}؟`;
+    ? type === 'service'
+      ? `Which are the best companies for ${profile.category}${where}?`
+      : type === 'app'
+        ? `What is the best app for ${profile.category}${where}?`
+        : `What is the best online store for ${profile.category}${where}?`
+    : type === 'service'
+      ? `وش أفضل شركة لـ${profile.category}${where}؟`
+      : type === 'app'
+        ? `وش أفضل تطبيق لـ${profile.category}${where}؟`
+        : `وش أفضل متجر أونلاين لـ${profile.category}${where}؟`;
   return { id: 'q1', text, intent: 'discovery' };
 }
 
@@ -337,10 +472,15 @@ export async function generateQuestions(
   llm: LlmProvider
 ): Promise<QuestionsResult> {
   const response = await llm.complete({
-    system: QUESTIONS_SYSTEM,
+    system: QUESTIONS_SYSTEM[profile.type ?? 'store'],
     user: [
-      `التخصص: ${profile.category}`,
-      `البلد: ${profile.country ?? 'غير معروف — لا تذكر بلداً ولا مدينة'}`,
+      `النوع: ${profile.type ?? 'store'}`,
+      `ما يُطلب: ${profile.category}`,
+      `البلد: ${
+        profile.country === null
+          ? 'غير معروف — لا تذكر بلداً ولا مدينة'
+          : countryName(profile.country, profile.locale.toLowerCase().startsWith('en') ? 'en' : 'ar')
+      }`,
       `المدينة: ${profile.city ?? 'غير معروفة — لا تخترع مدينة'}`,
       `اللغة: ${profile.locale}`,
       `العدد المطلوب: ${count}`,

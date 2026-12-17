@@ -6,7 +6,7 @@
  * على HTML ثابت ممكناً بلا أي بنية تحتية.
  */
 
-import type { Bilingual, RuleResult } from '@wakeelcheck/core';
+import type { Bilingual, BusinessType, RuleResult } from '@wakeelcheck/core';
 import type { Robots } from './robots.ts';
 
 export interface PageSnapshot {
@@ -31,6 +31,8 @@ export interface ScanContext {
   robots: Robots;
   llmsTxt: string | null;
   sitemapFound: boolean;
+  /** نوع النشاط — يقرّر أيّ القواعد تُحسب. غائبٌ ← متجر. */
+  type?: BusinessType;
 }
 
 /** قاعدة واحدة: مفتاح دلالي، وزن، ودالة تقييم خالصة. */
@@ -53,6 +55,11 @@ export interface Rule {
    * منتجات، وكل قاعدة غير موسومة يجب أن تنجح عليها.
    */
   needs?: 'products';
+  /**
+   * لمن تُحسب القاعدة. غائبٌ ← للجميع. قواعد المنتج والسعر للمتاجر وحدها:
+   * شركة خدمات بلا منتجات لا ترسب فيها، ولا تُحسب في نتيجتها.
+   */
+  for?: readonly BusinessType[];
   evaluate(ctx: ScanContext): Omit<RuleResult, 'key' | 'weight'>;
 }
 

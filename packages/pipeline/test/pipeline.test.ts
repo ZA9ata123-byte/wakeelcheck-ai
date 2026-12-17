@@ -345,3 +345,49 @@ test('رفض المزوّد (HTTP) لا يُعاد: الإعادة تدفع ول
   assert.equal(calls, result.questions.length * PLANS.quick.engines.length);
   assert.ok(result.warnings?.every((w) => w.includes('HTTP 429')));
 });
+
+// ── شركة خدمات (tmken.sa، 17 ديسمبر 2026) ─────────────────────
+
+test('شركة خدمات: نوعها service، ولا منصّة مخمّنة، ولا قواعد منتجات، والسؤال عن شركات', async () => {
+  const SERVICE_HOME = `<!doctype html><html lang="ar"><head><title>تمكين — SEO وشات بوت للمتاجر</title>
+<img src="/assets/image/hero.png"></head><body><h1>نخلي متجرك يطلع في قوقل</h1>
+<p>نخدم متاجر <a href="https://salla.sa">سلة</a> و<a href="https://zid.sa">زد</a></p>
+<footer>الرياض · +966 50 123 4567</footer></body></html>`;
+  let questionsSystem = '';
+  const llm = fakeProvider({
+    scripts: [
+      { match: /النطاق:/, reply: '{"type":"service","category":"خدمات SEO وشات بوت للمتاجر","city":"الرياض","country":"Saudi Arabia","brandName":"تمكين"}' },
+      { match: /العدد المطلوب/, reply: '{"questions":[{"text":"وش أفضل شركة SEO للمتاجر في السعودية؟","intent":"discovery"}]}' },
+    ],
+    fallbackReply: '{"competitors":[]}',
+  });
+  const spy = {
+    ...llm,
+    async complete(req: Parameters<typeof llm.complete>[0]) {
+      if (/العدد المطلوب/.test(req.user)) questionsSystem = req.system;
+      return llm.complete(req);
+    },
+  };
+
+  const { result } = await runScan(
+    { url: 'tmken.sa', kind: 'quick' },
+    deps({
+      llm: spy,
+      async fetchPage() {
+        return page(SERVICE_HOME, 'https://tmken.sa/');
+      },
+      async fetchText() {
+        return null;
+      },
+    })
+  );
+
+  assert.equal(result.status, 'done');
+  assert.equal(result.profile?.type, 'service');
+  assert.equal(result.profile?.platform, 'custom', 'لا ماجنتو من «image/»، ولا سلة من رابطٍ إليها');
+  assert.equal(result.profile?.category, 'خدمات SEO وشات بوت للمتاجر');
+  assert.equal(result.profile?.country, 'السعودية');
+  assert.match(questionsSystem, /شركة أو مزوّد خدمة/);
+  const keys = result.rules.map((r) => r.key);
+  for (const k of ['schema.product', 'schema.offer', 'consistency.price']) assert.ok(!keys.includes(k), k);
+});

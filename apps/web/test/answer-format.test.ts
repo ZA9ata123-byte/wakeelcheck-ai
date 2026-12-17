@@ -96,3 +96,17 @@ test('علامتا التمييز في جواب Google العربي تُعرضا
   assert.deepEqual(inline[1], { kind: 'strong', text: 'متجر واحد' });
   assert.equal(inline.map((p) => (p.kind === 'cite' ? p.label : p.text)).join(''), 'ما في متجر واحد نقدر نسمّيه «الأفضل»');
 });
+
+test('علامات التمييز بالتشكيل وبالإنجليزية، واليتيمة منها (17 ديسمبر)', () => {
+  for (const text of [
+    'أنصحك [بداية النص المميَّز] Nike Training Club [نهاية النص المميَّز] للتمارين',
+    'I recommend [Highlight start] Nike Training Club [Highlight end] for workouts',
+  ]) {
+    const shown = JSON.stringify(parseAnswer(text));
+    assert.ok(!/بداية|نهاية|Highlight/i.test(shown), text);
+    assert.ok(shown.includes('"kind":"strong","text":"Nike Training Club"'), text);
+  }
+  const lone = JSON.stringify(parseAnswer('جواب [Highlight start] بلا نهاية'));
+  assert.ok(!lone.includes('Highlight'));
+  assert.ok(lone.includes('بلا نهاية'));
+});

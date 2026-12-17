@@ -52,7 +52,8 @@ test('ردٌّ لا يُقرأ: سؤالٌ احتياطيّ لا فحصٌ بلا
 });
 
 test('الاحتياطيّ بلغة الصفحة', () => {
-  assert.equal(fallbackQuestion(profile('en')).text, 'What is the best online store for ملابس نسائية in الكويت?');
+  // 17 ديسمبر 2026: كان البلد يُكتب بالعربية داخل السؤال الإنجليزي («in الكويت»).
+  assert.equal(fallbackQuestion(profile('en')).text, 'What is the best online store for ملابس نسائية in Kuwait?');
 });
 
 test('ما يُعدّ خطاباً للبائع وما لا يُعدّ', () => {
@@ -113,4 +114,69 @@ test('المحرّكات تُسأل من بلد المتجر', () => {
   assert.equal(regionalLocale('ar-SA', 'الكويت'), 'ar-KW');
   assert.equal(regionalLocale('en', 'الإمارات'), 'en-AE');
   assert.equal(regionalLocale('ar-SA', null), 'ar-SA', 'بلا بلد: كما هي');
+});
+
+// ── نوع النشاط والمنصّة والبلد (17 ديسمبر 2026) ─────────────────
+
+import { decideType, detectAddress, detectPlatform } from '../src/profile.ts';
+
+test('المنصّة من بصمة الكود لا من كلمة: «image/» ليست ماجنتو، ورابط salla.sa ليس سلة', () => {
+  assert.equal(detectPlatform('<img src="/assets/image/hero.png"><img src="https://x.sa/image/logo.svg">'), 'custom');
+  assert.equal(detectPlatform('<a href="https://salla.sa">نخدم متاجر سلة</a> <a href="https://zid.sa">وزد</a>'), 'custom');
+  assert.equal(detectPlatform('<p>نطوّر متاجر WooCommerce وMagento</p>'), 'custom');
+  assert.equal(detectPlatform('<script>window.Salla = {};</script>'), 'salla');
+  assert.equal(detectPlatform('<link href="https://cdn.shopify.com/s/files/x.css">'), 'shopify');
+  assert.equal(detectPlatform('<script type="text/x-magento-init">{"*":{"Magento_Ui/js/core/app":{}}}</script>'), 'magento');
+});
+
+test('النوع: منصّة متجر تحسم «متجر»، وإلا قول النموذج، وإلا روابط التطبيقات', () => {
+  assert.equal(decideType('salla', 'service', ''), 'store', 'متجر سلة يبقى متجراً مهما قال النموذج');
+  assert.equal(decideType('custom', 'service', ''), 'service');
+  assert.equal(decideType('custom', 'app', ''), 'app');
+  assert.equal(decideType('custom', undefined, '<a href="https://apps.apple.com/app/id1">iOS</a>'), 'app');
+  assert.equal(decideType('custom', 'nonsense', ''), 'store', 'بلا دليل: كما كان');
+});
+
+test('البلد من العنوان والهاتف خارج الخليج: إيطاليا', () => {
+  assert.deepEqual(
+    detectAddress('<script type="application/ld+json">{"address":{"@type":"PostalAddress","addressLocality":"Milano","addressCountry":"IT"}}</script>'),
+    { country: 'إيطاليا', city: 'Milano' }
+  );
+  assert.equal(detectCountry('<a href="tel:+390212345678">Call</a>', 'rinato.studio', 'en', 'EUR'), 'إيطاليا');
+  assert.equal(detectCountry('', 'rinato.studio', 'en', 'EUR'), null, 'اليورو وحده لا يدلّ على بلد');
+});
+
+const service = (over: Partial<StoreProfile> = {}): StoreProfile => ({
+  ...profile(),
+  type: 'service',
+  category: 'خدمات SEO وشات بوت للمتاجر',
+  country: 'السعودية',
+  ...over,
+});
+
+test('الاحتياطيّ بنوع النشاط: شركة لا متجر، وتطبيق لا متجر', () => {
+  assert.equal(fallbackQuestion(service()).text, 'وش أفضل شركة لـخدمات SEO وشات بوت للمتاجر في السعودية؟');
+  assert.equal(
+    fallbackQuestion(service({ type: 'app', category: 'home workouts', locale: 'en', country: null })).text,
+    'What is the best app for home workouts?'
+  );
+  assert.equal(
+    fallbackQuestion(service({ category: 'branding', locale: 'en', country: 'إيطاليا', city: null })).text,
+    'Which are the best companies for branding in Italy?'
+  );
+});
+
+test('النموذج يُطلب منه سؤالٌ بنوع النشاط وبالبلد بلغة السؤال', async () => {
+  let seen = { system: '', user: '' };
+  const llm = {
+    name: 'spy',
+    async complete(req: { system: string; user: string }) {
+      seen = { system: req.system, user: req.user };
+      return { text: '{"questions":[{"text":"Which branding agencies in Italy are good?","intent":"discovery"}]}', costMicros: 0 };
+    },
+  } as unknown as Parameters<typeof generateQuestions>[2];
+  await generateQuestions(service({ category: 'branding', locale: 'en', country: 'إيطاليا' }), 1, llm);
+  assert.match(seen.system, /شركة أو مزوّد خدمة/);
+  assert.match(seen.user, /البلد: Italy/);
+  assert.match(seen.user, /النوع: service/);
 });

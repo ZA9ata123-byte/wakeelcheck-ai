@@ -236,6 +236,8 @@ export async function runScan(req: ScanRequest, deps: PipelineDeps): Promise<Sca
         robots: parseRobots(robotsTxt),
         llmsTxt,
         sitemapFound: sitemapXml !== null,
+        // قواعد المنتج والسعر للمتاجر وحدها (17 ديسمبر 2026).
+        type: profile.type ?? 'store',
       }).results
     : [];
 

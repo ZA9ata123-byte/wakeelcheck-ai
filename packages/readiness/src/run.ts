@@ -6,7 +6,7 @@
  * قاعدة وزنها 3، وبقيت الأوزان المحسوبة كوداً ميتاً لا يؤثر في شيء.
  */
 
-import type { RuleResult } from '@wakeelcheck/core';
+import type { Bilingual, BusinessType, RuleResult } from '@wakeelcheck/core';
 import type { Rule, ScanContext } from './context.ts';
 import { ACTIVE_RULES } from './rules/index.ts';
 
@@ -39,8 +39,12 @@ export function runReadiness(
   let weightPassed = 0;
   let weightTotal = 0;
 
+  const type: BusinessType = ctx.type ?? 'store';
+
   for (const rule of rules) {
     if (!rule.active) continue;
+    // قاعدةٌ لغير هذا النوع لا تُقيَّم ولا تُحسب (17 ديسمبر 2026).
+    if (rule.for !== undefined && !rule.for.includes(type)) continue;
 
     // قاعدة معطوبة يجب ألّا تُسقط الفحص كله.
     let outcome: Omit<RuleResult, 'key' | 'weight'>;
@@ -60,7 +64,7 @@ export function runReadiness(
     weightTotal += rule.weight;
     if (outcome.passed) weightPassed += rule.weight;
 
-    results.push({ key: rule.key, weight: rule.weight, ...outcome });
+    results.push({ key: rule.key, weight: rule.weight, ...outcome, detail: forType(outcome.detail, type) });
   }
 
   const score = weightTotal === 0 ? 0 : Math.round((weightPassed / weightTotal) * 100);
@@ -72,5 +76,21 @@ export function runReadiness(
     failures: results.filter((r) => !r.passed).sort((a, b) => b.weight - a.weight),
     weightPassed,
     weightTotal,
+  };
+}
+
+/**
+ * كلام القواعد لغير المتاجر: «متجرك» ← «موقعك». النتيجة نفسها لا تتغيّر،
+ * والمتجر يقرأ ما كان يقرؤه حرفاً بحرف.
+ */
+export function forType(detail: Bilingual, type: BusinessType): Bilingual {
+  if (type === 'store') return detail;
+  return {
+    ar: detail.ar
+      .replace(/صفحات منتجاتك/g, 'صفحاتك')
+      .replace(/متجرك/g, 'موقعك')
+      .replace(/هوية المتجر/g, 'هوية النشاط')
+      .replace(/المتجر/g, 'الموقع'),
+    en: detail.en.replace(/your store/gi, 'your site').replace(/the store/gi, 'the site'),
   };
 }

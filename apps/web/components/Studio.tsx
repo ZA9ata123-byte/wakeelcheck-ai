@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { EngineAnswer, MatrixRow, ScanResult } from '@wakeelcheck/core';
 import { buildMatrix, countryCode, mentionKind } from '@wakeelcheck/visibility';
-import { studioCopy, type StudioCopy, type StudioLocale } from '@/lib/studio-copy';
+import { forBusiness, noCountryNote, studioCopy, type StudioCopy, type StudioLocale } from '@/lib/studio-copy';
 import { answerSources } from '@/lib/sources';
 import { citeHost, parseAnswer, type Inline } from '@/lib/answer-format';
 import { pickCause } from '@/lib/cause';
@@ -153,7 +153,7 @@ type Failure = 'error' | 'quota' | 'human' | 'gone';
 // ─────────────────────────────────────────────────────────────
 
 export default function Studio({ locale }: { locale: StudioLocale }) {
-  const t: StudioCopy = studioCopy[locale];
+  const base: StudioCopy = studioCopy[locale];
   const ar = locale === 'ar';
   const { box: humanBox, take: takeHumanToken } = useTurnstile(TURNSTILE_SITE_KEY, locale);
 
@@ -169,6 +169,8 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
   const [domain, setDomain] = useState('');
   const [step, setStep] = useState(0);
   const [scan, setScan] = useState<ScanResult | null>(null);
+  // كلام التقرير بنوع النشاط: شركة أو تطبيق لا يُسمّى «متجراً» (17 ديسمبر 2026).
+  const t: StudioCopy = forBusiness(base, scan?.profile?.type, locale);
   // «وصّلني التقرير بالإيميل»: تحت النتيجة، اختياري، ولا يحجب شيئاً.
   const [reportMail, setReportMail] = useState('');
   const [reportMailState, setReportMailState] = useState<'idle' | 'sending' | 'sent' | 'saved' | 'invalid' | 'failed'>('idle');
@@ -1244,6 +1246,9 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
             {demo && <span className="badge">{t.demoNote}</span>}
             {localeLine !== '' && scan !== null && <span className="locale">{localeLine}</span>}
           </div>
+          {scan !== null && scan.status === 'done' && scan.profile !== null && scan.profile.country === null && (
+            <p className="micro no-country">{noCountryNote[locale]}</p>
+          )}
         </div>
         <div className="report-actions">
           {domain !== '' && domain !== '…' && (

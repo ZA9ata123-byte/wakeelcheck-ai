@@ -312,3 +312,39 @@ test('a name and the same name with a bracketed alias are one competitor', async
 
   assert.deepEqual(found.map((c) => c.name).sort(), ['ساكو', 'نون'].sort());
 });
+
+// ── تطبيقات وخدمات (17 ديسمبر 2026، fitabtal.com) ──────────────
+
+const APP: StoreProfile = { ...PROFILE, domain: 'fitabtal.com', type: 'app', platform: 'custom', category: 'تطبيق تمارين منزلية' };
+
+test('تطبيق: «أنصحك بـ **Nike Training Club**» منافس، وApp Store وGoogle Play لا', async () => {
+  const answer = 'أنصحك بـ **Nike Training Club** للتمارين المنزلية، وتلقاه في App Store وGoogle Play. وكذلك أمازون يبيع أجهزة.';
+  let system = '';
+  const llm = {
+    name: 'spy',
+    async complete(req: { system: string }) {
+      system = req.system;
+      return {
+        text: JSON.stringify({
+          competitors: [
+            { name: '**Nike Training Club**', domain: null, kind: 'store' },
+            { name: 'App Store', domain: null, kind: 'marketplace' },
+            { name: 'Google Play', domain: null, kind: 'marketplace' },
+            { name: 'أمازون', domain: null, kind: 'marketplace' },
+          ],
+        }),
+        costMicros: 0,
+      };
+    },
+  } as unknown as Parameters<typeof extractCompetitors>[2];
+
+  const { competitors } = await extractCompetitors(answer, APP, llm);
+  assert.match(system, /أسماء التطبيقات/, 'يُطلب منه التطبيقات لا من يُشترى منه');
+  assert.deepEqual(competitors.map((c) => c.name), ['Nike Training Club']);
+});
+
+test('المتجر: الأسواق تبقى كما كانت، لا تُحذف', async () => {
+  const llm = scripted(JSON.stringify({ competitors: [{ name: 'بيت العباية', domain: null, kind: 'store' }, { name: 'نون', domain: null, kind: 'marketplace' }] }));
+  const { competitors } = await extractCompetitors(`${ANSWER} وتلقاها في نون.`, PROFILE, llm);
+  assert.deepEqual(competitors.map((c) => [c.name, c.kind]), [['بيت العباية', 'store'], ['نون', 'marketplace']]);
+});

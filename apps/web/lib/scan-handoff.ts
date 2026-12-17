@@ -1,3 +1,5 @@
+import { cleanDomain } from './domain-input';
+
 /**
  * تسليم الفحص من صفحةٍ ثابتة (صفحة سلة، صفحة زد…) إلى الفاحص في الرئيسية.
  *
@@ -12,18 +14,8 @@
 
 export const HANDOFF_KEY = 'aitchek-scan-handoff';
 
-/** النطاق من أيّ صيغةٍ يكتبها التاجر: رابطٌ كامل، أو بـwww، أو اسمٌ فقط. */
-export function cleanDomain(input: string): string | null {
-  const raw = input.trim();
-  if (raw === '' || /\s/.test(raw)) return null;
-  try {
-    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
-    if (!['http:', 'https:'].includes(u.protocol) || !u.hostname.includes('.')) return null;
-    return u.hostname.replace(/^www\./, '');
-  } catch {
-    return null;
-  }
-}
+/** نفس قراءة خانة الفحص في الرئيسية: مصدرٌ واحد في domain-input.ts. */
+export { cleanDomain };
 
 type Store = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 

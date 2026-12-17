@@ -9,7 +9,8 @@
  */
 
 import { useState } from 'react';
-import { cleanDomain, stashScan } from '@/lib/scan-handoff';
+import { checkDomain } from '@/lib/domain-input';
+import { stashScan } from '@/lib/scan-handoff';
 import { track } from '@/lib/track';
 
 export default function ScanHandoff({ cta, error, note }: { cta: string; error: string; note: string }) {
@@ -24,12 +25,13 @@ export default function ScanHandoff({ cta, error, note }: { cta: string; error: 
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        const domain = cleanDomain(value);
-        if (domain === null) {
-          track('scan_invalid', { lang: 'ar' });
+        const checked = checkDomain(value);
+        if (!checked.ok) {
+          track('scan_invalid', { reason: checked.reason, lang: 'ar' });
           setBad(true);
           return;
         }
+        const domain = checked.domain;
         let store: Storage | undefined;
         try {
           store = window.sessionStorage;

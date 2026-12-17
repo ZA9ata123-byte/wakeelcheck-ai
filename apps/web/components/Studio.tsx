@@ -24,10 +24,11 @@ import { waitlistHref } from '@/lib/waitlist';
 import { REF_KEY, withCreemRef } from '@/lib/affiliate';
 import { CREEM_PORTAL } from '@/lib/creem-public';
 import { purchaseOnReturn, track } from '@/lib/track';
+import { checkDomain, cleanDomain } from '@/lib/domain-input';
 import { unmeasuredEngines } from '@/lib/coverage';
 import { LANG_KEY } from '@/lib/lang-hint';
 import { ToolCards } from '@/components/ToolCards';
-import { cleanDomain, prefillFrom, takeScan } from '@/lib/scan-handoff';
+import { prefillFrom, takeScan } from '@/lib/scan-handoff';
 
 // ── الأيقونات: مسارات الحزمة نفسها ─────────────────────────────
 
@@ -430,12 +431,13 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
   const submit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
-      const target = cleanDomain(input);
-      if (target === null) {
-        track('scan_invalid', { lang: locale });
+      const checked = checkDomain(input);
+      if (!checked.ok) {
+        track('scan_invalid', { reason: checked.reason, lang: locale });
         setDomainError(t.domainError);
         return;
       }
+      const target = checked.domain;
       setDomainError('');
       if (needEmail) {
         const email = emailInput.trim();

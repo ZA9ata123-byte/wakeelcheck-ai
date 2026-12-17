@@ -24,6 +24,7 @@ import { waitlistHref } from '@/lib/waitlist';
 import { REF_KEY, withCreemRef } from '@/lib/affiliate';
 import { CREEM_PORTAL } from '@/lib/creem-public';
 import { purchaseOnReturn, track } from '@/lib/track';
+import { checkDomain, cleanDomain } from '@/lib/domain-input';
 import { unmeasuredEngines } from '@/lib/coverage';
 import { LANG_KEY } from '@/lib/lang-hint';
 import { ToolCards } from '@/components/ToolCards';
@@ -130,18 +131,6 @@ const engineGlyph = (e: string): string => (e === 'chatgpt' ? '✳' : e.startsWi
 function reportIdFrom(search: string): string | null {
   const id = new URLSearchParams(search).get('r');
   return id !== null && /^[A-Za-z0-9-]{1,64}$/.test(id) ? id : null;
-}
-
-function cleanDomain(input: string): string | null {
-  const raw = input.trim();
-  if (raw === '' || /\s/.test(raw)) return null;
-  try {
-    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
-    if (!['http:', 'https:'].includes(u.protocol) || !u.hostname.includes('.')) return null;
-    return u.hostname.replace(/^www\./, '');
-  } catch {
-    return null;
-  }
 }
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -409,12 +398,13 @@ export default function Studio({ locale }: { locale: StudioLocale }) {
   const submit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
-      const target = cleanDomain(input);
-      if (target === null) {
-        track('scan_invalid', { lang: locale });
+      const checked = checkDomain(input);
+      if (!checked.ok) {
+        track('scan_invalid', { reason: checked.reason, lang: locale });
         setDomainError(t.domainError);
         return;
       }
+      const target = checked.domain;
       setDomainError('');
       if (needEmail) {
         const email = emailInput.trim();

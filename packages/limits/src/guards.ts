@@ -38,8 +38,10 @@ export interface CacheOptions {
  * للبائع بعد إصلاحه، لأنه كان في الكاش.
  *
  * v2: الأسئلة للمساعد لا للبائع، والبلد من الصفحة، وسؤالان معاً.
+ * v4 (17 ديسمبر 2026): نوع النشاط (متجر، خدمة، تطبيق) يغيّر الأسئلة والقواعد
+ * والمنافسين — فحص tmken.sa أو najd-valley من الكاش كان سيعيد التقرير القديم.
  */
-export const CACHE_VERSION = 'v3';
+export const CACHE_VERSION = 'v4';
 
 function cacheKey(domain: string, kind: ScanKind): string {
   return `scan:${CACHE_VERSION}:${kind}:${domain.toLowerCase().replace(/^www\./, '')}`;

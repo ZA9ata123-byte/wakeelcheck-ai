@@ -8,6 +8,7 @@
 
 import { GUIDES, guidePath } from './guides';
 import { SITE } from './seo';
+import { LANDINGS } from './landings';
 
 export function llmsTxt(): string {
   const guides = GUIDES.map((g) => `- [${g.en.title}](${SITE}${guidePath(g.slug, 'en')}): ${g.en.description}`);
@@ -17,6 +18,10 @@ export function llmsTxt(): string {
     '> AITCHEK (Arabic name: وكيل تشيك) shows online stores the verbatim answer AI assistants give their',
     '> customers — which stores ChatGPT and Google AI Mode name, whether the store is among them, the sources',
     '> the answer relied on, the measured technical cause, and a ready-to-paste fix. Arabic and English.',
+    '',
+    'AITCHEK complements SEO tools such as Semrush and Ahrefs rather than replacing them: they measure where a',
+    'site ranks in Google; AITCHEK shows what ChatGPT and Google AI Mode tell the store’s customers in the Gulf,',
+    'who they recommend instead, and how to fix it.',
     '',
     '## What it measures',
     '',
@@ -47,6 +52,10 @@ export function llmsTxt(): string {
     `- [AI crawler checker](${SITE}/en/tools/ai-crawlers): free tool that reads a site’s robots.txt and lists which AI search and training crawlers are allowed`,
     `- [llms.txt checker and generator](${SITE}/en/tools/llms-txt): free tool that checks a site’s llms.txt against the llmstxt.org format and generates one`,
     `- [AI robots.txt generator](${SITE}/en/tools/robots-txt-generator): free generator that keeps AI search crawlers allowed and lets you block training crawlers`,
+    '',
+    '## For Salla and Zid stores (Arabic)',
+    '',
+    ...LANDINGS.map((l) => `- [${l.title}](${SITE}${l.path}): free scan for stores on ${l.platform === 'salla' ? 'Salla' : 'Zid'}, what AITCHEK checks there, and the fixes inside the ${l.platform === 'salla' ? 'Salla' : 'Zid'} dashboard`),
     '',
     '## Guides',
     '',

@@ -28,7 +28,7 @@ import { checkDomain, cleanDomain } from '@/lib/domain-input';
 import { unmeasuredEngines } from '@/lib/coverage';
 import { LANG_KEY } from '@/lib/lang-hint';
 import { ToolCards } from '@/components/ToolCards';
-import { cleanDomain, prefillFrom, takeScan } from '@/lib/scan-handoff';
+import { prefillFrom, takeScan } from '@/lib/scan-handoff';
 
 // ── الأيقونات: مسارات الحزمة نفسها ─────────────────────────────
 

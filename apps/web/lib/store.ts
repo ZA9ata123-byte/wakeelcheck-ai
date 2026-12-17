@@ -21,7 +21,9 @@ import {
   sqlMonitors,
   sqlSubscriptions,
   sqlLeads,
+  sqlSallaStores,
   type LeadBook,
+  type SallaStoreBook,
   type MonitorRegistry,
   type ScanArchive,
   type SubscriptionLedger,
@@ -130,6 +132,12 @@ export function leadsFromEnv(env: Env): LeadBook | null {
 export function subscriptionsFromEnv(env: Env): SubscriptionLedger | null {
   const url = databaseUrl(env);
   return url === null ? null : sqlSubscriptions(neonClient(url));
+}
+
+/** متاجر سلة التي ثبّتت التطبيق — في القاعدة نفسها. بلاها لا يُقبل تثبيت. */
+export function sallaStoresFromEnv(env: Env): SallaStoreBook | null {
+  const url = databaseUrl(env);
+  return url === null ? null : sqlSallaStores(neonClient(url));
 }
 
 /**

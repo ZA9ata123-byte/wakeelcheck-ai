@@ -11,6 +11,7 @@
 
 import { GUIDES, guidePath, type Guide } from './guides';
 import { FOUNDER } from './about-copy';
+import { LANDINGS, type Landing } from './landings';
 
 export const SITE = 'https://aitchek.online';
 
@@ -30,11 +31,15 @@ export const SOCIAL: readonly { name: string; url: string }[] = [
 ];
 
 /**
- * الصفحات القابلة للفهرسة — المسار العربيّ والإنجليزيّ لكلّ واحدة، وتاريخ آخر
- * تعديلٍ حقيقيّ: Google يتجاهل lastmod إن كان «الآن» دائماً.
+ * صفحةٌ قابلة للفهرسة: مسارها العربيّ، والإنجليزيّ إن كان لها نظير (`null` لصفحةٍ
+ * بالعربية وحدها، كصفحتَي سلة وزد)، وتاريخ آخر تعديلٍ حقيقيّ: Google يتجاهل
+ * lastmod إن كان «الآن» دائماً.
  */
-export const PAGES: readonly { ar: string; en: string; priority: number; updated: string }[] = [
+export type SitePage = { ar: string; en: string | null; priority: number; updated: string };
+
+export const PAGES: readonly SitePage[] = [
   { ar: '/', en: '/en', priority: 1, updated: '2026-11-28' },
+  ...LANDINGS.map((l) => ({ ar: l.path, en: null, priority: 0.9, updated: l.updated })),
   { ar: '/tools', en: '/en/tools', priority: 0.9, updated: '2026-12-04' },
   { ar: '/tools/ai-crawlers', en: '/en/tools/ai-crawlers', priority: 0.9, updated: '2026-11-11' },
   { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9, updated: '2026-11-28' },
@@ -53,8 +58,10 @@ const abs = (path: string): string => `${SITE}${path === '/' ? '' : path}` || SI
 /**
  * canonical ولغات بديلة لصفحةٍ بمسارها في اللغتين. x-default إنجليزي: نستهدف
  * العالم، وزائرٌ بلغةٍ ليست عندنا (فرنسية، إسبانية…) يقرأ الإنجليزية أغلب الظنّ.
+ * وصفحةٌ بالعربية وحدها: canonical لنفسها، ولا hreflang يشير إلى صفحةٍ غير موجودة.
  */
-export function alternatesFor(page: { ar: string; en: string }, lang: Lang) {
+export function alternatesFor(page: { ar: string; en: string | null }, lang: Lang): { canonical: string; languages: Record<string, string> } {
+  if (page.en === null) return { canonical: abs(page.ar), languages: { ar: abs(page.ar), 'x-default': abs(page.ar) } };
   return {
     canonical: abs(lang === 'ar' ? page.ar : page.en),
     languages: { ar: abs(page.ar), en: abs(page.en), 'x-default': abs(page.en) },
@@ -93,15 +100,20 @@ export function robotsRules() {
 }
 
 export function sitemapEntries(now: Date) {
-  return PAGES.flatMap((page) =>
-    (['ar', 'en'] as const).map((lang) => ({
-      url: abs(lang === 'ar' ? page.ar : page.en),
-      lastModified: new Date(Math.min(Date.parse(`${page.updated}T00:00:00Z`), now.getTime())),
+  return PAGES.flatMap((page) => {
+    const lastModified = new Date(Math.min(Date.parse(`${page.updated}T00:00:00Z`), now.getTime()));
+    const en = page.en;
+    if (en === null) {
+      return [{ url: abs(page.ar), lastModified, changeFrequency: 'weekly' as const, priority: page.priority, alternates: { languages: { ar: abs(page.ar) } } }];
+    }
+    return (['ar', 'en'] as const).map((lang) => ({
+      url: abs(lang === 'ar' ? page.ar : en),
+      lastModified,
       changeFrequency: 'weekly' as const,
       priority: page.priority,
-      alternates: { languages: { ar: abs(page.ar), en: abs(page.en) } },
-    }))
-  );
+      alternates: { languages: { ar: abs(page.ar), en: abs(en) } },
+    }));
+  });
 }
 
 const DESCRIPTION: Record<Lang, string> = {
@@ -195,5 +207,44 @@ export function breadcrumbJsonLd(guide: Guide, lang: Lang) {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: x.item })),
+  };
+}
+
+/**
+ * صفحة منصّة (سلة، زد): FAQPage بالأسئلة الظاهرة في الصفحة حرفاً — لا سؤال في
+ * البيانات لا يراه القارئ — ومسارها من الرئيسية.
+ */
+export function landingJsonLd(landing: Landing) {
+  const url = abs(landing.path);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#page`,
+        url,
+        name: landing.title,
+        description: landing.description,
+        inLanguage: 'ar',
+        datePublished: landing.published,
+        dateModified: landing.updated,
+        isPartOf: { '@id': `${SITE}/#site` },
+        about: { '@type': 'SoftwareApplication', name: 'AITCHEK', url: SITE },
+        publisher: { '@id': `${SITE}/#org` },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${url}#faq`,
+        inLanguage: 'ar',
+        mainEntity: landing.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: SITE },
+          { '@type': 'ListItem', position: 2, name: landing.h1, item: url },
+        ],
+      },
+    ],
   };
 }

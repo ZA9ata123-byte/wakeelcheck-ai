@@ -688,6 +688,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'AITCHEK يسأل ChatGPT وGoogle AI Mode أسئلة زبونك من بلد متجرك، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، ويفحص robots.txt وبيانات المنتج في متجرك على سلة. الفحص الأوّل مجاني.',
         },
+        { kind: 'link', text: 'افحص متجرك على سلة مجاناً: هل يظهر في ChatGPT؟', href: '/salla' },
       ],
     },
     en: {

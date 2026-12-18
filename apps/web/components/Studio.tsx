@@ -569,6 +569,43 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
   const arrow = <Icon name={ar ? 'back' : 'arrow'} />;
   const otherHref = `${t.otherHref}${scan === null ? '' : `?r=${encodeURIComponent(scan.id)}`}`;
 
+  // «نشتغل بدلاً منك»: تحت كلّ تقرير، وفي قسم الأثمنة بالرئيسية.
+  const offerCard = (type: 'store' | 'service' | 'app', mentioned: number, answers: number, titleId: string) => {
+    const offer = serviceOffer(locale, type, mentioned, answers);
+    return (
+      <section className="service-offer" aria-labelledby={titleId}>
+        <h2 id={titleId}>{offer.title}</h2>
+        <p className="service-lead">{offer.lead}</p>
+        <div className="service-plans">
+          {(
+            [
+              [offer.fix, 'fix'],
+              [offer.care, 'care'],
+            ] as const
+          ).map(([plan, key]) => (
+            <div className="service-plan" key={key}>
+              <h3>{plan.name}</h3>
+              <p className="service-price">
+                <bdi>{plan.price}</bdi>
+              </p>
+              <p className="micro">{plan.terms}</p>
+              <p className="service-items">{plan.items}</p>
+              <button className="button primary" onClick={() => void subscribe(key)}>
+                {plan.cta}
+              </button>
+              {key === 'care' && (
+                <button className="text-button" onClick={() => void subscribe('care3')}>
+                  {offer.prepaid}
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+        <p className="micro">{offer.after}</p>
+      </section>
+    );
+  };
+
   // ── الأجزاء ──────────────────────────────────────────────────
 
   const header = (
@@ -949,6 +986,7 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
             </p>
           </article>
         </div>
+        {offerCard(scan?.profile?.type ?? 'store', 1, 0, 'home-service-title')}
         <div className="compare-plans reveal">
           <h3>{t.compareTitle}</h3>
           <div className="table-wrap">
@@ -1438,44 +1476,13 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
               )}
             </form>
           )}
-          {scan !== null && scan.status === 'done' && scan.profile !== null && (() => {
-            const offer = serviceOffer(
-              locale,
+          {scan !== null && scan.status === 'done' && scan.profile !== null &&
+            offerCard(
               scan.profile.type ?? 'store',
               scan.answers.filter((a) => a.storeMentioned).length,
-              scan.answers.length
-            );
-            return (
-              <section className="service-offer" aria-labelledby="service-offer-title">
-                <h2 id="service-offer-title">{offer.title}</h2>
-                <p className="service-lead">{offer.lead}</p>
-                <div className="service-plans">
-                  {(
-                    [
-                      [offer.fix, 'fix'],
-                      [offer.care, 'care'],
-                    ] as const
-                  ).map(([plan, key]) => (
-                    <div className="service-plan" key={key}>
-                      <h3>{plan.name}</h3>
-                      <p className="service-price">{plan.price}</p>
-                      <p className="micro">{plan.terms}</p>
-                      <p className="service-items">{plan.items}</p>
-                      <button className="button primary" onClick={() => void subscribe(key)}>
-                        {plan.cta}
-                      </button>
-                      {key === 'care' && (
-                        <button className="text-button" onClick={() => void subscribe('care3')}>
-                          {offer.prepaid}
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <p className="micro">{offer.after}</p>
-              </section>
-            );
-          })()}
+              scan.answers.length,
+              'service-offer-title'
+            )}
           <button className="report-agent" onClick={() => toast(t.agentSoon)}>
             <Mark />
             <span>{t.agentAction}</span>

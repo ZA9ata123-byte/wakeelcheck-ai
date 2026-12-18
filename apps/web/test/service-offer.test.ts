@@ -2,10 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { serviceOffer } from '../lib/service-offer';
 
-test('العرض بلغة الصفحة وعملتها: ريال للعربية ودولار للإنجليزية', () => {
+test('العرض بلغة الصفحة، والأثمنة بالدولار في اللغتين (كما يُدفع في Creem)', () => {
+  // 18 ديسمبر 2026، بطلب الرئيس: الريال كان في الصفحة العربية، والدفع بالدولار.
   const ar = serviceOffer('ar', 'store', 1, 4);
-  assert.equal(ar.fix.price, '2,000 ريال');
-  assert.equal(ar.care.price, '500 ريال/شهر');
+  assert.equal(ar.fix.price, '$533');
+  assert.equal(ar.care.price, '$133 شهرياً');
+  assert.ok(!/ريال/.test(JSON.stringify(ar)));
   const en = serviceOffer('en', 'store', 1, 4);
   assert.equal(en.fix.price, '$533');
   assert.equal(en.care.price, '$133/month');

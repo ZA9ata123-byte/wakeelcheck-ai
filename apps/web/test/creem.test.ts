@@ -366,8 +366,9 @@ test('خدمات «نشتغل بدلاً منك»: كلّ خطة بمنتجها�
     await handleCreemCheckout(checkoutReq(`domain=shop.example&plan=${plan}`), deps);
     const body = JSON.parse(String(api.calls.at(-1)?.init.body));
     assert.equal(body.product_id, product, plan);
-    assert.equal(body.success_url, `https://aitchek.online/?subscribed=1&plan=${plan}`);
-    assert.deepEqual(body.metadata, { domain: 'shop.example', locale: 'ar' }, 'النطاق يصل مع الدفع');
+    // 18 ديسمبر 2026: الخدمة تعود إلى استمارة البدء لا إلى الرئيسية.
+    assert.equal(body.success_url, `https://aitchek.online/start?subscribed=1&plan=${plan}`);
+    assert.deepEqual(body.metadata, { domain: 'shop.example', locale: 'ar', plan }, 'النطاق يصل مع الدفع');
   }
 });
 
@@ -392,4 +393,15 @@ test('خطةٌ غير معروفة ← الشهرية، كما كانت', async 
     fetch: api.fetchImpl,
   });
   assert.equal(JSON.parse(String(api.calls[0]?.init.body)).product_id, MONTHLY);
+});
+
+test('الخدمة تُدفع بلا نطاق (يُكتب في الاستمارة بعدها)، واشتراك الأداة لا', async () => {
+  const api = fakeCreemApi();
+  const deps = { apiKey: API_KEY, monthly: MONTHLY, fix: 'prod_fix', site: 'https://aitchek.online', fetch: api.fetchImpl };
+  const ok = await handleCreemCheckout(checkoutReq('plan=fix&locale=en'), deps);
+  assert.equal(ok.status, 200);
+  const body = JSON.parse(String(api.calls[0]?.init.body));
+  assert.equal(body.success_url, 'https://aitchek.online/en/start?subscribed=1&plan=fix');
+  assert.deepEqual(body.metadata, { locale: 'en', plan: 'fix' });
+  assert.equal((await handleCreemCheckout(checkoutReq('plan=monthly'), deps)).status, 400);
 });

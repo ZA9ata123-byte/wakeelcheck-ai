@@ -49,7 +49,7 @@ export const PAGES: readonly SitePage[] = [
   { ar: '/about', en: '/en/about', priority: 0.5, updated: '2026-11-28' },
   { ar: '/partners', en: '/en/partners', priority: 0.5, updated: '2026-11-28' },
   { ar: '/terms', en: '/en/terms', priority: 0.3, updated: '2026-11-28' },
-  { ar: '/privacy', en: '/en/privacy', priority: 0.3, updated: '2026-12-15' },
+  { ar: '/privacy', en: '/en/privacy', priority: 0.3, updated: '2026-12-18' },
   { ar: '/refund', en: '/en/refund', priority: 0.3, updated: '2026-12-09' },
 ];
 

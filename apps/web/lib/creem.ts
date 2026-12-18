@@ -41,7 +41,7 @@ export function creemStatus(status: string): string {
   }
 }
 
-function domainOf(input: string): string | null {
+export function domainOf(input: string): string | null {
   let host: string;
   try {
     host = normalizeUrl(input).hostname.toLowerCase().replace(/^www\./, '');
@@ -102,18 +102,22 @@ export function checkoutPlan(raw: string | null): CheckoutPlan {
 
 export async function handleCreemCheckout(req: Request, deps: CreemCheckoutDeps): Promise<Response> {
   const params = new URL(req.url).searchParams;
+  const plan = checkoutPlan(params.get('plan'));
+  const service = plan === 'fix' || plan === 'care' || plan === 'care3';
   const domain = domainOf(params.get('domain') ?? '');
-  if (domain === null) return Response.json({ error: 'invalid_domain' }, { status: 400 });
+  // اشتراك الأداة يتابع نطاقاً بعينه فيلزمه. الخدمة لا: الزبون يدفع فوراً ويكتب
+  // متجره في استمارة البدء بعدها (18 ديسمبر 2026).
+  if (domain === null && !service) return Response.json({ error: 'invalid_domain' }, { status: 400 });
 
   const locale = params.get('locale') === 'en' ? 'en' : 'ar';
-  const plan = checkoutPlan(params.get('plan'));
   const product = deps[plan];
   const apiKey = deps.apiKey?.trim();
   if (apiKey === undefined || apiKey === '' || product === undefined || product.trim() === '') {
     return Response.json({ error: 'billing_disabled' }, { status: 503 });
   }
 
-  const home = locale === 'en' ? '/en' : '/';
+  // الخدمة تعود إلى استمارة البدء، والأداة إلى الرئيسية.
+  const home = service ? (locale === 'en' ? '/en/start' : '/start') : locale === 'en' ? '/en' : '/';
   const successUrl = new URL(home, deps.site);
   successUrl.searchParams.set('subscribed', '1');
   // الخطة في رابط العودة: حدث `purchase` يحمل ثمن تجربتها لا ثمن الشهرية.
@@ -127,7 +131,7 @@ export async function handleCreemCheckout(req: Request, deps: CreemCheckoutDeps)
       body: JSON.stringify({
         product_id: product.trim(),
         success_url: successUrl.toString(),
-        metadata: { domain, locale },
+        metadata: domain === null ? { locale, plan } : { domain, locale, ...(service ? { plan } : {}) },
       }),
     });
   } catch {

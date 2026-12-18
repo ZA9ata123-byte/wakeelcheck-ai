@@ -25,6 +25,7 @@ import {
   storeFromEnv,
   subscriptionsFromEnv,
   leadsFromEnv,
+  onboardingFromEnv,
   sallaStoresFromEnv,
   type StoreKind,
 } from './store';
@@ -52,6 +53,7 @@ export const archive = archiveFromEnv((name) => process.env[name]);
 export const monitors = monitorsFromEnv((name) => process.env[name]);
 export const subscriptions = subscriptionsFromEnv((name) => process.env[name]);
 export const leads = leadsFromEnv((name) => process.env[name]);
+export const onboarding = onboardingFromEnv((name) => process.env[name]);
 export const sallaStores = sallaStoresFromEnv((name) => process.env[name]);
 export const mailer = mailerFromEnv((name) => process.env[name]);
 

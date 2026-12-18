@@ -474,14 +474,16 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
     async (plan: 'monthly' | 'yearly' | 'fix' | 'care' | 'care3' = 'monthly') => {
       const known = scan?.profile?.domain ?? (domain !== '' && domain !== '…' ? domain : null);
       const target = known ?? cleanDomain(storeInput) ?? cleanDomain(input);
-      if (target === null) {
+      const service = plan === 'fix' || plan === 'care' || plan === 'care3';
+      // الخدمة تُدفع فوراً، والمتجر يُكتب في استمارة البدء بعد الدفع.
+      if (target === null && !service) {
         toast(t.storeFirst);
         document.getElementById('store-domain')?.focus();
         return;
       }
       track('checkout_start', { plan, lang: locale });
       try {
-        const q = new URLSearchParams({ domain: target, locale, ...(plan === 'monthly' ? {} : { plan }) });
+        const q = new URLSearchParams({ ...(target === null ? {} : { domain: target }), locale, ...(plan === 'monthly' ? {} : { plan }) });
         const res = await fetch(`/api/billing/creem/checkout?${q.toString()}`);
         const body = (await res.json().catch(() => null)) as { url?: unknown } | null;
         if (res.ok && typeof body?.url === 'string') {
@@ -501,7 +503,7 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
       window.location.href =
         plan === 'monthly' || plan === 'yearly'
           ? waitlistHref(locale, target, plan)
-          : `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`${plan} · ${target}`)}`;
+          : `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`${plan} · ${target ?? ''}`)}`;
     },
     [domain, input, locale, scan, storeInput, t, toast]
   );

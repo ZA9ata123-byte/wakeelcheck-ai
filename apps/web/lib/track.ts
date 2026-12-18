@@ -17,13 +17,14 @@ export type FunnelEvent =
   | 'email_asked'
   | 'email_given'
   | 'report_email_given'
+  | 'service_click'
   | 'checkout_start'
   | 'purchase';
 
 export type FunnelParams = {
   /** `scan_failed`: لماذا توقّف الفحص. `scan_invalid`: لماذا رُفض ما كُتب (`domain-input.ts`). */
   reason?: 'quota' | 'human' | 'error' | 'timeout' | InvalidReason;
-  plan?: 'monthly' | 'yearly';
+  plan?: 'monthly' | 'yearly' | 'fix' | 'care' | 'care3';
   demo?: boolean;
   lang?: 'ar' | 'en';
   currency?: 'USD';
@@ -75,5 +76,7 @@ export function purchaseOnReturn(search: string, seen?: SeenStore): FunnelParams
   }
   // ثمن التجربة حسب الخطة: الشهريّة بدولار، والسنويّة بعشرة (`studio-copy`).
   // الخطة يكتبها رابط العودة الذي نبنيه نحن في `creem.ts`.
-  return { currency: 'USD', value: params.get('plan') === 'yearly' ? 10 : 1, transaction_id: id };
+  // الخدمات بثمنها بالدولار (3.75 ريال): الإصلاح 1,000 ريال، المتابعة 500، والثلاثة 1,350.
+  const VALUE: Record<string, number> = { yearly: 10, fix: 267, care: 133, care3: 360 };
+  return { currency: 'USD', value: VALUE[params.get('plan') ?? ''] ?? 1, transaction_id: id };
 }

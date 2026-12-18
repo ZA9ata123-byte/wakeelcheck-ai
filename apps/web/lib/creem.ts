@@ -63,6 +63,14 @@ export interface CreemCheckoutDeps {
   monthly: string | undefined;
   /** `CREEM_PRODUCT_YEARLY` — اختياريّ. */
   yearly?: string | undefined;
+  /**
+   * «نشتغل بدلاً منك» (18 ديسمبر 2026): خطة الإصلاح (الدفعة الأولى، مرّة واحدة)،
+   * والمتابعة الشهرية (اشتراك)، والمتابعة ثلاثة أشهر مقدماً (مرّة واحدة).
+   * يدفع الزائر من تقريره، ثم يتواصل معه الفريق.
+   */
+  fix?: string | undefined;
+  care?: string | undefined;
+  care3?: string | undefined;
   /** أصل الموقع لرابط العودة بعد الدفع. */
   site: string;
   fetch?: typeof fetch;
@@ -84,13 +92,22 @@ function checkoutUrl(v: unknown): string | null {
  * يُرجع `{ url }` لتنتقل إليه الصفحة. `plan=yearly` بمنتجه وحده: بلا منتجٍ
  * سنويّ يُرفض، لا يُحوَّل إلى الشهري بصمت.
  */
+export type CheckoutPlan = 'monthly' | 'yearly' | 'fix' | 'care' | 'care3';
+const PLANS: readonly CheckoutPlan[] = ['monthly', 'yearly', 'fix', 'care', 'care3'];
+
+/** خطةٌ غير معروفة أو غائبة ← الشهرية، كما كانت قبل الخدمات. */
+export function checkoutPlan(raw: string | null): CheckoutPlan {
+  return (PLANS as readonly string[]).includes(raw ?? '') ? (raw as CheckoutPlan) : 'monthly';
+}
+
 export async function handleCreemCheckout(req: Request, deps: CreemCheckoutDeps): Promise<Response> {
   const params = new URL(req.url).searchParams;
   const domain = domainOf(params.get('domain') ?? '');
   if (domain === null) return Response.json({ error: 'invalid_domain' }, { status: 400 });
 
   const locale = params.get('locale') === 'en' ? 'en' : 'ar';
-  const product = params.get('plan') === 'yearly' ? deps.yearly : deps.monthly;
+  const plan = checkoutPlan(params.get('plan'));
+  const product = deps[plan];
   const apiKey = deps.apiKey?.trim();
   if (apiKey === undefined || apiKey === '' || product === undefined || product.trim() === '') {
     return Response.json({ error: 'billing_disabled' }, { status: 503 });
@@ -100,7 +117,7 @@ export async function handleCreemCheckout(req: Request, deps: CreemCheckoutDeps)
   const successUrl = new URL(home, deps.site);
   successUrl.searchParams.set('subscribed', '1');
   // الخطة في رابط العودة: حدث `purchase` يحمل ثمن تجربتها لا ثمن الشهرية.
-  successUrl.searchParams.set('plan', params.get('plan') === 'yearly' ? 'yearly' : 'monthly');
+  successUrl.searchParams.set('plan', plan);
 
   let res: Response;
   try {

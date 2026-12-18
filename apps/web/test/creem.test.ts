@@ -349,3 +349,47 @@ test('إتمام دفعٍ بلا اشتراك (شراء لمرّة) يُقبل �
   assert.deepEqual(await res.json(), { ignored: 'no_subscription' });
   assert.equal(ledger.applied.length, 0);
 });
+
+test('خدمات «نشتغل بدلاً منك»: كلّ خطة بمنتجها، والخطة في رابط العودة', async () => {
+  const api = fakeCreemApi();
+  const deps = {
+    apiKey: API_KEY,
+    monthly: MONTHLY,
+    yearly: YEARLY,
+    fix: 'prod_fix',
+    care: 'prod_care',
+    care3: 'prod_care3',
+    site: 'https://aitchek.online',
+    fetch: api.fetchImpl,
+  };
+  for (const [plan, product] of [['fix', 'prod_fix'], ['care', 'prod_care'], ['care3', 'prod_care3']] as const) {
+    await handleCreemCheckout(checkoutReq(`domain=shop.example&plan=${plan}`), deps);
+    const body = JSON.parse(String(api.calls.at(-1)?.init.body));
+    assert.equal(body.product_id, product, plan);
+    assert.equal(body.success_url, `https://aitchek.online/?subscribed=1&plan=${plan}`);
+    assert.deepEqual(body.metadata, { domain: 'shop.example', locale: 'ar' }, 'النطاق يصل مع الدفع');
+  }
+});
+
+test('خدمةٌ بلا منتج مضبوط تُرفض، ولا تُحوَّل إلى اشتراك الأداة بصمت', async () => {
+  const api = fakeCreemApi();
+  const res = await handleCreemCheckout(checkoutReq('domain=shop.example&plan=fix'), {
+    apiKey: API_KEY,
+    monthly: MONTHLY,
+    site: 'https://aitchek.online',
+    fetch: api.fetchImpl,
+  });
+  assert.equal(res.status, 503);
+  assert.equal(api.calls.length, 0);
+});
+
+test('خطةٌ غير معروفة ← الشهرية، كما كانت', async () => {
+  const api = fakeCreemApi();
+  await handleCreemCheckout(checkoutReq('domain=shop.example&plan=whatever'), {
+    apiKey: API_KEY,
+    monthly: MONTHLY,
+    site: 'https://aitchek.online',
+    fetch: api.fetchImpl,
+  });
+  assert.equal(JSON.parse(String(api.calls[0]?.init.body)).product_id, MONTHLY);
+});

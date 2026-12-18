@@ -40,10 +40,15 @@ export interface EngineReply {
   costMicros: number;
 }
 
-/** انقطاعٌ في الشبكة قبل أيّ ردّ — لا رفضٌ من المزوّد. */
+/**
+ * عطلٌ عابر يستحقّ محاولةً ثانية: انقطاع شبكة قبل أيّ ردّ، أو خطأ داخليّ عند
+ * المزوّد (502/503/504). 18 ديسمبر 2026: SerpApi ردّ «HTTP 503 Internal error»
+ * على سؤالي فحصٍ واحد. الرفض (4xx) لا يُعاد: الإعادة تدفع ولا تغيّر شيئاً.
+ */
 export function isTransient(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
-  return err.name === 'TypeError' && /fetch failed|network|ECONNRESET|socket/i.test(err.message);
+  if (err.name === 'TypeError' && /fetch failed|network|ECONNRESET|socket/i.test(err.message)) return true;
+  return /\bHTTP 50[234]\b/.test(err.message);
 }
 
 export interface PipelineDeps {

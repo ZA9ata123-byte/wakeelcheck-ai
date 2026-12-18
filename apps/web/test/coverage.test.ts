@@ -66,10 +66,12 @@ test('التقرير الناقص لا يُخزَّن في الكاش، والك
   assert.equal(shouldCache(result({ answers: [answer('chatgpt'), answer('ai_mode')] }), false), true);
 });
 
-test('ما يستدعي الرئيس: 401 و402 و403 و429، لا الانقطاع العابر', () => {
+test('ما يستدعي الرئيس: 401 و402 و403 و429 و5xx، لا الانقطاع العابر', () => {
   assert.equal(needsAttention({ engine: 'ai_mode', status: 402, provider: null }), true);
   assert.equal(needsAttention({ engine: 'ai_mode', status: 429, provider: null }), true);
-  assert.equal(needsAttention({ engine: 'ai_mode', status: 500, provider: null }), false);
+  // 18 ديسمبر 2026: 5xx بقي بعد الإعادة يُبلَّغ أيضاً — زبونٌ رأى جزءاً لم يُفحص.
+  assert.equal(needsAttention({ engine: 'ai_mode', status: 503, provider: 'SerpApi' }), true);
+  assert.equal(needsAttention({ engine: 'ai_mode', status: 404, provider: null }), false);
   assert.equal(needsAttention({ engine: 'ai_mode', status: null, provider: null }), false);
 });
 

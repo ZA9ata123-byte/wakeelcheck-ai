@@ -51,9 +51,12 @@ export function unmeasuredEngines(result: ScanResult): Engine[] {
 }
 
 /**
- * عطلٌ يحتاج تدخّلاً بشرياً: رصيد نفد (402)، مفتاح مرفوض (401/403)، أو سقف
- * (429). انقطاعٌ عابر أو مهلة لا يستدعيان أحداً.
+ * عطلٌ يحتاج تدخّلاً بشرياً: رصيد نفد (402)، مفتاح مرفوض (401/403)، سقف (429)،
+ * أو عطلٌ داخليّ عند المزوّد بقي بعد الإعادة (5xx). انقطاعٌ عابر لا يستدعي أحداً.
  */
 export function needsAttention(f: ProviderFailure): boolean {
-  return f.status === 401 || f.status === 402 || f.status === 403 || f.status === 429;
+  if (f.status === 401 || f.status === 402 || f.status === 403 || f.status === 429) return true;
+  // عطلٌ داخليّ بقي بعد إعادة المحاولة (18 ديسمبر 2026، SerpApi 503): الرئيس
+  // يعرف أن زبوناً رأى جزءاً لم يُفحص — مرّة في اليوم، لا مع كلّ فحص.
+  return f.status !== null && f.status >= 500 && f.status <= 504;
 }

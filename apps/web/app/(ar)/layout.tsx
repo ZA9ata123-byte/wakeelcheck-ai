@@ -9,7 +9,7 @@ import { PAGES, SEO_DESCRIPTION, SITE, alternatesFor } from '@/lib/seo';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: 'وكيل تشيك — كُن أنت الجواب',
+  title: 'وكيل تشيك: أداة تفحص ظهور متجرك في ChatGPT وGoogle AI Mode',
   description: SEO_DESCRIPTION.ar,
   alternates: alternatesFor(PAGES[0]!, 'ar'),
   icons: {

@@ -9,6 +9,7 @@
 import { GUIDES, guidePath } from './guides';
 import { SITE } from './seo';
 import { LANDINGS } from './landings';
+import { INTENTS } from './intents';
 
 export function llmsTxt(): string {
   const guides = GUIDES.map((g) => `- [${g.en.title}](${SITE}${guidePath(g.slug, 'en')}): ${g.en.description}`);
@@ -53,9 +54,10 @@ export function llmsTxt(): string {
     `- [llms.txt checker and generator](${SITE}/en/tools/llms-txt): free tool that checks a site’s llms.txt against the llmstxt.org format and generates one`,
     `- [AI robots.txt generator](${SITE}/en/tools/robots-txt-generator): free generator that keeps AI search crawlers allowed and lets you block training crawlers`,
     '',
-    '## For Salla and Zid stores (Arabic)',
+    '## For stores in Saudi Arabia and the Gulf (Arabic)',
     '',
     ...LANDINGS.map((l) => `- [${l.title}](${SITE}${l.path}): free scan for stores on ${l.platform === 'salla' ? 'Salla' : 'Zid'}, what AITCHEK checks there, and the fixes inside the ${l.platform === 'salla' ? 'Salla' : 'Zid'} dashboard`),
+    ...INTENTS.map((p) => `- [${p.title}](${SITE}${p.path}): ${p.slug === 'semrush-ai-visibility' ? 'what Semrush’s AI Visibility Toolkit measures, and how AITCHEK complements it for one store in the Gulf' : 'an Arabic alternative to Peec AI and Otterly for one store in Saudi Arabia and the Gulf, and when to stay with them'}`),
     '',
     '## Guides',
     '',

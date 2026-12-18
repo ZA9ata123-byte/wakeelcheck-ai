@@ -64,6 +64,8 @@ export function SiteFooter({ lang }: { lang: Lang }) {
             {/* صفحتا المنصّتين بالعربية وحدها: جمهورهما تجّار الخليج. */}
             <a href="/salla">{lang === 'ar' ? 'متاجر سلة في ChatGPT' : 'Salla stores (Arabic)'}</a>
             <a href="/zid">{lang === 'ar' ? 'متاجر زد في ChatGPT' : 'Zid stores (Arabic)'}</a>
+            <a href="/alternatives/peec-ai-otterly">{lang === 'ar' ? 'بديل عربي لـ Peec AI وOtterly' : 'Peec AI and Otterly alternative (Arabic)'}</a>
+            <a href="/semrush-ai-visibility">{lang === 'ar' ? 'Semrush وظهورك في ChatGPT' : 'Semrush and ChatGPT visibility (Arabic)'}</a>
             <a href={lang === 'ar' ? '/tools/llms-txt' : '/en/tools/llms-txt'}>{lang === 'ar' ? 'فاحص llms.txt' : 'llms.txt checker'}</a>
             <a href={lang === 'ar' ? '/tools/robots-txt-generator' : '/en/tools/robots-txt-generator'}>{lang === 'ar' ? 'مولّد robots.txt' : 'robots.txt generator'}</a>
             <a href={lang === 'ar' ? '/about' : '/en/about'}>{lang === 'ar' ? 'من نحن' : 'About'}</a>

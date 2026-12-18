@@ -4,6 +4,7 @@ import { ACTIVE_RULES } from '../src/rules/index.ts';
 import { parseRobots } from '../src/robots.ts';
 import { gradeFor, runReadiness } from '../src/run.ts';
 import type { PageSnapshot, ScanContext } from '../src/context.ts';
+import type { BusinessType } from '@wakeelcheck/core';
 
 // ── تجهيزات ──────────────────────────────────────────────────
 
@@ -94,23 +95,94 @@ function byKey(context: ScanContext): Map<string, boolean> {
 
 // ── كل قاعدة تنجح في السياق الجيد وترسب في السيئ ─────────────
 
-test('every active rule passes on a well-formed store', () => {
-  const passed = byKey(ctx());
+// 17 ديسمبر 2026: القواعد تُحسب حسب نوع النشاط. «كلّ قاعدة» صارت «كلّ قاعدة
+// تخصّ هذا النوع» — والضمانتان نفسهما لكلّ نوع: تنجح في سياقٍ جيّد، وترسب في سيّئ.
+const forType = (type: BusinessType) => ACTIVE_RULES.filter((r) => r.for === undefined || r.for.includes(type));
 
-  for (const rule of ACTIVE_RULES) {
-    assert.equal(passed.get(rule.key), true, `${rule.key} should pass`);
+const SERVICE_HOME = page(
+  `<!doctype html><html><head><script type="application/ld+json">[
+   {"@type":"Organization","name":"وادي","url":"https://najd.sa"},
+   {"@type":"ProfessionalService","name":"وادي","address":{"@type":"PostalAddress","addressLocality":"الرياض","addressCountry":"SA"}},
+   {"@type":"Service","name":"تصميم مواقع"},
+   {"@type":"FAQPage","mainEntity":[]},
+   {"@type":"BreadcrumbList","itemListElement":[]}]</script></head>
+   <body><h1>وادي نجد</h1><img src="a.jpg" alt="فريقنا"></body></html>`,
+  'https://najd.sa/'
+);
+
+const APP_HOME = page(
+  `<!doctype html><html><head><script type="application/ld+json">[
+   {"@type":"Organization","name":"فت","url":"https://fit.sa"},
+   {"@type":"MobileApplication","name":"فت","operatingSystem":"iOS"},
+   {"@type":"FAQPage","mainEntity":[]},
+   {"@type":"BreadcrumbList","itemListElement":[]}]</script></head>
+   <body><h1>فت أبطال</h1><img src="a.jpg" alt="التطبيق"></body></html>`,
+  'https://fit.sa/'
+);
+
+const GOOD: Record<BusinessType, () => ScanContext> = {
+  store: () => ctx(),
+  service: () => ctx({ type: 'service', home: SERVICE_HOME, products: [] }),
+  app: () => ctx({ type: 'app', home: APP_HOME, products: [] }),
+};
+
+for (const type of ['store', 'service', 'app'] as const) {
+  test(`every rule for a ${type} passes on a well-formed ${type}`, () => {
+    const passed = byKey(GOOD[type]());
+    for (const rule of forType(type)) {
+      assert.equal(passed.get(rule.key), true, `${rule.key} should pass`);
+    }
+  });
+
+  test(`every rule for a ${type} is falsifiable — none passes unconditionally`, () => {
+    // العطب الأكبر في المحرّك القديم كان قواعد تنجح دائماً مهما كان المتجر،
+    // فتضخّم النتيجة بلا أن تقيس شيئاً. هذا الاختبار يمنع عودتها.
+    const blocked = byKey({ ...blockedCtx(), type });
+    const barren = byKey({ ...barrenCtx(), type });
+    for (const rule of forType(type)) {
+      const failsSomewhere = blocked.get(rule.key) === false || barren.get(rule.key) === false;
+      assert.ok(failsSomewhere, `${rule.key} never fails — it measures nothing`);
+    }
+  });
+}
+
+const PRODUCT_AND_PRICE = [
+  'schema.product',
+  'schema.offer',
+  'schema.rating',
+  'schema.brand',
+  'consistency.price',
+  'consistency.availability',
+  'consistency.currency',
+];
+
+test('شركة خدمات أو تطبيق: قواعد المنتج والسعر السبع لا تُقيَّم ولا تُحسب', () => {
+  for (const type of ['service', 'app'] as const) {
+    const report = runReadiness({ ...barrenCtx(), type });
+    const keys = report.results.map((r) => r.key);
+    for (const k of PRODUCT_AND_PRICE) assert.ok(!keys.includes(k), `${type}: ${k}`);
+    assert.ok(keys.includes('schema.faq'), `${type}: قاعدةٌ تناسبه بدلها`);
   }
+  assert.ok(runReadiness({ ...barrenCtx(), type: 'service' }).results.some((r) => r.key === 'schema.service'));
+  assert.ok(runReadiness({ ...barrenCtx(), type: 'app' }).results.some((r) => r.key === 'schema.software'));
 });
 
-test('every active rule is falsifiable — none passes unconditionally', () => {
-  // العطب الأكبر في المحرّك القديم كان قواعد تنجح دائماً مهما كان المتجر،
-  // فتضخّم النتيجة بلا أن تقيس شيئاً. هذا الاختبار يمنع عودتها.
-  const blocked = byKey(blockedCtx());
-  const barren = byKey(barrenCtx());
+test('المتجر: القواعد والنتيجة كما كانت قبل الأنواع', () => {
+  // نوعٌ غائب (تقرير قديم) ونوع «store» يعطيان التقرير نفسه، بلا قواعد الخدمات.
+  const before = runReadiness(barrenCtx());
+  const typed = runReadiness({ ...barrenCtx(), type: 'store' });
+  assert.deepEqual(typed, before);
+  for (const k of ['schema.service', 'schema.software', 'schema.local', 'schema.faq']) {
+    assert.ok(!before.results.some((r) => r.key === k), k);
+  }
+  for (const k of PRODUCT_AND_PRICE) assert.ok(before.results.some((r) => r.key === k), k);
+});
 
-  for (const rule of ACTIVE_RULES) {
-    const failsSomewhere = blocked.get(rule.key) === false || barren.get(rule.key) === false;
-    assert.ok(failsSomewhere, `${rule.key} never fails — it measures nothing`);
+test('كلام القواعد لغير المتجر بلا «متجر» ولا «صفحات منتجات»', () => {
+  const report = runReadiness({ ...barrenCtx(), type: 'service' });
+  for (const r of report.results) {
+    assert.ok(!/متجر|منتج/.test(r.detail.ar), `${r.key}: ${r.detail.ar}`);
+    assert.ok(!/store|product page/i.test(r.detail.en), `${r.key}: ${r.detail.en}`);
   }
 });
 

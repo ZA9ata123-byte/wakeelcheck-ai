@@ -42,13 +42,22 @@ const RULE = /^[-–—_*\s]{2,}$/;
  * علامتا التمييز في جواب Google العربي: تحيطان بالجزء المُبرز. تُقرآن شكلاً
  * (عريضاً) كما يُقرأ «**»، والكلام بينهما يبقى كما هو.
  */
-const MARK = /\[بداية النص المم[يّ]+ز\]\s*([\s\S]*?)\s*\[نهاية النص المم[يّ]+ز\]/g;
+// بالتشكيل وبدونه («المميّز»، «المميَّز»)، وبالإنجليزية («[Highlight start]»)
+// — كما ظهرت في وادي نجد وفت أبطال وrinato، 17 ديسمبر 2026.
+const MARK =
+  /\[\s*(?:بداية النص الم[\u064B-\u0652يم]+ز|highlight(?:ed text)? start)\s*\]\s*([\s\S]*?)\s*\[\s*(?:نهاية النص الم[\u064B-\u0652يم]+ز|highlight(?:ed text)? end)\s*\]/gi;
+/** علامةٌ يتيمة بلا أختها: تُحذف وحدها، والكلام حولها باقٍ. */
+const LONE_MARK =
+  /\[\s*(?:(?:بداية|نهاية) النص الم[\u064B-\u0652يم]+ز|highlight(?:ed text)? (?:start|end))\s*\]/gi;
 const BULLET = /^\s*[-•*]\s+/;
 const NUMBERED = /^\s*\d+[.)]\s+/;
 
 export function parseAnswer(text: string): Block[] {
   const blocks: Block[] = [];
-  const shaped = text.replace(IMAGE, '').replace(MARK, (_m, inner: string) => (inner.trim() === '' ? '' : `**${inner.trim()}**`));
+  const shaped = text
+    .replace(IMAGE, '')
+    .replace(MARK, (_m, inner: string) => (inner.trim() === '' ? '' : `**${inner.trim()}**`))
+    .replace(LONE_MARK, '');
   for (const raw of shaped.split(/\r?\n/)) {
     const line = raw.trim();
     if (line === '' || RULE.test(line)) continue;

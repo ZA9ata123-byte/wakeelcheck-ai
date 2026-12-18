@@ -97,6 +97,7 @@ export function summarize(scan: ScanResult, locale: 'ar' | 'en'): ReportSummary 
 
   return {
     domain: scan.profile?.domain ?? '',
+    type: scan.profile?.type ?? 'store',
     mentioned: measured.filter((a) => a.storeMentioned).length,
     answers: measured.length,
     rivals: storeNames(scan.answers),

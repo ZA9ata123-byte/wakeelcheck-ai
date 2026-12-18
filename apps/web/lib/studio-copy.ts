@@ -355,3 +355,51 @@ export const studioCopy = {
 } as const;
 
 export type StudioCopy = (typeof studioCopy)[StudioLocale];
+
+/**
+ * كلام التقرير لغير المتاجر (17 ديسمبر 2026): تقرير وادي نجد قال «تقرير متجرك»
+ * و«لم يُذكر متجرك» لشركة خدمات. المتجر يقرأ ما كان يقرؤه حرفاً بحرف.
+ */
+export function forBusiness(t: StudioCopy, type: 'store' | 'service' | 'app' | undefined, locale: StudioLocale): StudioCopy {
+  if (type === undefined || type === 'store') return t;
+  const app = type === 'app';
+  const over =
+    locale === 'ar'
+      ? {
+          reportTitle: 'تقريرك',
+          notMentioned: 'لم يُذكر نشاطك في هذه الإجابة',
+          mentioned: 'ذُكر نشاطك في هذه الإجابة',
+          mentionKinds: { ...t.mentionKinds, store: app ? 'تطبيقات منافسة' : 'شركات منافسة' },
+          noCompetitors: app ? 'لم يُسمِّ المحرك تطبيقاً في هذه الإجابة.' : 'لم يُسمِّ المحرك شركةً في هذه الإجابة.',
+          store: app ? 'التطبيق' : 'الشركة',
+          you: 'أنت',
+          fixDesc: 'قواعد تقنية فُحصت على صفحات موقعك. نفّذ الإصلاح ثم أعد الفحص.',
+          codeTitle: 'كود الإصلاح · عدّل القيم لموقعك',
+          technicalNote: 'الجاهزية التقنية لا تضمن الظهور أو توصية المحرك.',
+          missingDesc: 'تعذّر الحصول على إجابة من هذا المحرك. هذا لا يعني أن نشاطك غير مذكور.',
+          reportMailTitle: 'التقرير الكامل بالإيميل: الأسئلة اللي ما بان فيها نشاطك، والحلول خطوة بخطوة',
+          scoreMentioned: 'إجابة ذكرت نشاطك',
+        }
+      : {
+          reportTitle: 'Your report',
+          notMentioned: 'You were not mentioned in this answer',
+          mentioned: 'You were mentioned in this answer',
+          mentionKinds: { ...t.mentionKinds, store: app ? 'Competing apps' : 'Competing companies' },
+          noCompetitors: app ? 'The engine named no app in this answer.' : 'The engine named no company in this answer.',
+          store: app ? 'App' : 'Company',
+          you: 'You',
+          fixDesc: 'Technical checks run on your site’s pages. Make a change, then scan again.',
+          codeTitle: 'Fix · Replace values for your site',
+          technicalNote: 'Technical readiness does not guarantee appearance or recommendation.',
+          missingDesc: 'We could not retrieve an answer from this engine. This does not mean you were absent.',
+          reportMailTitle: 'Get the full report by email: the questions where you did not show up, and fixes step by step',
+          scoreMentioned: 'answers mention you',
+        };
+  return { ...t, ...over } as unknown as StudioCopy;
+}
+
+/** السؤال بلا بلد: يُقال، لا يُخفى (17 ديسمبر 2026، rinato.studio). */
+export const noCountryNote = {
+  ar: 'لم نجد بلد نشاطك في موقعك، فسألنا سؤالاً عامّاً بلا بلد. أضف عنوانك أو رقمك بمفتاح البلد ليُسأل عنك في سوقك.',
+  en: 'We could not find your country on your site, so the questions were asked without one. Add your address or a phone number with its country code.',
+} as const;

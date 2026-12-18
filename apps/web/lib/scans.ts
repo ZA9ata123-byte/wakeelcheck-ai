@@ -25,6 +25,7 @@ import {
   storeFromEnv,
   subscriptionsFromEnv,
   leadsFromEnv,
+  sallaStoresFromEnv,
   type StoreKind,
 } from './store';
 import { runMonitor, type MonitorOutcome } from './monitor';
@@ -51,6 +52,7 @@ export const archive = archiveFromEnv((name) => process.env[name]);
 export const monitors = monitorsFromEnv((name) => process.env[name]);
 export const subscriptions = subscriptionsFromEnv((name) => process.env[name]);
 export const leads = leadsFromEnv((name) => process.env[name]);
+export const sallaStores = sallaStoresFromEnv((name) => process.env[name]);
 export const mailer = mailerFromEnv((name) => process.env[name]);
 
 /** النشرة إلى مشتركي النطاق — بعد قياسٍ ناجح. */

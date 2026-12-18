@@ -171,6 +171,7 @@ test('الملخّص من الفحص وحده: المتاجر فقط، بلا ت
   const s = summarize(scan(), 'en');
   assert.deepEqual(s, {
     domain: 'aboalizz.com',
+    type: 'store',
     mentioned: 1,
     answers: 2,
     rivals: ['تيله', 'سوق سارة'],

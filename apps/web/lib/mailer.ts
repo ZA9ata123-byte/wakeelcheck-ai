@@ -165,6 +165,8 @@ export interface FixStep {
 
 export interface ReportSummary {
   domain: string;
+  /** شركة أو تطبيق: لا «متجرك» (17 ديسمبر 2026). */
+  type?: 'store' | 'service' | 'app';
   mentioned: number;
   answers: number;
   rivals: readonly string[];
@@ -180,9 +182,12 @@ const REPORT_COPY = {
   ar: {
     title: 'تقرير متجرك الكامل',
     mentioned: (n: number, of: number) => `ذُكر متجرك في ${n} من ${of} إجابات.`,
+    titleOther: 'تقريرك الكامل',
+    mentionedOther: (n: number, of: number) => `ذُكر نشاطك في ${n} من ${of} إجابات.`,
     instead: 'انذكر بدالك:',
     fix: 'أوّل شي تصلّحه:',
     missed: 'الأسئلة اللي ما بان فيها متجرك',
+    missedOther: 'الأسئلة اللي ما بان فيها نشاطك',
     missedIn: 'غاب في:',
     named: 'انذكر بدالك:',
     steps: 'الحلول خطوة بخطوة',
@@ -190,14 +195,17 @@ const REPORT_COPY = {
     code: 'الكود الجاهز:',
     more: (n: number) => `وفيه ${n} غيرها في التقرير.`,
     open: 'افتح التقرير الكامل ووش تصلّح',
-    why: 'وصلك هذا لأنك طلبت تقرير متجرك على aitchek.online.',
+    why: 'وصلك هذا لأنك طلبت تقريرك على aitchek.online.',
   },
   en: {
     title: 'Your full store report',
     mentioned: (n: number, of: number) => `Your store was mentioned in ${n} of ${of} answers.`,
+    titleOther: 'Your full report',
+    mentionedOther: (n: number, of: number) => `You were mentioned in ${n} of ${of} answers.`,
     instead: 'Named instead of you:',
     fix: 'Fix this first:',
     missed: 'Questions where your store did not show up',
+    missedOther: 'Questions where you did not show up',
     missedIn: 'Missing in:',
     named: 'Named instead:',
     steps: 'Fixes, step by step',
@@ -205,7 +213,7 @@ const REPORT_COPY = {
     code: 'Ready-to-paste code:',
     more: (n: number) => `${n} more in the full report.`,
     open: 'Open the full report and what to fix',
-    why: 'You got this because you asked for your store report on aitchek.online.',
+    why: 'You got this because you asked for your report on aitchek.online.',
   },
 } as const;
 
@@ -219,7 +227,14 @@ const MUTED = 'color:#536780';
  */
 export function reportEmail(summary: ReportSummary, opts: { to: string; url: string; locale: 'ar' | 'en' }): Mail {
   const l = opts.locale;
-  const c = REPORT_COPY[l];
+  const base = REPORT_COPY[l];
+  const other = summary.type !== undefined && summary.type !== 'store';
+  const c = {
+    ...base,
+    title: other ? base.titleOther : base.title,
+    mentioned: other ? base.mentionedOther : base.mentioned,
+    missed: other ? base.missedOther : base.missed,
+  };
   const dir = l === 'ar' ? 'rtl' : 'ltr';
   const lead = summary.answers > 0 ? c.mentioned(summary.mentioned, summary.answers) : '';
   const rivals = summary.rivals.slice(0, 5);

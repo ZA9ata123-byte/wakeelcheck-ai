@@ -153,6 +153,7 @@ const productSchemaRules: Rule[] = PRODUCT_SCHEMAS.map(({ key, type, weight, ar,
   active: true,
   // `passed` أدناه يشترط `!onHome` صراحةً: بلا صفحة منتج لا سبيل للنجاح.
   needs: 'products',
+  for: ['store'] as const,
   evaluate(ctx) {
     const { facts, onHome } = productFacts(ctx);
     const hits = facts.filter((f) => f.types.has(type)).length;
@@ -204,6 +205,7 @@ const siteSchemaRules: Rule[] = (
 // ── الاتساق: هل تتناقض طبقات البيانات؟ ───────────────────────
 
 const priceConsistency: Rule = {
+  for: ['store'],
   key: 'consistency.price',
   weight: 9,
   active: true,
@@ -252,6 +254,7 @@ const priceConsistency: Rule = {
 };
 
 const availabilityDeclared: Rule = {
+  for: ['store'],
   key: 'consistency.availability',
   weight: 7,
   active: true,
@@ -277,6 +280,7 @@ const availabilityDeclared: Rule = {
 };
 
 const currencyDeclared: Rule = {
+  for: ['store'],
   key: 'consistency.currency',
   weight: 6,
   active: true,
@@ -389,12 +393,89 @@ const imageAlt: Rule = {
   },
 };
 
+// ── الخدمات والتطبيقات: ما يقرؤه الوكيل بدل المنتج والسعر ─────
+//
+// 17 ديسمبر 2026: وادي نجد (خدمات) رسب في سبع قواعد منتجات لا تخصّه — 37%
+// من نتيجته. للخدمة والتطبيق ما يقابلها: ماذا تقدّم، وأين أنت، وما يُسأل عنك.
+
+function anyPageHas(ctx: ScanContext, match: (types: Set<string>) => boolean): boolean {
+  return [readPage(ctx.home), ...ctx.products.map(readPage)].some((p) => match(p.types));
+}
+
+const offeringRules: Rule[] = (
+  [
+    [
+      'schema.service',
+      ['service'],
+      8,
+      (t: Set<string>) => t.has('service') || t.has('professionalservice'),
+      'مخطط الخدمة (Service)',
+      'Service schema',
+      'ما تقدّمه',
+      'what you offer',
+      '{"@context":"https://schema.org","@type":"Service","name":"…","provider":{"@type":"Organization","name":"…"},"areaServed":"…"}',
+    ],
+    [
+      'schema.software',
+      ['app'],
+      8,
+      (t: Set<string>) => t.has('softwareapplication') || t.has('mobileapplication') || t.has('webapplication'),
+      'مخطط التطبيق (SoftwareApplication)',
+      'SoftwareApplication schema',
+      'تطبيقك',
+      'your app',
+      '{"@context":"https://schema.org","@type":"MobileApplication","name":"…","operatingSystem":"iOS, Android","applicationCategory":"…"}',
+    ],
+    [
+      'schema.local',
+      ['service'],
+      6,
+      (t: Set<string>) =>
+        t.has('localbusiness') || t.has('postaladdress') || t.has('professionalservice') || [...t].some((x) => x.endsWith('business')),
+      'العنوان أو النشاط المحلي (LocalBusiness)',
+      'LocalBusiness or address',
+      'مكانك',
+      'where you are',
+      '{"@context":"https://schema.org","@type":"LocalBusiness","name":"…","address":{"@type":"PostalAddress","addressLocality":"…","addressCountry":"…"}}',
+    ],
+    [
+      'schema.faq',
+      ['service', 'app'],
+      5,
+      (t: Set<string>) => t.has('faqpage'),
+      'الأسئلة الشائعة (FAQPage)',
+      'FAQPage schema',
+      'أسئلة عملائك',
+      'your customers’ questions',
+      '{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"…","acceptedAnswer":{"@type":"Answer","text":"…"}}]}',
+    ],
+  ] as const
+).map(([key, types, weight, match, ar, en, whatAr, whatEn, snippet]) => ({
+  key,
+  weight,
+  active: true,
+  for: types,
+  evaluate(ctx: ScanContext) {
+    const passed = anyPageHas(ctx, match);
+    return result(
+      passed,
+      {
+        ar: passed ? `${ar} موجود: الوكيل يقرأ ${whatAr}` : `${ar} غير موجود: الوكيل يخمّن ${whatAr} من النص`,
+        en: passed ? `${en} present: agents can read ${whatEn}` : `${en} missing: agents guess ${whatEn} from the text`,
+      },
+      passed ? `${key} found` : `${key} not found on ${1 + ctx.products.length} page(s)`,
+      passed ? undefined : `<script type="application/ld+json">${snippet}</script>`
+    );
+  },
+}));
+
 export const ACTIVE_RULES: readonly Rule[] = [
   robotsFile,
   ...botRules,
   sitemapListed,
   ...productSchemaRules,
   ...siteSchemaRules,
+  ...offeringRules,
   priceConsistency,
   availabilityDeclared,
   currencyDeclared,

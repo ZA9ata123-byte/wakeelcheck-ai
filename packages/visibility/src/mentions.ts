@@ -8,6 +8,7 @@
  */
 
 import type {
+  BusinessType,
   CompetitorMention,
   Engine,
   EngineCoverage,
@@ -187,16 +188,40 @@ export function detectStoreMention(
 
 // ── المنافسون ────────────────────────────────────────────────
 
-const EXTRACT_SYSTEM = `أنت تستخرج من إجابة محرك بحث أسماء الجهات التي يمكن أن يشتري منها الزبون.
+const EXTRACT_RULES = `- انسخ كل اسم كما ورد حرفياً في النص، بلا تصحيح أو ترجمة، ولو كان بخطٍّ عريض بلا رابط.
+- إن لم يُذكر أحد، أعِد {"competitors":[]}.
+- لا تخترع اسماً غير موجود في النص.`;
+
+/**
+ * ما يُستخرج بنوع النشاط. 17 ديسمبر 2026: ChatGPT قال «أنصحك بـ Nike Training
+ * Club» لتطبيق لياقة، والاستخراج لم يعدّه — كان يطلب «من يُشترى منه» فقط.
+ */
+const EXTRACT_SYSTEM: Record<BusinessType, string> = {
+  store: `أنت تستخرج من إجابة محرك بحث أسماء الجهات التي يمكن أن يشتري منها الزبون.
 
 أعِد JSON فقط بالشكل: {"competitors":[{"name":"...","domain":"..."|null,"kind":"store"|"marketplace"|"brand"}]}
 
 القواعد:
-- انسخ كل اسم كما ورد حرفياً في النص، بلا تصحيح أو ترجمة.
 - kind: "store" لمتجرٍ يبيع بنفسه، و"marketplace" لسوقٍ يبيع فيه بائعون كثيرون (أمازون، نون)، و"brand" لعلامةٍ تجارية أو مصنّع.
 - لا تُدرج منصّات إنشاء المتاجر (سلة، زد، شوبيفاي) ولا مدناً ولا فئات منتجات.
-- إن لم يُذكر أحد، أعِد {"competitors":[]}.
-- لا تخترع اسماً غير موجود في النص.`;
+${EXTRACT_RULES}`,
+  service: `أنت تستخرج من إجابة محرك بحث أسماء الشركات أو الوكالات أو المزوّدين الذين ترشّحهم الإجابة لهذه الخدمة.
+
+أعِد JSON فقط بالشكل: {"competitors":[{"name":"...","domain":"..."|null,"kind":"store"}]}
+
+القواعد:
+- كلّ جهةٍ تقدّم الخدمة نفسها منافس: kind = "store".
+- لا تُدرج المنصّات العامّة ولا الأسواق ولا متاجر التطبيقات (أمازون، نون، جرير، App Store، Google Play)، ولا مدناً ولا أسماء أدوات عامّة.
+${EXTRACT_RULES}`,
+  app: `أنت تستخرج من إجابة محرك بحث أسماء التطبيقات التي ترشّحها الإجابة.
+
+أعِد JSON فقط بالشكل: {"competitors":[{"name":"...","domain":"..."|null,"kind":"store"}]}
+
+القواعد:
+- كلّ تطبيقٍ مرشّح منافس: kind = "store".
+- لا تُدرج متاجر التطبيقات (App Store، Google Play) ولا الأسواق (أمازون، نون، جرير) ولا الشركات المصنّعة للأجهزة.
+${EXTRACT_RULES}`,
+};
 
 /**
  * أسواقٌ معروفة: سوقٌ مهما قال النموذج. وأسماءٌ لمنصّات إنشاء المتاجر: لا تُعدّ
@@ -208,6 +233,16 @@ const KNOWN_MARKETPLACES = [
   'temu', 'تيمو', 'shein', 'شي إن', 'شي ان', 'ebay', 'إيباي', 'etsy', 'namshi', 'نمشي', 'trendyol', 'ترينديول',
 ];
 const STORE_PLATFORMS = ['سلة', 'salla', 'زد', 'zid', 'shopify', 'شوبيفاي', 'woocommerce', 'ووكومرس'];
+
+/**
+ * لشركة خدمات أو تطبيق: متاجر التطبيقات والأسواق العامّة ليست منافساً. التطبيق
+ * لا ينافس «App Store» بل يُحمَّل منه، وشركة SEO لا تنافس «جرير».
+ */
+const NOT_RIVALS_FOR_NON_STORES = [
+  'app store', 'apple app store', 'the app store', 'appstore', 'آب ستور', 'اب ستور', 'متجر التطبيقات', 'متجر آبل',
+  'google play', 'google play store', 'play store', 'جوجل بلاي', 'قوقل بلاي', 'غوغل بلاي', 'متجر جوجل بلاي',
+  'jarir', 'jarir bookstore', 'جرير', 'مكتبة جرير', 'extra', 'اكسترا', 'إكسترا',
+];
 
 const MENTION_KINDS: readonly MentionKind[] = ['store', 'marketplace', 'brand'];
 
@@ -266,8 +301,9 @@ export async function extractCompetitors(
   // نصٌّ فارغ لا يُنادى عليه أصلاً — فلا كلفة.
   if (answerText.trim().length === 0) return { competitors: [], costMicros: 0 };
 
+  const type: BusinessType = profile.type ?? 'store';
   const response = await llm.complete({
-    system: EXTRACT_SYSTEM,
+    system: EXTRACT_SYSTEM[type],
     user: answerText,
     json: true,
     temperature: 0,
@@ -306,6 +342,14 @@ export async function extractCompetitors(
 
     // منصّة إنشاء متاجر ليست منافساً — مهما قال النموذج.
     if (STORE_PLATFORMS.some((p) => normalizeArabic(p) === normalized)) continue;
+
+    // خدمة أو تطبيق: لا أسواق ولا متاجر تطبيقات — مهما قال النموذج.
+    if (
+      type !== 'store' &&
+      [...NOT_RIVALS_FOR_NON_STORES, ...KNOWN_MARKETPLACES].some((p) => normalizeArabic(p) === normalized)
+    ) {
+      continue;
+    }
     seen.add(normalized);
 
     const domain = typeof entry.domain === 'string' && entry.domain.length > 0 ? entry.domain : null;

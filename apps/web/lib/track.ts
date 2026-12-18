@@ -5,6 +5,8 @@
  * من قائمةٍ مغلقة فقط. وبلا GA (محظور، أو لم يُحمَّل بعد) لا يحدث شيء.
  */
 
+import type { InvalidReason } from './domain-input';
+
 export type FunnelEvent =
   | 'scan_input'
   | 'scan_invalid'
@@ -19,7 +21,8 @@ export type FunnelEvent =
   | 'purchase';
 
 export type FunnelParams = {
-  reason?: 'quota' | 'human' | 'error' | 'timeout';
+  /** `scan_failed`: لماذا توقّف الفحص. `scan_invalid`: لماذا رُفض ما كُتب (`domain-input.ts`). */
+  reason?: 'quota' | 'human' | 'error' | 'timeout' | InvalidReason;
   plan?: 'monthly' | 'yearly';
   demo?: boolean;
   lang?: 'ar' | 'en';

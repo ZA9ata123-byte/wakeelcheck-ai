@@ -19,6 +19,20 @@ const config: NextConfig = {
   async redirects() {
     return guideRedirects();
   },
+  // صفحة سلة تُفتح داخل إطارٍ في لوحة التاجر، ولا يؤطّرها أحدٌ غير سلة.
+  async headers() {
+    return [
+      {
+        source: '/salla/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: 'frame-ancestors https://s.salla.sa https://*.salla.sa https://*.salla.group',
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default config;

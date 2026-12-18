@@ -6,6 +6,7 @@
  * الزرّ دفعٌ عبر Creem مباشرة، ثم يتواصل الفريق مع الزبون (قرار الرئيس، 18 ديسمبر).
  *
  * الأثمنة كما في عرض الرئيس: بالريال للعربية وبالدولار للإنجليزية (3.75).
+ * خطة الإصلاح دفعةً واحدة كاملة (قرار الرئيس، 18 ديسمبر 2026).
  */
 
 export type OfferLocale = 'ar' | 'en';
@@ -42,12 +43,12 @@ export function serviceOffer(locale: OfferLocale, type: OfferType, mentioned: nu
       fix: {
         name: 'خطة الإصلاح',
         price: '2,000 ريال',
-        terms: 'مرة واحدة · نصف قبل البدء ونصف عند التسليم',
+        terms: 'دفعة واحدة · تسليم خلال أسبوعين',
         items:
           type === 'store'
             ? 'Schema المنتجات (السعر والتوفر والتقييم)، خريطة الموقع، التسجيل في Bing، دليل شراء، وSPF وDMARC.'
             : 'Schema نشاطك وعنوانك، خريطة الموقع، التسجيل في Bing، دليل واحد لعملائك، وSPF وDMARC.',
-        cta: 'ابدأ خطة الإصلاح · ادفع النصف (1,000 ريال)',
+        cta: 'ابدأ خطة الإصلاح',
       },
       care: {
         name: 'المتابعة الشهرية',
@@ -69,12 +70,12 @@ export function serviceOffer(locale: OfferLocale, type: OfferType, mentioned: nu
     fix: {
       name: 'Fix Plan',
       price: '$533',
-      terms: 'One-time · half before we start, half on delivery',
+      terms: 'One payment · delivered within two weeks',
       items:
         type === 'store'
           ? 'Product schema (price, availability, rating), sitemap, Bing registration, a buying guide, SPF and DMARC.'
           : 'Business and address schema, sitemap, Bing registration, one guide for your customers, SPF and DMARC.',
-      cta: 'Start the Fix Plan · pay half ($267)',
+      cta: 'Start the Fix Plan',
     },
     care: {
       name: 'Monthly Care',

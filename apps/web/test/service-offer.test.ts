@@ -34,3 +34,10 @@ test('الشريط: جملة بحال الفحص، وبلا «متجر» لشر�
   assert.ok(!/متجر/.test(serviceNudge('ar', 'service', true).text));
   assert.ok(!/store/i.test(serviceNudge('en', 'app', true).text));
 });
+
+test('خطة الإصلاح دفعة واحدة كاملة: لا «نصف» في العرض', () => {
+  for (const locale of ['ar', 'en'] as const) {
+    const text = JSON.stringify(serviceOffer(locale, 'store', 0, 2).fix);
+    assert.ok(!/نصف|half/i.test(text), text);
+  }
+});

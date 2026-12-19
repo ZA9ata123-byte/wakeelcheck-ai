@@ -391,3 +391,26 @@ test('شركة خدمات: نوعها service، ولا منصّة مخمّنة،
   const keys = result.rules.map((r) => r.key);
   for (const k of ['schema.product', 'schema.offer', 'consistency.price']) assert.ok(!keys.includes(k), k);
 });
+
+test('خطأ داخليّ عند المزوّد (HTTP 503) يُعاد مرّة، والرفض (4xx) لا', async () => {
+  const { isTransient } = await import('../src/pipeline.ts');
+  assert.equal(isTransient(new Error('ai_mode: HTTP 503 (SerpApi): Internal SerpApi error')), true);
+  assert.equal(isTransient(new Error('ai_mode: HTTP 502 (DataForSEO)')), true);
+  assert.equal(isTransient(new Error('ai_mode: HTTP 402 (DataForSEO)')), false);
+  assert.equal(isTransient(new Error('ai_mode: HTTP 429 (SerpApi)')), false);
+
+  const seen = new Map<string, number>();
+  const { result } = await runScan(
+    { url: 'daralanaqa.sa', kind: 'quick' },
+    deps({
+      askEngine: async (engine, question) => {
+        const key = `${engine}|${question}`;
+        const n = (seen.get(key) ?? 0) + 1;
+        seen.set(key, n);
+        if (n === 1) throw new Error(`${engine}: HTTP 503 (SerpApi): Internal SerpApi error`);
+        return { text: ANSWER, citedUrls: [], costMicros: 100 };
+      },
+    })
+  );
+  assert.equal(result.warnings, undefined, 'نجحت المحاولة الثانية، فلا تحذير');
+});

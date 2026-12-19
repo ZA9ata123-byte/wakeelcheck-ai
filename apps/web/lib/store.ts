@@ -22,6 +22,8 @@ import {
   sqlSubscriptions,
   sqlLeads,
   sqlSallaStores,
+  sqlOnboarding,
+  type OnboardingBook,
   type LeadBook,
   type SallaStoreBook,
   type MonitorRegistry,
@@ -120,6 +122,12 @@ export function archiveFromEnv(env: Env): ScanArchive | null {
 export function monitorsFromEnv(env: Env): MonitorRegistry | null {
   const url = databaseUrl(env);
   return url === null ? null : sqlMonitors(neonClient(url));
+}
+
+/** استمارات البدء بعد دفع خدمة — `null` بلا قاعدة. */
+export function onboardingFromEnv(env: Env): OnboardingBook | null {
+  const url = databaseUrl(env);
+  return url === null ? null : sqlOnboarding(neonClient(url));
 }
 
 /** من ترك بريده بعد الفحص المجاني — `null` بلا قاعدة، فلا يُحفظ شيء. */

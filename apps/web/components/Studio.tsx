@@ -26,6 +26,7 @@ import { CREEM_PORTAL } from '@/lib/creem-public';
 import { purchaseOnReturn, track } from '@/lib/track';
 import { checkDomain, cleanDomain } from '@/lib/domain-input';
 import { unmeasuredEngines } from '@/lib/coverage';
+import { NUDGE_DELAY_MS, NUDGE_KEY, serviceNudge, serviceOffer, serviceThanks } from '@/lib/service-offer';
 import { LANG_KEY } from '@/lib/lang-hint';
 import { rememberUnlock, unlockedBefore, unlockedByLink } from '@/lib/report-gate';
 import { ToolCards } from '@/components/ToolCards';
@@ -182,6 +183,8 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
   const [reportMailState, setReportMailState] = useState<'idle' | 'sending' | 'sent' | 'saved' | 'invalid' | 'failed'>('idle');
   const [unlocked, setUnlocked] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
+  // شريط عرض الخدمة أسفل التقرير: مرّة في الجلسة، ولا يغطّي الجواب.
+  const [nudge, setNudge] = useState(false);
   const [demo, setDemo] = useState(false);
   const [tab, setTab] = useState<Tab>('evidence');
   const [engine, setEngine] = useState<string>('');
@@ -336,7 +339,8 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('subscribed') !== '1') return;
-    toast(t.subscribed);
+    const paidPlan = params.get('plan');
+    toast(paidPlan === 'fix' || paidPlan === 'care' || paidPlan === 'care3' ? serviceThanks[locale] : t.subscribed);
     let seen: Storage | undefined;
     try {
       seen = window.localStorage;
@@ -522,17 +526,19 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
 
   // الدفع عبر Creem؛ وإن لم يُضبط بعد (503) أو تعطّل، فقائمة الانتظار — lib/waitlist.ts.
   const subscribe = useCallback(
-    async (plan: 'monthly' | 'yearly' = 'monthly') => {
+    async (plan: 'monthly' | 'yearly' | 'fix' | 'care' | 'care3' = 'monthly') => {
       const known = scan?.profile?.domain ?? (domain !== '' && domain !== '…' ? domain : null);
       const target = known ?? cleanDomain(storeInput) ?? cleanDomain(input);
-      if (target === null) {
+      const service = plan === 'fix' || plan === 'care' || plan === 'care3';
+      // الخدمة تُدفع فوراً، والمتجر يُكتب في استمارة البدء بعد الدفع.
+      if (target === null && !service) {
         toast(t.storeFirst);
         document.getElementById('store-domain')?.focus();
         return;
       }
       track('checkout_start', { plan, lang: locale });
       try {
-        const q = new URLSearchParams({ domain: target, locale, ...(plan === 'yearly' ? { plan } : {}) });
+        const q = new URLSearchParams({ ...(target === null ? {} : { domain: target }), locale, ...(plan === 'monthly' ? {} : { plan }) });
         const res = await fetch(`/api/billing/creem/checkout?${q.toString()}`);
         const body = (await res.json().catch(() => null)) as { url?: unknown } | null;
         if (res.ok && typeof body?.url === 'string') {
@@ -548,10 +554,43 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
       } catch {
         // الشبكة: نسقط إلى قائمة الانتظار.
       }
-      window.location.href = waitlistHref(locale, target, plan);
+      // خدمةٌ لم يُضبط منتجها بعد: بريدٌ إلينا بدل قائمة انتظار الأداة.
+      window.location.href =
+        plan === 'monthly' || plan === 'yearly'
+          ? waitlistHref(locale, target, plan)
+          : `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`${plan} · ${target ?? ''}`)}`;
     },
     [domain, input, locale, scan, storeInput, t, toast]
   );
+
+  useEffect(() => {
+    if (page !== 'report' || scan === null || scan.status !== 'done' || scan.profile === null) return;
+    try {
+      if (sessionStorage.getItem(NUDGE_KEY) !== null) return;
+    } catch {
+      // بلا تخزين: يظهر مرّة في هذه الصفحة فقط.
+    }
+    const show = () => setNudge(true);
+    const timer = window.setTimeout(show, NUDGE_DELAY_MS);
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (max > 0 && window.scrollY / max > 0.5) show();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [page, scan]);
+
+  const closeNudge = useCallback(() => {
+    setNudge(false);
+    try {
+      sessionStorage.setItem(NUDGE_KEY, '1');
+    } catch {
+      // بلا تخزين: لا ضرر.
+    }
+  }, []);
 
   // ── مشتقّات التقرير ──────────────────────────────────────────
   const answers: EngineAnswer[] = scan?.answers ?? [];
@@ -588,6 +627,43 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
 
   const arrow = <Icon name={ar ? 'back' : 'arrow'} />;
   const otherHref = `${t.otherHref}${scan === null ? '' : `?r=${encodeURIComponent(scan.id)}`}`;
+
+  // «نشتغل بدلاً منك»: تحت كلّ تقرير، وفي قسم الأثمنة بالرئيسية.
+  const offerCard = (type: 'store' | 'service' | 'app', mentioned: number, answers: number, titleId: string) => {
+    const offer = serviceOffer(locale, type, mentioned, answers);
+    return (
+      <section className="service-offer" aria-labelledby={titleId}>
+        <h2 id={titleId}>{offer.title}</h2>
+        <p className="service-lead">{offer.lead}</p>
+        <div className="service-plans">
+          {(
+            [
+              [offer.fix, 'fix'],
+              [offer.care, 'care'],
+            ] as const
+          ).map(([plan, key]) => (
+            <div className="service-plan" key={key}>
+              <h3>{plan.name}</h3>
+              <p className="service-price">
+                <bdi>{plan.price}</bdi>
+              </p>
+              <p className="micro">{plan.terms}</p>
+              <p className="service-items">{plan.items}</p>
+              <button className="button primary" onClick={() => void subscribe(key)}>
+                {plan.cta}
+              </button>
+              {key === 'care' && (
+                <button className="text-button" onClick={() => void subscribe('care3')}>
+                  {offer.prepaid}
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+        <p className="micro">{offer.after}</p>
+      </section>
+    );
+  };
 
   // ── الأجزاء ──────────────────────────────────────────────────
 
@@ -969,6 +1045,7 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
             </p>
           </article>
         </div>
+        {offerCard(scan?.profile?.type ?? 'store', 1, 0, 'home-service-title')}
         <div className="compare-plans reveal">
           <h3>{t.compareTitle}</h3>
           <div className="table-wrap">
@@ -1481,11 +1558,43 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
           <div id="report-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0}>
             {tab === 'evidence' ? evidence : tab === 'matrix' ? matrixView : tab === 'readiness' ? readinessView : securityView}
           </div>
+          {scan !== null && scan.status === 'done' && scan.profile !== null &&
+            offerCard(
+              scan.profile.type ?? 'store',
+              scan.answers.filter((a) => a.storeMentioned).length,
+              scan.answers.length,
+              'service-offer-title'
+            )}
           <button className="report-agent" onClick={() => toast(t.agentSoon)}>
             <Mark />
             <span>{t.agentAction}</span>
             <span className="badge">{t.coming}</span>
           </button>
+          {nudge && scan !== null && scan.profile !== null && (() => {
+            const n = serviceNudge(
+              locale,
+              scan.profile.type ?? 'store',
+              scan.answers.length > 0 && !scan.answers.some((a) => a.storeMentioned)
+            );
+            return (
+              <div className="offer-nudge" role="region" aria-label={n.cta}>
+                <span>{n.text}</span>
+                <button
+                  className="button primary"
+                  onClick={() => {
+                    track('service_click', { lang: locale });
+                    closeNudge();
+                    document.getElementById('service-offer-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                >
+                  {n.cta}
+                </button>
+                <button className="offer-nudge-close" aria-label={n.close} onClick={closeNudge}>
+                  ×
+                </button>
+              </div>
+            );
+          })()}
           <p className="report-note">{t.reportNote}</p>
         </>
       )}

@@ -76,3 +76,9 @@ test('السنويّة تُقاس بثمن تجربتها: عشرة دولارا
   assert.deepEqual(purchaseOnReturn('?subscribed=1&plan=yearly&order_id=ord_Y1'), { currency: 'USD', value: 10, transaction_id: 'ord_Y1' });
   assert.deepEqual(purchaseOnReturn('?subscribed=1&plan=monthly&order_id=ord_M1'), { currency: 'USD', value: 1, transaction_id: 'ord_M1' });
 });
+
+test('الخدمات تُقاس بثمنها بالدولار: الإصلاح 533 (كاملة)، المتابعة 133، والثلاثة 360', () => {
+  assert.equal(purchaseOnReturn('?subscribed=1&plan=fix&order_id=ord_F1')?.value, 533);
+  assert.equal(purchaseOnReturn('?subscribed=1&plan=care&order_id=ord_C1')?.value, 133);
+  assert.equal(purchaseOnReturn('?subscribed=1&plan=care3&order_id=ord_C3')?.value, 360);
+});

@@ -27,9 +27,9 @@ export const legalNav = {
 } as const;
 
 const AR_UPDATED = 'آخر تحديث: 9 ديسمبر 2026';
-const AR_PRIVACY_UPDATED = 'آخر تحديث: 15 ديسمبر 2026';
+const AR_PRIVACY_UPDATED = 'آخر تحديث: 18 ديسمبر 2026';
 const EN_UPDATED = 'Last updated: December 9, 2026';
-const EN_PRIVACY_UPDATED = 'Last updated: December 15, 2026';
+const EN_PRIVACY_UPDATED = 'Last updated: December 18, 2026';
 
 export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
   ar: {
@@ -95,6 +95,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
             'عنوان IP الخاص بك لا يُحفظ كما هو: نحفظ بصمةً مشفّرةً منه (SHA-256 مع مِلح سرّي) لتطبيق حدّ الفحوصات المجانية فقط.',
             'إن طلبت التقرير بالبريد، أو عند فحصك الثاني: بريدك الإلكتروني، مع نطاق المتجر الذي فحصته ولغة الصفحة، لنرسل إليك التقرير ونتواصل معك بخصوص متجرك فقط. لا نشاركه مع أحد، ولا نستعمله للإعلانات. ولحذفه راسلنا.',
             'عند الاشتراك: بريدك الإلكتروني ولغة الاشتراك، كما ترسلها مزوّدة الدفع، لنرسل إليك النشرة الأسبوعية. لا نحفظ اسماً ولا عنواناً ولا بيانات بطاقة — بيانات الدفع كلّها عند مزوّدة الدفع.',
+            'عند شراء خدمة (خطة الإصلاح أو المتابعة): ما تكتبه في استمارة البدء — اسمك وبريدك وهاتفك إن كتبته، ورابط متجرك ومنصّته، وما تخبرنا به عن نشاطك — لننفّذ الخدمة ونتواصل معك. لا نطلب كلمة سرّ متجرك أبداً: نعمل بصفة موظّف تضيفه أنت وتحذفه متى شئت.',
           ],
         },
         {
@@ -215,6 +216,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
             'Your IP address is not stored as is: we keep a one-way hash of it (SHA-256 with a secret salt), only to apply the free scan limit.',
             'If you ask for the report by email, or on your second scan: your email, with the store domain you scanned and the page language, so we can send you the report and contact you about your store only. We never share it or use it for ads. Email us to delete it.',
             'When you subscribe: your email and subscription language, as sent by our payment provider, so we can send you the weekly digest. We store no name, address or card details — all payment data stays with our payment provider.',
+            'When you buy a service (Fix Plan or Monthly Care): what you write in the start form — your name, email, phone if given, your store URL and platform, and what you tell us about your business — so we can deliver it and reach you. We never ask for your store password: we work as a staff member you add and remove.',
           ],
         },
         {

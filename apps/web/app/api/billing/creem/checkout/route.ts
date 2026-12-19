@@ -7,6 +7,9 @@ export function GET(req: Request): Promise<Response> {
     apiKey: process.env['CREEM_API_KEY'],
     monthly: process.env['CREEM_PRODUCT_MONTHLY'],
     yearly: process.env['CREEM_PRODUCT_YEARLY'],
+    fix: process.env['CREEM_PRODUCT_FIX'],
+    care: process.env['CREEM_PRODUCT_CARE'],
+    care3: process.env['CREEM_PRODUCT_CARE3'],
     site: SITE,
   });
 }

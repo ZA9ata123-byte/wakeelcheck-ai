@@ -24,3 +24,9 @@ test('السعر كما قُرّر: دفعة واحدة بالدولار، لا 
 test('الصفحة في خريطة الموقع', () => {
   assert.ok(PAGES.some((p) => p.ar === '/fix'));
 });
+
+test('الاشتراك المجاني له مدة معلنة (3 أشهر)، لا «مجاني» مفتوح بلا حد', () => {
+  for (const line of [...FIX_PLAN.get, ...FIX_PLAN.faq.map((f) => f.a)]) {
+    if (/اشتراك الأداة مجان/.test(line)) assert.match(line, /3 أشهر/);
+  }
+});

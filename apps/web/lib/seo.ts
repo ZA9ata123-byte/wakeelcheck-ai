@@ -41,6 +41,8 @@ export type SitePage = { ar: string; en: string | null; priority: number; update
 export const PAGES: readonly SitePage[] = [
   { ar: '/', en: '/en', priority: 1, updated: '2026-11-28' },
   ...LANDINGS.map((l) => ({ ar: l.path, en: null, priority: 0.9, updated: l.updated })),
+  // صفحة خطة الإصلاح (20 ديسمبر 2026) — بالعربية وحدها.
+  { ar: '/fix', en: null, priority: 0.8, updated: '2026-12-20' },
   { ar: '/tools', en: '/en/tools', priority: 0.9, updated: '2026-12-04' },
   { ar: '/tools/ai-crawlers', en: '/en/tools/ai-crawlers', priority: 0.9, updated: '2026-11-11' },
   { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9, updated: '2026-11-28' },

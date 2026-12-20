@@ -405,3 +405,16 @@ test('الخدمة تُدفع بلا نطاق (يُكتب في الاستمار�
   assert.deepEqual(body.metadata, { locale: 'en', plan: 'fix' });
   assert.equal((await handleCreemCheckout(checkoutReq('plan=monthly'), deps)).status, 400);
 });
+
+test('go=1: الرابط ينقل إلى صفحة الدفع مباشرة (زرّ «ابدأ الآن» بلا JavaScript)', async () => {
+  const api = fakeCreemApi();
+  const res = await handleCreemCheckout(checkoutReq('plan=fix&locale=ar&go=1'), {
+    apiKey: API_KEY,
+    monthly: MONTHLY,
+    fix: 'prod_fix',
+    site: 'https://aitchek.online',
+    fetch: api.fetchImpl,
+  });
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get('location'), 'https://checkout.creem.io/ch_1');
+});

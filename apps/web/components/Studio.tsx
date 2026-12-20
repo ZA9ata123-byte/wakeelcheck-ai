@@ -601,6 +601,11 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
                   {offer.prepaid}
                 </button>
               )}
+              {key === 'fix' && locale === 'ar' && (
+                <a className="text-button" href="/fix">
+                  شنو تاخذ بالضبط؟ التفاصيل والأسئلة الشائعة
+                </a>
+              )}
             </div>
           ))}
         </div>

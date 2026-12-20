@@ -58,7 +58,10 @@ test('العنوان يسأل سؤال التاجر، والوصف بطول يظ
 test('جملة التموضع: Semrush وAhrefs مكمَّلون، لا منافسون', () => {
   assert.match(POSITIONING, /Semrush/);
   assert.match(POSITIONING, /Ahrefs/);
-  assert.match(POSITIONING, /يكمّلهم/);
+  // 20 ديسمبر 2026: النصّ الذي اختاره الرئيس حرفياً، والمعنى نفسه — Google عندهم،
+  // والذكاء الاصطناعي عندنا.
+  assert.match(POSITIONING, /ترتيب موقعك في Google/);
+  assert.match(POSITIONING, /حرفياً لزبونك في الخليج/);
   const all = JSON.stringify(LANDINGS);
   assert.doesNotMatch(all, /بديل (?:عن |لـ ?)?(?:Semrush|Ahrefs)|أفضل من (?:Semrush|Ahrefs)|منافس/);
 });

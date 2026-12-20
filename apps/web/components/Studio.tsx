@@ -26,6 +26,7 @@ import { CREEM_PORTAL } from '@/lib/creem-public';
 import { purchaseOnReturn, track } from '@/lib/track';
 import { checkDomain, cleanDomain } from '@/lib/domain-input';
 import { unmeasuredEngines } from '@/lib/coverage';
+import { POSITIONING_TEXT } from '@/lib/positioning';
 import { NUDGE_DELAY_MS, NUDGE_KEY, serviceNudge, serviceOffer, serviceThanks } from '@/lib/service-offer';
 import { LANG_KEY } from '@/lib/lang-hint';
 import { ToolCards } from '@/components/ToolCards';
@@ -830,6 +831,9 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
           </div>
         </div>
       </section>
+
+      {/* جملة التموقع — نفسها في الوصف وصفحتي سلة وزد (lib/positioning.ts). */}
+      <p className="container positioning">{POSITIONING_TEXT[locale]}</p>
 
       <section className="container home-tools" id="tools" aria-labelledby="home-tools-title">
         <h2 id="home-tools-title">{t.toolsTitle}</h2>

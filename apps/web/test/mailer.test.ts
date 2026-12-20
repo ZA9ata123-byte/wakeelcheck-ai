@@ -151,3 +151,22 @@ test('بلا مُرسِل أو بلا مشتركين: لا شيء يُرسل، �
     'no_recipients'
   );
 });
+
+test('نسخةٌ من كلّ نشرة إلى الرئيس — ولو بلا مشترك، ولا تُحسب في المرسَل', async () => {
+  const sent: Mail[] = [];
+  const r = await notifyDigest(MEASURED, {
+    ledger: ledger([{ email: 'a@b.example', locale: 'en' }]),
+    mailer: async (m) => void sent.push(m),
+    site: 'https://aitchek.online',
+    copyTo: 'owner@aitchek.online',
+  });
+  assert.deepEqual(r, { sent: 1, failed: 0 });
+  assert.equal(sent.length, 2);
+  assert.equal(sent[0]?.to, 'owner@aitchek.online');
+  assert.match(sent[0]?.subject ?? '', /^\[نسخة · 1 مشترك\]/);
+
+  const alone: Mail[] = [];
+  const none = await notifyDigest(MEASURED, { ledger: ledger([]), mailer: async (m) => void alone.push(m), site: 's', copyTo: 'owner@aitchek.online' });
+  assert.equal(none.skipped, 'no_recipients');
+  assert.equal(alone.length, 1, 'الرئيس يرى نشرة متجرٍ بلا مشترك');
+});

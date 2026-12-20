@@ -15,6 +15,11 @@ export interface NotifyDeps {
   mailer: Mailer | null;
   /** `https://aitchek.online` — أصل الروابط في الرسالة. */
   site: string;
+  /**
+   * `DIGEST_COPY_TO`: نسخةٌ من كلّ نشرة إلى الرئيس (20 ديسمبر 2026) — يرى ما
+   * يراه مشتركوه، ولو لم يكن للمتجر مشتركٌ بعد. لا تُحسب في `sent`.
+   */
+  copyTo?: string | null;
 }
 
 export interface NotifyResult {
@@ -32,6 +37,18 @@ export async function notifyDigest(
   if (deps.ledger === null) return { sent: 0, failed: 0, skipped: 'no_ledger' };
 
   const recipients = await deps.ledger.recipients(measured.domain, [...ENTITLED]);
+
+  const copyTo = deps.copyTo?.trim();
+  if (copyTo !== undefined && copyTo !== '') {
+    const mail = digestEmail(measured.digest, {
+      to: copyTo,
+      domain: measured.domain,
+      url: reportUrl(deps.site, measured.reportId, 'ar'),
+      locale: 'ar',
+    });
+    await deps.mailer({ ...mail, subject: `[نسخة · ${recipients.length} مشترك] ${mail.subject}` }).catch(() => undefined);
+  }
+
   if (recipients.length === 0) return { sent: 0, failed: 0, skipped: 'no_recipients' };
 
   let sent = 0;

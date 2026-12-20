@@ -10,6 +10,8 @@
  * موثّقاً (مثل تعديل robots.txt في زد) يُقال عامّاً، لا يُخترع له مسار.
  */
 
+import { POSITIONING_TEXT } from './positioning';
+
 export type Platform = 'salla' | 'zid';
 
 export interface Landing {
@@ -37,10 +39,10 @@ export interface Landing {
 
 /**
  * جملة التموقع: نكمّل أدوات السيو ولا ننافسها. Semrush وAhrefs ليسا منافسَين،
- * ولا يُقدَّمان كذلك في أيّ صفحة.
+ * ولا يُقدَّمان كذلك في أيّ صفحة. النصّ نفسه في الرئيسية والوصف والصفحات
+ * (`lib/positioning.ts`، 20 ديسمبر 2026).
  */
-export const POSITIONING =
-  'Semrush وAhrefs يقيسون ترتيبك في Google، ووكيل تشيك يكمّلهم: يريك ما يقوله ChatGPT وGoogle AI Mode لزبونك في الخليج، ومن رشّح بدلاً منك، وكيف تصلحه.';
+export const POSITIONING = POSITIONING_TEXT.ar;
 
 /** ما نفحصه في أيّ متجر — من قواعد packages/readiness الفعّالة، لا من وعود. */
 const CHECKS = (name: string) =>

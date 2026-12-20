@@ -148,6 +148,9 @@ export async function handleCreemCheckout(req: Request, deps: CreemCheckoutDeps)
   }
   const url = checkoutUrl((body as { checkout_url?: unknown } | null)?.checkout_url);
   if (url === null) return Response.json({ error: 'billing_unavailable' }, { status: 502 });
+  // `go=1`: رابطٌ عاديّ في صفحة (زرّ «ابدأ الآن» في /fix) ينقل الزائر إلى الدفع
+  // مباشرة، بلا JavaScript.
+  if (params.get('go') === '1') return Response.redirect(url, 303);
   return Response.json({ url }, { headers: { 'cache-control': 'no-store' } });
 }
 

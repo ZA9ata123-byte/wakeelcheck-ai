@@ -11,6 +11,7 @@
 
 import { GUIDES, guidePath, type Guide } from './guides';
 import { FOUNDER } from './about-copy';
+import { POSITIONING_TEXT } from './positioning';
 import { LANDINGS, type Landing } from './landings';
 
 export const SITE = 'https://aitchek.online';
@@ -40,6 +41,8 @@ export type SitePage = { ar: string; en: string | null; priority: number; update
 export const PAGES: readonly SitePage[] = [
   { ar: '/', en: '/en', priority: 1, updated: '2026-11-28' },
   ...LANDINGS.map((l) => ({ ar: l.path, en: null, priority: 0.9, updated: l.updated })),
+  // صفحة خطة الإصلاح (20 ديسمبر 2026) — بالعربية وحدها.
+  { ar: '/fix', en: null, priority: 0.8, updated: '2026-12-20' },
   { ar: '/tools', en: '/en/tools', priority: 0.9, updated: '2026-12-04' },
   { ar: '/tools/ai-crawlers', en: '/en/tools/ai-crawlers', priority: 0.9, updated: '2026-11-11' },
   { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9, updated: '2026-11-28' },
@@ -117,7 +120,8 @@ export function sitemapEntries(now: Date) {
 }
 
 const DESCRIPTION: Record<Lang, string> = {
-  ar: 'وكيل تشيك يُري التاجر الإجابة الحرفية التي يعطيها ChatGPT وGoogle AI Mode لزبونه، ومن ذُكر بدلاً منه، والسبب التقني، والإصلاح. فحص مجاني، ومتابعة أسبوعية بـ39 دولاراً شهرياً.',
+  // جملة التموقع نفسها (20 ديسمبر 2026) — lib/positioning.ts.
+  ar: POSITIONING_TEXT.ar,
   en: 'AITCHEK is an AI visibility tracker for online stores: it shows the verbatim answer ChatGPT and Google AI Mode give their customers, who is named instead of them, the technical cause, and the fix. Free scan; weekly monitoring at $39/month.',
 };
 

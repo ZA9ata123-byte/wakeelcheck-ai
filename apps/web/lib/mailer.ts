@@ -92,17 +92,17 @@ const TONE_COLOR: Record<DigestTone, string> = {
 
 const COPY = {
   ar: {
-    week: 'نشرة الأسبوع',
+    week: 'نشرة المتابعة',
     open: 'افتح التقرير الكامل',
     basis: 'على ماذا بُني هذا',
-    why: 'وصلتك لأنك مشترك في المتابعة الأسبوعية لـ',
+    why: 'وصلتك لأنك مشترك في متابعة',
     manage: 'لإيقاف الاشتراك: من رابط إدارة الاشتراك في إيصال الدفع.',
   },
   en: {
-    week: 'Your weekly digest',
+    week: 'Your monitoring digest',
     open: 'Open the full report',
     basis: 'What this is based on',
-    why: 'You get this because you subscribe to weekly monitoring for',
+    why: 'You get this because you subscribe to monitoring for',
     manage: 'To cancel: use the subscription management link in your payment receipt.',
   },
 } as const;

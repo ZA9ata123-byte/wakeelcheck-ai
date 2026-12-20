@@ -17,7 +17,10 @@ import type { MonitorOutcome } from './monitor';
 import type { NotifyResult } from './notify';
 
 /** أسبوع: ما تَعِد به المتابعة. */
-export const MONITOR_INTERVAL_DAYS = 7;
+// 20 ديسمبر 2026، بقرار الرئيس: كلّ 3 أيام بدل أسبوع — الإجابات تتغيّر أسرع، والمشترك
+// يرى أثر إصلاحه أبكر. السعة: متجرٌ واحد في كلّ استدعاء، والجدولة يومية، فثلاثة
+// متاجر متابَعة على الأكثر قبل أن يتأخّر أحدها. أكثر من ذلك يلزمه جدولةٌ أكثر.
+export const MONITOR_INTERVAL_DAYS = 3;
 
 export function authorized(req: Request, secret: string): boolean {
   const given = Buffer.from(req.headers.get('authorization') ?? '');

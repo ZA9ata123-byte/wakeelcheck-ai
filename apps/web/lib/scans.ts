@@ -63,6 +63,7 @@ export function notifyMeasured(measured: { domain: string; reportId: string; dig
     ledger: subscriptions,
     mailer,
     site: process.env['SITE_URL']?.trim() || 'https://aitchek.online',
+    copyTo: process.env['DIGEST_COPY_TO']?.trim() || null,
   });
 }
 

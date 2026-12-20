@@ -29,6 +29,7 @@ import { unmeasuredEngines } from '@/lib/coverage';
 import { POSITIONING_TEXT } from '@/lib/positioning';
 import { NUDGE_DELAY_MS, NUDGE_KEY, serviceNudge, serviceOffer, serviceThanks } from '@/lib/service-offer';
 import { LANG_KEY } from '@/lib/lang-hint';
+import { rememberUnlock, unlockedBefore, unlockedByLink } from '@/lib/report-gate';
 import { ToolCards } from '@/components/ToolCards';
 import { prefillFrom, takeScan } from '@/lib/scan-handoff';
 
@@ -119,6 +120,15 @@ function renderAnswer(text: string, rivals: readonly string[]): React.ReactNode 
   );
 }
 
+/** `localStorage` قد يرمي في المتصفّحات المقفلة — فيُقرأ هكذا. */
+const browserStorage = (): Storage | null => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
+
 const ENGINE_NAMES: Record<string, string> = {
   chatgpt: 'ChatGPT',
   ai_mode: 'Google AI Mode',
@@ -168,9 +178,11 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
   const [scan, setScan] = useState<ScanResult | null>(null);
   // كلام التقرير بنوع النشاط: شركة أو تطبيق لا يُسمّى «متجراً» (17 ديسمبر 2026).
   const t: StudioCopy = forBusiness(base, scan?.profile?.type, locale);
-  // «وصّلني التقرير بالإيميل»: تحت النتيجة، اختياري، ولا يحجب شيئاً.
+  // التقرير الكامل بالبريد: النتيجة مجانية، والحلول خطوةً بخطوة تنفتح بالبريد
+  // (`lib/report-gate.ts`).
   const [reportMail, setReportMail] = useState('');
   const [reportMailState, setReportMailState] = useState<'idle' | 'sending' | 'sent' | 'saved' | 'invalid' | 'failed'>('idle');
+  const [unlocked, setUnlocked] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   // شريط عرض الخدمة أسفل التقرير: مرّة في الجلسة، ولا يغطّي الجواب.
   const [nudge, setNudge] = useState(false);
@@ -200,6 +212,44 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
     setTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
     setReduced(root.classList.contains('reduce-motion'));
   }, []);
+
+  // من ترك بريده من قبل، أو جاء من رابط التقرير في بريده: الحلول مفتوحة.
+  useEffect(() => {
+    const store = browserStorage();
+    if (unlockedByLink(window.location.search)) {
+      rememberUnlock(store);
+      setUnlocked(true);
+    } else if (unlockedBefore(store)) {
+      setUnlocked(true);
+    }
+  }, []);
+
+  const unlock = useCallback(() => {
+    rememberUnlock(browserStorage());
+    setUnlocked(true);
+  }, []);
+
+  /** يحفظ البريد ويطلب التقرير الكامل؛ والحلول تنفتح متى حُفظ البريد. */
+  const sendReport = useCallback(
+    (scanId: string, email: string) => {
+      setReportMailState('sending');
+      fetch('/api/report-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scanId, email, locale }),
+      })
+        .then(async (res) => {
+          if (res.status === 400) return setReportMailState('invalid');
+          if (!res.ok) return setReportMailState('failed');
+          const body = (await res.json().catch(() => null)) as { mail?: unknown } | null;
+          track('report_email_given', { lang: locale });
+          unlock();
+          setReportMailState(body?.mail === false ? 'saved' : 'sent');
+        })
+        .catch(() => setReportMailState('failed'));
+    },
+    [locale, unlock]
+  );
 
   const toast = useCallback((message: string) => {
     setToastText(message);
@@ -402,11 +452,16 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
         track('scan_result', { demo: isDemo === true, lang: locale });
         setPage('report');
         window.history.replaceState(null, '', `${window.location.pathname}?r=${encodeURIComponent(scanId)}`);
+        // بريدٌ أُعطي عند الفحص الثاني: التقرير الكامل يصله هو أيضاً.
+        if (email !== null && result.status === 'done') {
+          setReportMail(email);
+          sendReport(scanId, email);
+        }
       } catch (err: unknown) {
         fail('error', err instanceof Error && err.message === 'timeout' ? 'timeout' : 'error');
       }
     },
-    [clearTimers, go, locale, poll, showResult, t, takeHumanToken]
+    [clearTimers, go, locale, poll, sendReport, showResult, t, takeHumanToken]
   );
 
   // تسليمٌ من صفحة ثابتة (سلة، زد) — lib/scan-handoff.ts. يبقى الزائر في الرئيسية حتى
@@ -557,6 +612,8 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
   const sov = scan?.shareOfVoice ?? null;
   const matrix: MatrixRow[] = sov === null || sov.byEngine.length === 0 ? [] : buildMatrix(sov.byEngine, t.you);
   const matrixEngines = sov?.byEngine.map((r) => r.engine) ?? [];
+  const measured = answers.filter((a) => a.answerText.trim() !== '');
+  const mentionedCount = measured.filter((a) => a.storeMentioned).length;
   const rules = scan?.rules ?? [];
   const passedCount = rules.filter((r) => r.passed).length;
   const needsCount = rules.length - passedCount;
@@ -1302,23 +1359,43 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
                 <small>{r.passed ? t.passed : t.needs}</small>
                 <Icon name="chevron" className="chevron" />
               </summary>
-              <div className="rule-body">
-                {r.evidence !== '' && <p className="rule-evidence">{r.evidence}</p>}
-                {r.fixSnippet !== undefined && !r.passed && (
-                  <>
-                    <div className="code-label">
-                      <span>{t.codeTitle}</span>
-                      <button className="text-button" onClick={() => void copyText(r.fixSnippet ?? '')}>
-                        <Icon name="copy" />
-                        {t.copy}
-                      </button>
-                    </div>
-                    <pre>
-                      <code>{r.fixSnippet}</code>
-                    </pre>
-                  </>
-                )}
-              </div>
+              {!r.passed && !unlocked ? (
+                <div className="rule-body rule-locked">
+                  <p>
+                    <Icon name="lock" className="small" />
+                    {t.fixLocked}
+                  </p>
+                  <button
+                    className="button primary"
+                    onClick={() => {
+                      const field = document.getElementById('report-email');
+                      field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      field?.focus({ preventScroll: true });
+                    }}
+                  >
+                    <Icon name="mail" />
+                    {t.fixUnlock}
+                  </button>
+                </div>
+              ) : (
+                <div className="rule-body">
+                  {r.evidence !== '' && <p className="rule-evidence">{r.evidence}</p>}
+                  {r.fixSnippet !== undefined && !r.passed && (
+                    <>
+                      <div className="code-label">
+                        <span>{t.codeTitle}</span>
+                        <button className="text-button" onClick={() => void copyText(r.fixSnippet ?? '')}>
+                          <Icon name="copy" />
+                          {t.copy}
+                        </button>
+                      </div>
+                      <pre>
+                        <code>{r.fixSnippet}</code>
+                      </pre>
+                    </>
+                  )}
+                </div>
+              )}
             </details>
           ))}
       </div>
@@ -1400,25 +1477,23 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
               <span>{t.unmeasured(unmeasuredEngines(scan).map(engineName).join(ar ? ' و' : ' and '))}</span>
             </p>
           )}
-          <nav className="report-tabs" role="tablist" aria-label={t.report}>
-            {(['evidence', 'matrix', 'readiness', 'security'] as const).map((k) => (
-              <button
-                key={k}
-                role="tab"
-                id={`tab-${k}`}
-                aria-controls="report-panel"
-                tabIndex={tab === k ? 0 : -1}
-                aria-selected={tab === k}
-                onClick={() => setTab(k)}
-              >
-                {k === 'evidence' ? t.evidence : t[k]}
-              </button>
-            ))}
-          </nav>
-          <div id="report-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0}>
-            {tab === 'evidence' ? evidence : tab === 'matrix' ? matrixView : tab === 'readiness' ? readinessView : securityView}
-          </div>
-          {scan !== null && scan.status === 'done' && (
+          {measured.length > 0 && (
+            <div className="summary-bar report-score" role="group" aria-label={t.reportTitle}>
+              <div className="summary-stat score">
+                <strong>{t.scoreOf(mentionedCount, measured.length)}</strong>
+                <span>{t.scoreMentioned}</span>
+              </div>
+              <div className="summary-stat passed">
+                <strong>{passedCount}</strong>
+                <span>{t.passed}</span>
+              </div>
+              <div className="summary-stat needs">
+                <strong>{needsCount}</strong>
+                <span>{t.needs}</span>
+              </div>
+            </div>
+          )}
+          {scan !== null && scan.status === 'done' && (!unlocked || reportMailState === 'sent' || reportMailState === 'saved') && (
             <form
               className="report-mail"
               onSubmit={(e) => {
@@ -1428,20 +1503,7 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
                   setReportMailState('invalid');
                   return;
                 }
-                setReportMailState('sending');
-                fetch('/api/report-email', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ scanId: scan.id, email, locale }),
-                })
-                  .then(async (res) => {
-                    if (res.status === 400) return setReportMailState('invalid');
-                    if (!res.ok) return setReportMailState('failed');
-                    const body = (await res.json().catch(() => null)) as { mail?: unknown } | null;
-                    track('report_email_given', { lang: locale });
-                    setReportMailState(body?.mail === false ? 'saved' : 'sent');
-                  })
-                  .catch(() => setReportMailState('failed'));
+                sendReport(scan.id, email);
               }}
             >
               <p className="report-mail-title">{t.reportMailTitle}</p>
@@ -1487,6 +1549,24 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
               )}
             </form>
           )}
+          <nav className="report-tabs" role="tablist" aria-label={t.report}>
+            {(['evidence', 'matrix', 'readiness', 'security'] as const).map((k) => (
+              <button
+                key={k}
+                role="tab"
+                id={`tab-${k}`}
+                aria-controls="report-panel"
+                tabIndex={tab === k ? 0 : -1}
+                aria-selected={tab === k}
+                onClick={() => setTab(k)}
+              >
+                {k === 'evidence' ? t.evidence : t[k]}
+              </button>
+            ))}
+          </nav>
+          <div id="report-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0}>
+            {tab === 'evidence' ? evidence : tab === 'matrix' ? matrixView : tab === 'readiness' ? readinessView : securityView}
+          </div>
           {scan !== null && scan.status === 'done' && scan.profile !== null &&
             offerCard(
               scan.profile.type ?? 'store',

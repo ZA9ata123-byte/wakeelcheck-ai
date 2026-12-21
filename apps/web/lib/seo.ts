@@ -122,7 +122,8 @@ export function sitemapEntries(now: Date) {
 const DESCRIPTION: Record<Lang, string> = {
   // جملة التموقع نفسها (20 ديسمبر 2026) — lib/positioning.ts.
   ar: POSITIONING_TEXT.ar,
-  en: 'AITCHEK is an AI visibility tracker for online stores: it shows the verbatim answer ChatGPT and Google AI Mode give their customers, who is named instead of them, the technical cause, and the fix. Free scan; weekly monitoring at $39/month.',
+  // «AI search visibility»: 480 شهرياً، +82% (DataForSEO، 7 ديسمبر) — تقرير 14 ديسمبر.
+  en: 'Track your AI search visibility: the exact answer ChatGPT and Google AI Mode give your customers, who they name instead of you, and the fix. Free scan.',
 };
 
 /**

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PAGES, SITE, alternatesFor, guideAuthorJsonLd, jsonLd, robotsRules, sitemapEntries } from '../lib/seo';
+import { PAGES, SEO_DESCRIPTION, SITE, alternatesFor, guideAuthorJsonLd, jsonLd, robotsRules, sitemapEntries } from '../lib/seo';
 
 /**
  * موقعنا أوّل من يجتاز قواعدنا: زواحف البحث المباشر مرحَّبٌ بها بالاسم،
@@ -322,4 +322,13 @@ test('كاتب الأدلة شخصٌ باسمه، يربط بصفحة «من ن�
     assert.ok(a.sameAs.every((u) => u.startsWith('https://')));
     assert.equal(a.worksFor.name, 'AITCHEK');
   }
+});
+
+// تقرير 14 ديسمبر: «ai search visibility» 480 شهرياً، +82% (DataForSEO، 7 ديسمبر).
+test('وصف الصفحة الإنجليزية يحمل «AI search visibility» ويبقى في طول ما يعرضه Google', () => {
+  const en = SEO_DESCRIPTION.en;
+  assert.match(en, /AI search visibility/i);
+  assert.match(en, /ChatGPT/);
+  assert.match(en, /Google AI Mode/);
+  assert.ok(en.length <= 170, `طوله ${en.length}`);
 });

@@ -30,6 +30,8 @@ import { POSITIONING_TEXT } from '@/lib/positioning';
 import { NUDGE_DELAY_MS, NUDGE_KEY, serviceNudge, serviceOffer, serviceThanks } from '@/lib/service-offer';
 import { LANG_KEY } from '@/lib/lang-hint';
 import { ToolCards } from '@/components/ToolCards';
+import { footerLinks } from '@/lib/site-links';
+import FeaturedGuides from '@/components/FeaturedGuides';
 import { prefillFrom, takeScan } from '@/lib/scan-handoff';
 
 // ── الأيقونات: مسارات الحزمة نفسها ─────────────────────────────
@@ -149,7 +151,7 @@ type Failure = 'error' | 'quota' | 'human' | 'gone';
  * يدخل محتوى الأدلة حزمة المتصفّح. الرئيسية أقوى صفحة، ورابطٌ منها إلى كلّ دليل
  * يساعد Google على الزحف إلى ما وجده ولم يفهرسه.
  */
-export default function Studio({ locale, guides = [] }: { locale: StudioLocale; guides?: readonly { href: string; title: string }[] }) {
+export default function Studio({ locale, guides = [], featured = [] }: { locale: StudioLocale; guides?: readonly { href: string; title: string }[]; featured?: readonly { href: string; title: string }[] }) {
   const base: StudioCopy = studioCopy[locale];
   const ar = locale === 'ar';
   const { box: humanBox, take: takeHumanToken } = useTurnstile(TURNSTILE_SITE_KEY, locale);
@@ -692,18 +694,9 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
           <span className="eyebrow">AITCHEK</span>
           <p>{t.footerNote}</p>
           <nav className="footer-links" aria-label={legalNav[locale].terms}>
-            <a href={ar ? '/guides' : '/en/guides'}>{ar ? 'الأدلة' : 'Guides'}</a>
-            {/* صفحتا المنصّتين بالعربية وحدها: جمهورهما تجّار الخليج. */}
-            <a href="/salla">{ar ? 'متاجر سلة في ChatGPT' : 'Salla stores (Arabic)'}</a>
-            <a href="/zid">{ar ? 'متاجر زد في ChatGPT' : 'Zid stores (Arabic)'}</a>
-            <a href={ar ? '/tools/ai-crawlers' : '/en/tools/ai-crawlers'}>{ar ? 'فاحص زواحف الذكاء الاصطناعي' : 'AI crawler checker'}</a>
-            <a href={ar ? '/tools/llms-txt' : '/en/tools/llms-txt'}>{ar ? 'فاحص llms.txt' : 'llms.txt checker'}</a>
-            <a href={ar ? '/tools/robots-txt-generator' : '/en/tools/robots-txt-generator'}>{ar ? 'مولّد robots.txt' : 'robots.txt generator'}</a>
-            <a href={ar ? '/about' : '/en/about'}>{ar ? 'من نحن' : 'About'}</a>
-            <a href={ar ? '/partners' : '/en/partners'}>{ar ? 'الشركاء' : 'Partners'}</a>
-            {(['terms', 'privacy', 'refund'] as const).map((k) => (
-              <a key={k} href={ar ? `/${k}` : `/en/${k}`}>
-                {legalNav[locale][k]}
+            {footerLinks(locale).map((l) => (
+              <a key={l.href} href={l.href}>
+                {l.label}
               </a>
             ))}
             <a href={CREEM_PORTAL} rel="noopener">{legalNav[locale].manage}</a>
@@ -845,6 +838,10 @@ export default function Studio({ locale, guides = [] }: { locale: StudioLocale; 
         <p>{t.toolsSub}</p>
         <ToolCards lang={locale} />
       </section>
+
+      <div className="container">
+        <FeaturedGuides lang={locale} items={featured} />
+      </div>
 
       <section className="container section preview-section" id="evidence">
         <div className="section-heading reveal">

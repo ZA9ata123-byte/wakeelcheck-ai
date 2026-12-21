@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { FEATURED_GUIDES, footerLinks } from '../lib/site-links';
 import { PAGES, SEO_DESCRIPTION, SITE, alternatesFor, guideAuthorJsonLd, jsonLd, robotsRules, sitemapEntries } from '../lib/seo';
 
 /**
@@ -188,8 +189,31 @@ test('أدلّةٌ مرتبطة: ثلاثة غير الدليل نفسه، وم�
     assert.ok(rel.every((r) => r.slug !== g.slug));
     assert.equal(new Set(rel.map((r) => r.slug)).size, 3);
   }
-  const rel = relatedGuides('appear-in-chatgpt');
-  assert.notEqual(rel[0]?.cta, 'crawler-tool', 'دليلٌ يقود إلى الفحص يقترح أخواته أولاً');
+  const rel = relatedGuides('product-page-for-ai').slice(FEATURED_GUIDES.length);
+  assert.notEqual(rel[0]?.cta, 'crawler-tool', 'بعد المميَّزَين: دليلٌ يقود إلى الفحص يقترح أخواته أولاً');
+});
+
+// Search Console (لقطة الرئيس، 21 ديسمبر): appear-in-chatgpt في الترتيب 13،
+// وai-shopping-agents الإنجليزي في 11 — على عتبة الصفحة الأولى. رابطٌ من داخل
+// نصّ كلّ دليل وكلّ أداة والرئيسية يقول لـGoogle إنهما الأهمّ.
+test('الدليلان القريبان من الصفحة الأولى أوّلُ «أدلّة مرتبطة» في كل دليل', async () => {
+  const { GUIDES, guideBySlug, relatedGuides } = await import('../lib/guides');
+  for (const f of FEATURED_GUIDES) assert.ok(guideBySlug(f), f);
+  for (const g of GUIDES) {
+    const want = FEATURED_GUIDES.filter((f) => f !== g.slug);
+    assert.deepEqual(relatedGuides(g.slug).slice(0, want.length).map((r) => r.slug), want, g.slug);
+  }
+});
+
+test('تذييل كل صفحة يربط كلّ صفحة في خريطة الموقع (غير الأدلة، فلها قائمتها)', () => {
+  for (const lang of ['ar', 'en'] as const) {
+    const hrefs = new Set(footerLinks(lang).map((l) => l.href));
+    for (const p of PAGES) {
+      const path = lang === 'ar' ? p.ar : (p.en ?? p.ar);
+      if (path === '/' || path === '/en' || /\/guides\//.test(path)) continue;
+      assert.ok(hrefs.has(path), `${lang}: ${path}`);
+    }
+  }
 });
 
 test('مسار الصفحة (BreadcrumbList): الرئيسية ← الأدلة ← الدليل، بروابط مطلقة بلغته', async () => {
@@ -331,4 +355,18 @@ test('وصف الصفحة الإنجليزية يحمل «AI search visibility»
   assert.match(en, /ChatGPT/);
   assert.match(en, /Google AI Mode/);
   assert.ok(en.length <= 170, `طوله ${en.length}`);
+});
+
+// /fix ديناميكية (searchParams)، فكان Next 15 يبثّ عنوانها وcanonical داخل
+// <body> لا <head> — حتى لـGooglebot. كل زائر يأخذ الوصف كاملاً في <head>.
+test('الوصف الوصفي (العنوان وcanonical) في <head> لكل زائر، لا يُبثّ لاحقاً', async () => {
+  const { default: config } = await import('../next.config');
+  const bots = config.htmlLimitedBots;
+  assert.ok(bots instanceof RegExp, 'htmlLimitedBots غير مضبوط');
+  for (const ua of [
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
+    'Mozilla/5.0 (compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36',
+  ]) assert.ok(bots.test(ua), ua);
 });

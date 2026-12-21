@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import LlmsTool from '@/components/LlmsTool';
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
 import { MoreTools } from '@/components/ToolCards';
+import FeaturedGuides from '@/components/FeaturedGuides';
+import { featuredGuideLinks } from '@/lib/guides';
 import { SITE, alternatesFor } from '@/lib/seo';
 
 const TITLE = 'فاحص ومولّد llms.txt — مجاناً وبلا تسجيل';
@@ -51,6 +53,7 @@ export default function Page() {
         <p>
           <a className="text-button" href="/guides/generative-engine-optimization">اقرأ الدليل: ما هو GEO؟ والفرق بينه وبين SEO وAEO وAI SEO</a>
         </p>
+        <FeaturedGuides lang="ar" items={featuredGuideLinks('ar')} />
         <MoreTools lang="ar" current="llms-txt" />
       </main>
       <SiteFooter lang="ar" />

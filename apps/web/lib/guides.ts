@@ -6,6 +6,7 @@
  *
  * يُضاف دليلٌ بإضافة عنصرٍ هنا: الصفحة والخريطة والبيانات المنظّمة تتبعه.
  */
+import { FEATURED_GUIDES } from './site-links';
 
 export type GuideBlock =
   | { kind: 'p'; text: string }
@@ -1658,8 +1659,17 @@ export const guideCta = (guide: Guide, lang: 'ar' | 'en'): string =>
  */
 export function relatedGuides(slug: string, n = 3): Guide[] {
   const self = guideBySlug(slug);
-  const others = GUIDES.filter((g) => g.slug !== slug);
+  // الدليلان الأقرب إلى الصفحة الأولى أوّلاً (lib/site-links)، ثم المجموعة.
+  const featured = FEATURED_GUIDES.filter((f) => f !== slug).map(guideBySlug).filter((g): g is Guide => !!g);
+  const others = GUIDES.filter((g) => g.slug !== slug && !featured.includes(g));
   const same = others.filter((g) => g.cta === self?.cta);
   const rest = others.filter((g) => g.cta !== self?.cta);
-  return [...same, ...rest].slice(0, n);
+  return [...featured, ...same, ...rest].slice(0, n);
+}
+
+/** روابط «ابدأ من هنا» بلغة الصفحة (components/FeaturedGuides). */
+export function featuredGuideLinks(lang: 'ar' | 'en'): { href: string; title: string }[] {
+  return FEATURED_GUIDES.map(guideBySlug)
+    .filter((g): g is Guide => !!g)
+    .map((g) => ({ href: guidePath(g.slug, lang), title: g[lang].title }));
 }

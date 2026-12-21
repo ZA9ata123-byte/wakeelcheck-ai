@@ -15,6 +15,9 @@ const config: NextConfig = {
     '@wakeelcheck/security',
     '@wakeelcheck/visibility',
   ],
+  // العنوان وcanonical وhreflang في <head> لكل زائر. بدونه يبثّ Next 15 الوصفَ
+  // في <body> للصفحات الديناميكية (مثل /fix)، حتى لـGooglebot.
+  htmlLimitedBots: /.*/,
   // أدلّةٌ دُمجت في أخواتها: كلّ رابطٍ قديم إلى بيته الجديد بـ301.
   async redirects() {
     return guideRedirects();

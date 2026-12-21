@@ -200,3 +200,7 @@
 .landing-faq section{margin-top:18px}
 .landing-faq h3{font-size:16px;margin-bottom:6px;color:var(--text)}
 .footer-guides{margin-top:14px}
+.featured-guides{margin:28px 0;padding:18px 20px;border:1px solid var(--line);border-radius:12px}
+.featured-guides>h2{font-size:18px}
+.featured-guides ul{margin-top:10px;padding-inline-start:20px;display:grid;gap:8px}
+.featured-guides a{color:var(--accent)}

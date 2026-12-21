@@ -53,7 +53,10 @@ test('العنوان والوصف بطول يعرضه Google، والسؤال ف
 });
 
 test('مكمّلون لـSemrush وAhrefs لا منافسون، ونقول متى تبقى على غيرنا', () => {
-  assert.match(POSITIONING, /يكمّلهم/);
+  // جملة التموقع صارت جملة المالك (20 ديسمبر): Semrush لترتيبك، ونحن لما يقوله
+  // الذكاء الاصطناعي — تكملةٌ بالمعنى، بلا كلمة «يكمّلهم».
+  assert.match(POSITIONING, /Semrush وAhrefs يقولون لك/);
+  assert.doesNotMatch(POSITIONING, /بديل|أفضل من|منافس/);
   for (const p of INTENTS) {
     const text = JSON.stringify(p);
     assert.doesNotMatch(text, /بديل (ل|لـ ?)(Semrush|Ahrefs)|أفضل من|منافس/, p.path);

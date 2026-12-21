@@ -40,15 +40,15 @@ export const SOCIAL: readonly { name: string; url: string }[] = [
 export type SitePage = { ar: string; en: string | null; priority: number; updated: string };
 
 export const PAGES: readonly SitePage[] = [
-  { ar: '/', en: '/en', priority: 1, updated: '2026-11-28' },
+  { ar: '/', en: '/en', priority: 1, updated: '2026-12-21' },
   ...LANDINGS.map((l) => ({ ar: l.path, en: null, priority: 0.9, updated: l.updated })),
   // صفحة خطة الإصلاح (20 ديسمبر 2026) — بالعربية وحدها.
   { ar: '/fix', en: null, priority: 0.8, updated: '2026-12-20' },
   ...INTENTS.map((p) => ({ ar: p.path, en: null, priority: 0.9, updated: p.updated })),
-  { ar: '/tools', en: '/en/tools', priority: 0.9, updated: '2026-12-04' },
-  { ar: '/tools/ai-crawlers', en: '/en/tools/ai-crawlers', priority: 0.9, updated: '2026-11-11' },
-  { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9, updated: '2026-11-28' },
-  { ar: '/tools/robots-txt-generator', en: '/en/tools/robots-txt-generator', priority: 0.9, updated: '2026-11-28' },
+  { ar: '/tools', en: '/en/tools', priority: 0.9, updated: '2026-12-21' },
+  { ar: '/tools/ai-crawlers', en: '/en/tools/ai-crawlers', priority: 0.9, updated: '2026-12-21' },
+  { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9, updated: '2026-12-21' },
+  { ar: '/tools/robots-txt-generator', en: '/en/tools/robots-txt-generator', priority: 0.9, updated: '2026-12-21' },
   { ar: '/guides', en: '/en/guides', priority: 0.8, updated: GUIDES.map((g) => g.updated).sort().at(-1) ?? '2026-11-11' },
   ...GUIDES.map((g) => ({ ar: guidePath(g.slug, 'ar'), en: guidePath(g.slug, 'en'), priority: 0.8, updated: g.updated })),
   { ar: '/about', en: '/en/about', priority: 0.5, updated: '2026-11-28' },

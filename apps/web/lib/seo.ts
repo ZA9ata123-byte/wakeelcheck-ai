@@ -13,6 +13,7 @@ import { GUIDES, guidePath, type Guide } from './guides';
 import { FOUNDER } from './about-copy';
 import { POSITIONING_TEXT } from './positioning';
 import { LANDINGS, type Landing } from './landings';
+import { INTENTS } from './intents';
 
 export const SITE = 'https://aitchek.online';
 
@@ -43,6 +44,7 @@ export const PAGES: readonly SitePage[] = [
   ...LANDINGS.map((l) => ({ ar: l.path, en: null, priority: 0.9, updated: l.updated })),
   // صفحة خطة الإصلاح (20 ديسمبر 2026) — بالعربية وحدها.
   { ar: '/fix', en: null, priority: 0.8, updated: '2026-12-20' },
+  ...INTENTS.map((p) => ({ ar: p.path, en: null, priority: 0.9, updated: p.updated })),
   { ar: '/tools', en: '/en/tools', priority: 0.9, updated: '2026-12-04' },
   { ar: '/tools/ai-crawlers', en: '/en/tools/ai-crawlers', priority: 0.9, updated: '2026-11-11' },
   { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9, updated: '2026-11-28' },
@@ -216,10 +218,10 @@ export function breadcrumbJsonLd(guide: Guide, lang: Lang) {
 }
 
 /**
- * صفحة منصّة (سلة، زد): FAQPage بالأسئلة الظاهرة في الصفحة حرفاً — لا سؤال في
+ * صفحة منصّة (سلة، زد) أو صفحة نيّة (lib/intents): FAQPage بالأسئلة الظاهرة في الصفحة حرفاً — لا سؤال في
  * البيانات لا يراه القارئ — ومسارها من الرئيسية.
  */
-export function landingJsonLd(landing: Landing) {
+export function landingJsonLd(landing: Pick<Landing, 'path' | 'title' | 'description' | 'published' | 'updated' | 'h1' | 'faq'>) {
   const url = abs(landing.path);
   return {
     '@context': 'https://schema.org',

@@ -567,6 +567,37 @@ export interface SerpApiOptions {
   costMicros?: number;
 }
 
+/**
+ * نداء SerpApi واحد. الرسالة بلا الرابط: فيه المفتاح (القاعدة 01). وسببُ
+ * الرفض من SerpApi يُحفظ — «HTTP 4xx» وحده لا يقول هل نفد الرصيد أم الخطة لا
+ * تشمل السطح.
+ */
+async function serpApiGet(engine: Engine, params: URLSearchParams, apiKey: string): Promise<unknown> {
+  params.set('api_key', apiKey);
+  const res = await fetch(`https://serpapi.com/search.json?${params.toString()}`, {
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (!res.ok) {
+    const reason = await res
+      .json()
+      .then((b: unknown) => (b as { error?: unknown } | null)?.error)
+      .catch(() => undefined);
+    const why = typeof reason === 'string' ? `: ${reason.replace(apiKey, '***').slice(0, 120)}` : '';
+    throw new UpstreamError(engine, `HTTP ${res.status} (SerpApi)${why}`);
+  }
+  const payload: unknown = await res.json();
+  const error = (payload as { error?: unknown } | null)?.error;
+  if (typeof error === 'string') throw new UpstreamError(engine, `${error.replace(apiKey, '***').slice(0, 120)} (SerpApi)`);
+  return payload;
+}
+
+function localeParams(locale: string): URLSearchParams {
+  const [lang, region] = locale.split(/[-_]/);
+  const params = new URLSearchParams({ hl: lang ?? 'ar' });
+  if (region !== undefined) params.set('gl', region.toLowerCase());
+  return params;
+}
+
 /** Google AI Mode عبر SerpApi — بديل DataForSEO، بخطةٍ مجانية. */
 export function serpApiAiModeEngine(opts: SerpApiOptions): EngineClient {
   return {
@@ -576,35 +607,57 @@ export function serpApiAiModeEngine(opts: SerpApiOptions): EngineClient {
     async ask(question, locale) {
       if (opts.apiKey === null) throw new UpstreamError('ai_mode', 'missing SERPAPI_KEY');
 
-      const [lang, region] = locale.split(/[-_]/);
-      const params = new URLSearchParams({
-        engine: 'google_ai_mode',
-        q: question,
-        hl: lang ?? 'ar',
-        api_key: opts.apiKey,
-      });
-      if (region !== undefined) params.set('gl', region.toLowerCase());
-
-      const res = await fetch(`https://serpapi.com/search.json?${params.toString()}`, {
-        signal: AbortSignal.timeout(90_000),
-      });
-      // الرسالة بلا الرابط: فيه المفتاح (القاعدة 01). وسببُ الرفض من SerpApi
-      // يُحفظ — «HTTP 4xx» وحده لا يقول هل نفد الرصيد أم الخطة لا تشمل السطح.
-      if (!res.ok) {
-        const reason = await res
-          .json()
-          .then((b: unknown) => (b as { error?: unknown } | null)?.error)
-          .catch(() => undefined);
-        const why = typeof reason === 'string' ? `: ${reason.replace(opts.apiKey, '***').slice(0, 120)}` : '';
-        throw new UpstreamError('ai_mode', `HTTP ${res.status} (SerpApi)${why}`);
-      }
-
-      const payload: unknown = await res.json();
-      const error = (payload as { error?: unknown } | null)?.error;
-      if (typeof error === 'string') throw new UpstreamError('ai_mode', `${error.slice(0, 120)} (SerpApi)`);
+      const params = localeParams(locale);
+      params.set('engine', 'google_ai_mode');
+      params.set('q', question);
+      const payload = await serpApiGet('ai_mode', params, opts.apiKey);
 
       const { text, citedUrls } = parseSerpApiAiMode(payload);
       if (text.length === 0) throw new UpstreamError('ai_mode', 'no answer on this surface');
+
+      return { text, citedUrls, costMicros: opts.costMicros ?? 0 };
+    },
+  };
+}
+
+/**
+ * ملخّص AI Overviews من ردّ SerpApi لبحث Google: كتلة `ai_overview` وحدها —
+ * لا النتائج العادية ولا مقتطفات المراجع (القاعدة 05). شكلها شكل AI Mode
+ * نفسه (`text_blocks` و`references`)، فالقارئ واحد.
+ */
+export function parseSerpApiAiOverview(payload: unknown): { text: string; citedUrls: string[] } {
+  const overview = (payload as { ai_overview?: unknown } | null)?.ai_overview;
+  if (overview === null || typeof overview !== 'object') return { text: '', citedUrls: [] };
+  return parseSerpApiAiMode(overview);
+}
+
+/**
+ * Google AI Overviews عبر SerpApi (21 ديسمبر 2026: رصيد DataForSEO سالب).
+ * بحث Google عادي من بلد المتجر على الجوال، كما كان مع DataForSEO. وأحياناً
+ * يؤجّل Google الملخّص فيعود `page_token` وحده: يُجلب بنداءٍ ثانٍ مرّةً واحدة.
+ * لا ملخّص = Google لم يعرضه لهذا السؤال، لا عطل مزوّد.
+ */
+export function serpApiAiOverviewsEngine(opts: SerpApiOptions): EngineClient {
+  return {
+    engine: 'ai_overviews',
+    available: opts.apiKey !== null,
+
+    async ask(question, locale) {
+      if (opts.apiKey === null) throw new UpstreamError('ai_overviews', 'missing SERPAPI_KEY');
+
+      const params = localeParams(locale);
+      params.set('engine', 'google');
+      params.set('q', question);
+      params.set('device', 'mobile');
+      let payload = await serpApiGet('ai_overviews', params, opts.apiKey);
+
+      const token = (payload as { ai_overview?: { page_token?: unknown } } | null)?.ai_overview?.page_token;
+      if (parseSerpApiAiOverview(payload).text === '' && typeof token === 'string' && token !== '') {
+        payload = await serpApiGet('ai_overviews', new URLSearchParams({ engine: 'google_ai_overview', page_token: token }), opts.apiKey);
+      }
+
+      const { text, citedUrls } = parseSerpApiAiOverview(payload);
+      if (text.length === 0) throw new UpstreamError('ai_overviews', 'no answer on this surface');
 
       return { text, citedUrls, costMicros: opts.costMicros ?? 0 };
     },
@@ -631,7 +684,7 @@ export interface EngineEnv {
 }
 
 /**
- * من يجيب عن Google AI Mode. قرارٌ واحد يقرؤه `buildEngines` و`/api/health`
+ * من يجيب عن سطحَي Google (AI Mode وAI Overviews). قرارٌ واحد يقرؤه `buildEngines` و`/api/health`
  * معاً، فلا يقول الثاني غير ما يفعله الأوّل (16 ديسمبر 2026: SerpApi لا يُحسب
  * عليه شيء، ولا طريقة لمعرفة من يُسأل).
  */
@@ -645,13 +698,14 @@ export function aiModeProvider(env: EngineEnv): 'serpapi' | 'dataforseo' | null 
 /** المحرّكات المتاحة فعلاً. غير المُعدّ لا يُدرج، فلا يُسأل ولا يُدَّعى. */
 export function buildEngines(env: EngineEnv): EngineClient[] {
   const dfs = { login: env.dataforseoLogin, password: env.dataforseoPassword };
+  const google = aiModeProvider(env);
 
   return [
     chatGptEngine({ apiKey: env.openaiApiKey, ...(env.openaiModel ? { model: env.openaiModel } : {}) }),
-    aiOverviewsEngine(dfs),
-    // DataForSEO أوّلاً: ردّه الحيّ أثبت السطح وقارئه (القاعدة 06). SerpApi
-    // احتياطٌ حين لا حساب DataForSEO — قارئه من وثائقه، لم يُثبَّت بردٍّ حيّ.
-    aiModeProvider(env) === 'serpapi' ? serpApiAiModeEngine({ apiKey: env.serpApiKey ?? null }) : aiModeEngine(dfs),
+    // سطحا Google عند مزوّدٍ واحد: aiModeProvider يقرّر للاثنين (21 ديسمبر
+    // 2026: AI Overviews تلحق بـAI Mode على SerpApi بقرار الرئيس).
+    google === 'serpapi' ? serpApiAiOverviewsEngine({ apiKey: env.serpApiKey ?? null }) : aiOverviewsEngine(dfs),
+    google === 'serpapi' ? serpApiAiModeEngine({ apiKey: env.serpApiKey ?? null }) : aiModeEngine(dfs),
     perplexityEngine({ apiKey: env.perplexityApiKey }),
     // مبنيّ ومتاح ببيانات DataForSEO نفسها، وغير مُدرَج في أي خطّة بعد.
     copilotEngine(dfs),

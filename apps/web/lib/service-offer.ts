@@ -12,6 +12,9 @@
 export type OfferLocale = 'ar' | 'en';
 export type OfferType = 'store' | 'service' | 'app';
 
+/** منتجات (أو صفحات خدمات) تشملها الخطة — قرار الرئيس، 22 ديسمبر 2026. */
+export const FIX_ITEMS = 20;
+
 /**
  * ما يستلمه من يشتري خطة الإصلاح — قائمةٌ واحدة للتقرير وبطاقة الخدمة وصفحة
  * `/fix`. كانت كلّ واحدة تَعِد بشيء (22 ديسمبر 2026)، فيُسأل الرئيس ما الصحيح.
@@ -21,7 +24,7 @@ export const FIX_DELIVERS = {
     store: [
       'قياس قبل وبعد: وش يقول ChatGPT وGoogle AI لزبونك، ومين يُذكر بدالك.',
       'البيانات المنظمة لمنتجاتك: السعر والتوفّر والتقييم.',
-      'أوصاف وصفحات المنتجات، والـSEO، والأسئلة الشائعة.',
+      `أوصاف وصفحات ${FIX_ITEMS} منتجاً تختارها، والـSEO، والأسئلة الشائعة.`,
       'خريطة الموقع، والتسجيل في Bing، وتجهيز SPF وDMARC لبريدك.',
       'دليل شراء واحد يجاوب على سؤال زبونك.',
       'اشتراك الأداة مجاناً 3 أشهر: متابعة كل 3 أيام.',
@@ -29,7 +32,7 @@ export const FIX_DELIVERS = {
     other: [
       'قياس قبل وبعد: وش يقول ChatGPT وGoogle AI لعميلك، ومين يُذكر بدالك.',
       'البيانات المنظمة لنشاطك وعنوانك وخدماتك.',
-      'صفحات الخدمات، والـSEO، والأسئلة الشائعة.',
+      `صفحات خدماتك (حتى ${FIX_ITEMS} صفحة)، والـSEO، والأسئلة الشائعة.`,
       'خريطة الموقع، والتسجيل في Bing، وتجهيز SPF وDMARC لبريدك.',
       'دليل واحد يجاوب على سؤال عميلك.',
       'اشتراك الأداة مجاناً 3 أشهر: متابعة كل 3 أيام.',
@@ -39,7 +42,7 @@ export const FIX_DELIVERS = {
     store: [
       'A before-and-after measurement: what ChatGPT and Google AI tell your customers, and who they name instead.',
       'Structured data for your products: price, availability, rating.',
-      'Product descriptions and pages, SEO, and FAQs.',
+      `Descriptions and pages for ${FIX_ITEMS} products you choose, SEO, and FAQs.`,
       'Sitemap, Bing registration, and SPF and DMARC records ready for your email.',
       'One buying guide that answers your customer’s question.',
       'The tool free for 3 months: monitoring every 3 days.',
@@ -47,7 +50,7 @@ export const FIX_DELIVERS = {
     other: [
       'A before-and-after measurement: what ChatGPT and Google AI tell your customers, and who they name instead.',
       'Structured data for your business, address and services.',
-      'Service pages, SEO, and FAQs.',
+      `Your service pages (up to ${FIX_ITEMS}), SEO, and FAQs.`,
       'Sitemap, Bing registration, and SPF and DMARC records ready for your email.',
       'One guide that answers your customer’s question.',
       'The tool free for 3 months: monitoring every 3 days.',

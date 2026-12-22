@@ -141,6 +141,12 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
           ],
         },
         {
+          h: 'خطة الإصلاح',
+          p: [
+            `خطة الإصلاح دفعةٌ واحدة بلا تجربة. نعيد المبلغ كاملاً إن طلبته على ${SUPPORT_EMAIL} قبل أن نبدأ العمل على موقعك. وبعد البدء لا يُسترجع، إلا إن لم ننفّذ ما هو مكتوب في الخطة.`,
+          ],
+        },
+        {
           h: 'التجديدات',
           p: [
             'يمكنك إلغاء الاشتراك في أيّ وقت، وتبقى المتابعة حتى نهاية الشهر المدفوع. لا نعيد جزءاً من شهرٍ بدأ، إلا إن تعطّلت الخدمة من جهتنا ولم تصلك نشرة ذلك الشهر.',
@@ -259,6 +265,12 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
           h: 'Refund of your first payment',
           p: [
             `If you were charged and the service is not what you expected, email ${SUPPORT_EMAIL} within 14 days of your first full-price charge after the trial and we will refund it in full, no questions asked.`,
+          ],
+        },
+        {
+          h: 'Fix Plan',
+          p: [
+            `The Fix Plan is a single payment with no trial. We refund it in full if you ask at ${SUPPORT_EMAIL} before we start work on your site. Once work has started it is not refundable, unless we fail to deliver what the plan lists.`,
           ],
         },
         {

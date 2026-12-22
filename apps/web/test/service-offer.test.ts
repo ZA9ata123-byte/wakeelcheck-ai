@@ -47,7 +47,8 @@ test('خطة الإصلاح دفعة واحدة كاملة: لا «نصف» في
 // ── العرض عند النتيجة (22 ديسمبر 2026) ──────────────────────
 // قيس على iPhone 13: عرض الخدمة كان على بُعد 3.2 شاشة، بعد ثلاثة أزرار أخرى.
 
-import { FIX_DELIVERS, resultOffer } from '../lib/service-offer';
+import { FIX_DELIVERS, FIX_ITEMS, resultOffer } from '../lib/service-offer';
+import { legal } from '../lib/legal-copy';
 import { FIX_PLAN } from '../lib/fix-plan';
 
 const weak = { type: 'store' as const, mentioned: 0, answers: 4, failed: 3, failedShare: 0.8 };
@@ -76,6 +77,18 @@ test('العرض واضحٌ بلا سؤال: ما يستلمه، وما نحتا
     assert.match(o.time, l === 'ar' ? /أسبوعين/ : /two weeks/i);
     assert.doesNotMatch(JSON.stringify(o), /واتساب|whatsapp|wa\.me/i);
   }
+});
+
+// قرار الرئيس، 22 ديسمبر: 20 منتجاً. بلا عدد، متجرٌ بثلاثة آلاف منتج يطلبها كلّها.
+test('الخطة محدودةٌ بعددٍ مكتوب: 20', () => {
+  assert.equal(FIX_ITEMS, 20);
+  for (const l of ['ar', 'en'] as const) for (const k of ['store', 'other'] as const) assert.match(FIX_DELIVERS[l][k].join(' '), /\b20\b/, `${l} ${k}`);
+  assert.ok(FIX_PLAN.faq.some((f) => /كم منتجاً/.test(f.q) && /20 منتجاً/.test(f.a)));
+});
+
+test('سياسة الاسترجاع تذكر خطة الإصلاح باللغتين: قبل بدء العمل، لا بعده', () => {
+  assert.match(JSON.stringify(legal.ar.refund), /خطة الإصلاح.*قبل أن نبدأ العمل/);
+  assert.match(JSON.stringify(legal.en.refund), /Fix Plan.*before we start work/);
 });
 
 test('ما يستلمه واحدٌ في كلّ مكان: التقرير، وبطاقة الخدمة، وصفحة /fix', () => {

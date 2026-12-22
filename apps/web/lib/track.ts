@@ -18,6 +18,7 @@ export type FunnelEvent =
   | 'email_given'
   | 'report_email_given'
   | 'service_click'
+  | 'service_whatsapp'
   | 'onboarding_sent'
   | 'checkout_start'
   | 'purchase';

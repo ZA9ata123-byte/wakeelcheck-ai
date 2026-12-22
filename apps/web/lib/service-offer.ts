@@ -9,6 +9,8 @@
  * خطة الإصلاح دفعةً واحدة كاملة (قرار الرئيس، 18 ديسمبر 2026).
  */
 
+import { FOUNDER } from './about-copy';
+
 export type OfferLocale = 'ar' | 'en';
 export type OfferType = 'store' | 'service' | 'app';
 
@@ -119,3 +121,77 @@ export function serviceNudge(locale: OfferLocale, type: OfferType, missed: boole
 /** يظهر الشريط مرّة في الجلسة: بعد هذه المدّة، أو حين ينزل الزائر نصف الصفحة. */
 export const NUDGE_DELAY_MS = 12_000;
 export const NUDGE_KEY = 'aitchek-offer-nudge';
+
+// ── العرض عند النتيجة ────────────────────────────────────────
+
+/**
+ * من طلعت نتيجته ضعيفة هو أقرب زبون للخدمة، وكان يهبط ثلاث شاشات ليراها
+ * (22 ديسمبر 2026). فالحكم في أعلى التقرير بأرقام فحصه، والعرض بعد «من ذُكر
+ * بدلاً منك» مباشرةً: ثمنٌ واحد، وواتساب لمن يريد أن يسأل قبل 533 دولاراً،
+ * ودفعٌ مباشر لمن قرّر.
+ */
+export interface ResultFacts {
+  type: OfferType;
+  mentioned: number;
+  answers: number;
+  /** قواعد الجاهزية الراسبة، ونصيبها من الوزن (0 إلى 1). */
+  failed: number;
+  failedShare: number;
+  domain: string;
+  reportUrl: string;
+}
+
+export interface ResultOffer {
+  verdict: string;
+  found: string;
+  title: string;
+  price: string;
+  ask: string;
+  pay: string;
+  /** زرّ أعلى التقرير، ينزل إلى العرض. */
+  jump: string;
+  fine: string;
+  whatsapp: string;
+}
+
+/** موقعٌ رسب في هذا القدر من وزن القواعد يحتاج إصلاحاً، ولو ذُكر. */
+const WEAK_SHARE = 0.4;
+
+const FOUND_AR = (n: number): string =>
+  n === 1 ? 'شيئاً واحداً يحتاج إصلاحاً' : n === 2 ? 'شيئين يحتاجان إصلاحاً' : n <= 10 ? `${n} أشياء تحتاج إصلاحاً` : `${n} شيئاً يحتاج إصلاحاً`;
+
+/** `null` لنتيجةٍ جيدة: لا نبيع إصلاحاً لمن لا يحتاجه. */
+export function resultOffer(locale: OfferLocale, f: ResultFacts): ResultOffer | null {
+  const missed = f.answers > 0 && f.mentioned === 0;
+  if (!missed && f.failedShare < WEAK_SHARE) return null;
+
+  const { price } = serviceOffer(locale, f.type, f.mentioned, f.answers).fix;
+  const wa = (text: string): string => `${FOUNDER.whatsappLink}?${new URLSearchParams({ text }).toString().replace(/\+/g, '%20')}`;
+
+  if (locale === 'ar') {
+    const who = f.type === 'store' ? 'متجرك' : 'نشاطك';
+    return {
+      verdict: f.answers > 0 ? `ذُكر ${who} في ${f.mentioned} من ${f.answers} إجابات.` : '',
+      found: f.failed > 0 ? `ولقينا في موقعك ${FOUND_AR(f.failed)}.` : '',
+      title: 'تبينا نصلّحها بدالك؟',
+      price: `خطة الإصلاح · ${price} دفعة واحدة · خلال أسبوعين`,
+      ask: 'كلّمنا على واتساب',
+      pay: `ابدأ الآن · ${price}`,
+      jump: 'صلّحوها لي',
+      fine: 'نصلّح الأسباب التقنية والمحتوى. ولا أحد يضمن ما يكتبه ChatGPT أو Google.',
+      whatsapp: wa(`السلام عليكم، فحصت ${f.domain} في AITCHEK وأبغى أسأل عن خطة الإصلاح.\nالتقرير: ${f.reportUrl}`),
+    };
+  }
+  const who = f.type === 'store' ? 'Your store' : f.type === 'app' ? 'Your app' : 'Your business';
+  return {
+    verdict: f.answers > 0 ? `${who} was named in ${f.mentioned} of ${f.answers} answers.` : '',
+    found: f.failed > 0 ? `We found ${f.failed} thing${f.failed === 1 ? '' : 's'} to fix on your site.` : '',
+    title: 'Want us to fix it for you?',
+    price: `Fix Plan · ${price}, one payment · within two weeks`,
+    ask: 'Ask us on WhatsApp',
+    pay: `Start now · ${price}`,
+    jump: 'Fix it for me',
+    fine: 'We fix the technical causes and the content. Nobody can guarantee what ChatGPT or Google writes.',
+    whatsapp: wa(`Hi, I scanned ${f.domain} on AITCHEK and want to ask about the Fix Plan.\nReport: ${f.reportUrl}`),
+  };
+}

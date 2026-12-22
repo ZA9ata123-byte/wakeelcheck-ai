@@ -27,7 +27,7 @@ import { purchaseOnReturn, track } from '@/lib/track';
 import { checkDomain, cleanDomain } from '@/lib/domain-input';
 import { onlyReserved, unmeasuredEngines } from '@/lib/coverage';
 import { POSITIONING_TEXT } from '@/lib/positioning';
-import { NUDGE_DELAY_MS, NUDGE_KEY, serviceNudge, serviceOffer, serviceThanks } from '@/lib/service-offer';
+import { NUDGE_DELAY_MS, NUDGE_KEY, resultOffer, serviceNudge, serviceOffer, serviceThanks } from '@/lib/service-offer';
 import { LANG_KEY } from '@/lib/lang-hint';
 import { ToolCards } from '@/components/ToolCards';
 import { footerLinks } from '@/lib/site-links';
@@ -1090,6 +1090,22 @@ export default function Studio({ locale, guides = [], featured = [] }: { locale:
     );
   };
 
+  // العرض بأرقام هذا الفحص: للنتيجة الضعيفة وحدها، ولا يُعرض على مشتركٍ يفتح تقرير متابعته.
+  const failedRules = (scan?.rules ?? []).filter((r) => !r.passed);
+  const rulesWeight = (scan?.rules ?? []).reduce((sum, r) => sum + r.weight, 0);
+  const fixNow =
+    scan === null || scan.status !== 'done' || scan.profile === null || scan.kind === 'monitor'
+      ? null
+      : resultOffer(locale, {
+          type: scan.profile.type ?? 'store',
+          mentioned: answers.filter((a) => a.storeMentioned).length,
+          answers: answers.length,
+          failed: failedRules.length,
+          failedShare: rulesWeight === 0 ? 0 : failedRules.reduce((sum, r) => sum + r.weight, 0) / rulesWeight,
+          domain: scan.profile.domain,
+          reportUrl: `https://aitchek.online/${ar ? '' : 'en'}?r=${encodeURIComponent(scan.id)}`,
+        });
+
   const evidence = (
     <div className="report-layout">
       <div className="report-main">
@@ -1175,6 +1191,28 @@ export default function Studio({ locale, guides = [], featured = [] }: { locale:
             ))
           )}
         </section>
+        {fixNow !== null && (
+          <section className="aside-section fix-now" id="fix-now" aria-labelledby="fix-now-title">
+            <h2 id="fix-now-title">{fixNow.title}</h2>
+            <p>
+              {fixNow.verdict} {fixNow.found}
+            </p>
+            <p className="fix-now-price">{fixNow.price}</p>
+            <a
+              className="button primary"
+              href={fixNow.whatsapp}
+              target="_blank"
+              rel="noopener"
+              onClick={() => track('service_whatsapp', { plan: 'fix', lang: locale })}
+            >
+              {fixNow.ask}
+            </a>
+            <button className="button secondary" onClick={() => void subscribe('fix')}>
+              {fixNow.pay}
+            </button>
+            <p className="micro">{fixNow.fine}</p>
+          </section>
+        )}
         <section className="aside-section sources-panel">
           <h2>{t.sources}</h2>
           {sources.length === 0 ? (
@@ -1397,6 +1435,23 @@ export default function Studio({ locale, guides = [], featured = [] }: { locale:
               <span>{(onlyReserved(scan) ? t.reserved : t.unmeasured)(unmeasuredEngines(scan).map(engineName).join(ar ? ' و' : ' and '))}</span>
             </p>
           )}
+          {fixNow !== null && (
+            <div className="result-verdict">
+              <p>
+                <strong>{fixNow.verdict}</strong> {fixNow.found}
+              </p>
+              <button
+                className="button secondary"
+                onClick={() => {
+                  track('service_click', { lang: locale });
+                  setTab('evidence');
+                  requestAnimationFrame(() => document.getElementById('fix-now')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+                }}
+              >
+                {fixNow.jump}
+              </button>
+            </div>
+          )}
           <nav className="report-tabs" role="tablist" aria-label={t.report}>
             {(['evidence', 'matrix', 'readiness', 'security'] as const).map((k) => (
               <button
@@ -1496,7 +1551,7 @@ export default function Studio({ locale, guides = [], featured = [] }: { locale:
             <span>{t.agentAction}</span>
             <span className="badge">{t.coming}</span>
           </button>
-          {nudge && scan !== null && scan.profile !== null && (() => {
+          {nudge && fixNow === null && scan !== null && scan.profile !== null && (() => {
             const n = serviceNudge(
               locale,
               scan.profile.type ?? 'store',

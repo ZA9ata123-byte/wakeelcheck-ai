@@ -205,3 +205,13 @@
 .featured-guides>h2{font-size:18px}
 .featured-guides ul{margin-top:10px;padding-inline-start:20px;display:grid;gap:8px}
 .featured-guides a{color:var(--accent)}
+.result-verdict{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;padding:14px 18px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface)}
+.result-verdict p{font-size:15px;line-height:1.7}
+.result-verdict .button{flex:none}
+.fix-now{border-color:var(--accent)}
+.fix-now>p{font-size:14px;line-height:1.8}
+.fix-now>.fix-now-price{margin:10px 0 14px;color:var(--text);font-weight:700}
+.fix-now .button{width:100%;margin-top:8px}
+.fix-now>.micro{margin-top:12px;font-size:12px}
+@media(max-width:760px){.result-verdict{flex-direction:column;align-items:stretch;gap:12px}}
+.result-verdict strong{color:var(--text)}

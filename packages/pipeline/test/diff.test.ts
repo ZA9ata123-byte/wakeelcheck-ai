@@ -379,3 +379,27 @@ test('القواعد تُقارَن ولو لم يُشترك في سؤال', () 
   assert.deepEqual(d.rules.map((r) => r.change), ['regressed']);
   assert.equal(d.changed, true);
 });
+
+// 22 ديسمبر 2026: نشرةٌ حقيقية قالت «ظهر» و«غاب» عن الشركة نفسها بخطّين.
+test('الاسم بالعربية مرّةً وبالإنجليزية مرّة ليس ظهوراً ولا غياباً', () => {
+  const d = diffScans(
+    scan([engineRow('chatgpt', 'absent', [mention('زوهو بوكس'), mention('أُناس الكويت', 2), mention('جرير', 3)])]),
+    scan([engineRow('chatgpt', 'absent', [mention('Zoho Books'), mention('Ounass', 2), mention('Noon', 3)])])
+  );
+  assert.deepEqual(d.competitors.map((c) => [c.name, c.change]), [['Noon', 'appeared'], ['جرير', 'disappeared']]);
+});
+
+test('علامةٌ بكتابتين في محرّكين تُعدّ في الاثنين', () => {
+  const d = diffScans(
+    scan([engineRow('chatgpt', 'absent', []), engineRow('ai_mode', 'absent', [])]),
+    scan([engineRow('chatgpt', 'absent', [mention('نمشي')]), engineRow('ai_mode', 'absent', [mention('Namshi')])])
+  );
+  assert.deepEqual(d.competitors.map((c) => [c.change, c.after]), [['appeared', 2]]);
+});
+
+test('sameRules: قاعدةٌ أُضيفت أو حُذفت تُبطل مقارنة النسبتين', () => {
+  const of = (...keys: string[]) => scan([], keys.map((k) => rule(k, true)));
+  assert.equal(diffScans(of('a', 'b'), of('b', 'a')).sameRules, true);
+  assert.equal(diffScans(of('a', 'b'), of('a')).sameRules, false);
+  assert.equal(diffScans(of('a', 'b'), of('a', 'c')).sameRules, false);
+});

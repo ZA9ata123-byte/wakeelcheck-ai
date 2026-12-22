@@ -14,7 +14,7 @@
  */
 
 import type { Bilingual, Digest, DigestTone, Engine } from '@wakeelcheck/core';
-import type { ScanDiff } from './diff.ts';
+import type { CompetitorChange, RuleChange, ScanDiff } from './diff.ts';
 
 const ENGINE: Record<Engine, string> = {
   chatgpt: 'ChatGPT',
@@ -44,6 +44,13 @@ const list = (names: readonly string[], and: string): string =>
 const listEn = (names: readonly string[]): string =>
   names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 
+/** أكثر ما يُسمّى في سطرٍ واحد: الباقي عددٌ، والتقرير فيه الكلّ. */
+const NAMED = 3;
+/** أكثر ما يُفصَّل من القواعد، لكلّ اتجاه. */
+const RULES_SHOWN = 2;
+
+const NAMES_AR = { one: 'اسمٌ آخر', two: 'اسمان آخران', few: 'أسماء أخرى', many: 'اسماً آخر' };
+
 export function weeklyDigest(diff: ScanDiff, domain: string): Digest {
   const lost = diff.engines.filter((e) => e.direction === 'lost').map((e) => ENGINE[e.engine]);
   const gained = diff.engines.filter((e) => e.direction === 'gained').map((e) => ENGINE[e.engine]);
@@ -65,31 +72,38 @@ export function weeklyDigest(diff: ScanDiff, domain: string): Digest {
       en: `You dropped out of ${listEn(lost)}'s answers.`,
     });
   }
-  for (const c of appeared) {
+  // سطرٌ لكلّ اسم أخرج نشرةً من عشرين سطراً (21 ديسمبر 2026) لا يقرؤها أحد.
+  const [first] = appeared;
+  if (appeared.length === 1 && first !== undefined) {
     lines.push({
-      ar: `ظهر «${c.name}» في إجابات ${countAr(c.after, ENGINES_AR)} لم يكن فيها.`,
-      en: `“${c.name}” now appears in ${c.after === 1 ? 'one engine' : `${c.after} engines`} it was absent from.`,
+      ar: `ظهر «${first.name}» في إجابات ${countAr(first.after, ENGINES_AR)} لم يكن فيها.`,
+      en: `“${first.name}” now appears in ${first.after === 1 ? 'one engine' : `${first.after} engines`} it was absent from.`,
     });
+  } else if (appeared.length > 1) {
+    const { ar, en } = named(appeared);
+    lines.push({ ar: `أسماء جديدة في الإجابات: ${ar}.`, en: `New names in the answers: ${en}.` });
   }
-  for (const r of regressed) {
-    lines.push({ ar: `انكسر: ${r.detail.ar}`, en: `Broke: ${r.detail.en}` });
-  }
+  pushRules(lines, regressed, { ar: 'انكسر', en: 'Broke' });
   if (gained.length > 0) {
     lines.push({
       ar: `ظهرتَ في إجابات ${list(gained, 'و')}.`,
       en: `You now appear in ${listEn(gained)}'s answers.`,
     });
   }
-  for (const r of fixed) {
-    lines.push({ ar: `أُصلح: ${r.detail.ar}`, en: `Fixed: ${r.detail.en}` });
+  pushRules(lines, fixed, { ar: 'أُصلح', en: 'Fixed' });
+  if (vanished.length > 0) {
+    const { ar, en } = named(vanished);
+    lines.push(
+      vanished.length === 1
+        ? { ar: `غاب ${ar} عن الإجابات.`, en: `${en} is gone from the answers.` }
+        : { ar: `غابت عن الإجابات: ${ar}.`, en: `Gone from the answers: ${en}.` }
+    );
   }
-  for (const c of vanished) {
-    lines.push({ ar: `غاب «${c.name}» عن الإجابات.`, en: `“${c.name}” is gone from the answers.` });
-  }
-  if (diff.scoreAfter !== diff.scoreBefore && (regressed.length > 0 || fixed.length > 0)) {
+  // قواعد أُضيفت أو حُذفت بين القياسين تغيّر النسبة بلا أن يتغيّر الموقع.
+  if (diff.sameRules && diff.scoreAfter !== diff.scoreBefore && (regressed.length > 0 || fixed.length > 0)) {
     lines.push({
-      ar: `جاهزيّة متجرك: ${diff.scoreBefore}% ← ${diff.scoreAfter}%.`,
-      en: `Store readiness: ${diff.scoreBefore}% → ${diff.scoreAfter}%.`,
+      ar: `جاهزيّة موقعك: ${diff.scoreBefore}% ← ${diff.scoreAfter}%.`,
+      en: `Site readiness: ${diff.scoreBefore}% → ${diff.scoreAfter}%.`,
     });
   }
   if (dark.length > 0) {
@@ -129,6 +143,23 @@ export function weeklyDigest(diff: ScanDiff, domain: string): Digest {
         };
 
   return { tone, headline, lines, basis };
+}
+
+/** «أ»، «ب» و«ج»، و4 أسماء أخرى. */
+function named(changes: readonly CompetitorChange[]): Bilingual {
+  const shown = changes.slice(0, NAMED).map((c) => c.name);
+  const rest = changes.length - shown.length;
+  const ar = shown.map((n) => `«${n}»`).join('، ');
+  const en = shown.map((n) => `“${n}”`).join(', ');
+  return rest === 0 ? { ar, en } : { ar: `${ar}، و${countAr(rest, NAMES_AR)}`, en: `${en} and ${rest} more` };
+}
+
+function pushRules(lines: Bilingual[], rules: readonly RuleChange[], verb: Bilingual): void {
+  for (const r of rules.slice(0, RULES_SHOWN)) {
+    lines.push({ ar: `${verb.ar}: ${r.detail.ar}`, en: `${verb.en}: ${r.detail.en}` });
+  }
+  const rest = rules.length - RULES_SHOWN;
+  if (rest > 0) lines.push({ ar: `${verb.ar} أيضاً في الموقع: ${rest}. التفاصيل في التقرير.`, en: `${verb.en} on your site too: ${rest} more. Details are in the report.` });
 }
 
 /**

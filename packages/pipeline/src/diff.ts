@@ -27,7 +27,7 @@ import type {
   RuleResult,
   ScanResult,
 } from '@wakeelcheck/core';
-import { buildMatrix, normalizeArabic, summarizeByEngine } from '@wakeelcheck/visibility';
+import { brandGroups, buildMatrix, normalizeArabic, summarizeByEngine } from '@wakeelcheck/visibility';
 
 export type ChangeDirection = 'gained' | 'lost' | 'unchanged';
 
@@ -68,6 +68,8 @@ export interface ScanDiff {
   rules: readonly RuleChange[];
   scoreBefore: number;
   scoreAfter: number;
+  /** هل قُيّمت القواعد نفسها في الفحصين؟ وإلّا فالنسبتان لا تُقارَنان. */
+  sameRules: boolean;
   /** هل تغيّر شيءٌ نملك إثباته؟ */
   changed: boolean;
 }
@@ -79,21 +81,25 @@ function weightedScore(rules: readonly RuleResult[]): number {
 }
 
 /** حضور كل منافس، محسوباً على الأعمدة المقيسة في الفحصين وحدها. */
-function presenceOn(matrix: readonly MatrixRow[], engines: ReadonlySet<Engine>): Map<string, { name: string; count: number }> {
-  const out = new Map<string, { name: string; count: number }>();
+function presenceOn(
+  matrix: readonly MatrixRow[],
+  engines: ReadonlySet<Engine>,
+  brand: (name: string) => string
+): Map<string, { name: string; count: number }> {
+  const out = new Map<string, { name: string; on: Set<Engine> }>();
 
   for (const row of matrix) {
     if (row.isStore) continue;
-    const key = normalizeArabic(row.name);
-    const count = row.cells.filter((c) => engines.has(c.engine) && c.state === 'mentioned').length;
-    // الهوية مطبَّعة: «بيت الأناقة» و«بيت الاناقه» صفٌّ واحد، وإلّا قُرئ
-    // اختلافُ تهجئة تغيّراً أسبوعياً.
+    const key = brand(row.name);
+    const on = row.cells.filter((c) => engines.has(c.engine) && c.state === 'mentioned').map((c) => c.engine);
+    // الهوية هي العلامة: «بيت الأناقة» و«بيت الاناقه»، و«نمشي» و«Namshi»، صفٌّ
+    // واحد — وإلّا قُرئ اختلافُ الكتابة ظهوراً وغياباً.
     const seen = out.get(key);
-    if (seen === undefined) out.set(key, { name: row.name, count });
-    else seen.count = Math.max(seen.count, count);
+    if (seen === undefined) out.set(key, { name: row.name, on: new Set(on) });
+    else for (const e of on) seen.on.add(e);
   }
 
-  return out;
+  return new Map([...out].map(([key, { name, on }]) => [key, { name, count: on.size }]));
 }
 
 /**
@@ -171,8 +177,12 @@ export function diffScans(before: ScanResult, after: ScanResult): ScanDiff {
 
   // المنافسون: يُحسبون على الأعمدة المقيسة في الفحصين وحدها، وإلّا بدا
   // سقوطُ عمودٍ اختفاءَ منافس.
-  const beforeSeen = presenceOn(buildMatrix(beforeRows, '—'), comparable);
-  const afterSeen = presenceOn(buildMatrix(afterRows, '—'), comparable);
+  const beforeMatrix = buildMatrix(beforeRows, '—');
+  const afterMatrix = buildMatrix(afterRows, '—');
+  // أسماء الفحصين معاً: ما يعلّمه أحدهما («أُناس (Ounass)») يُفيد الآخر.
+  const brand = brandGroups([...beforeMatrix, ...afterMatrix].filter((r) => !r.isStore).map((r) => r.name));
+  const beforeSeen = presenceOn(beforeMatrix, comparable, brand);
+  const afterSeen = presenceOn(afterMatrix, comparable, brand);
 
   const competitors: CompetitorChange[] = [];
 
@@ -225,6 +235,7 @@ export function diffScans(before: ScanResult, after: ScanResult): ScanDiff {
     rules,
     scoreBefore: weightedScore(before.rules),
     scoreAfter: weightedScore(after.rules),
+    sameRules: before.rules.length === after.rules.length && after.rules.every((r) => past.has(r.key)),
     changed:
       engines.some((e) => e.direction === 'gained' || e.direction === 'lost') ||
       competitors.length > 0 ||

@@ -245,3 +245,36 @@ test('أوّل قياس: لا يدّعي تغيّراً ولا استقرارا�
   assert.equal(d.basis.ar, 'هذا أوّل قياس. نعيد 3 أسئلة نفسها كلّ 3 أيام، ونخبرك بما تغيّر.');
   assert.ok(!/لا تغيّر|اختفى/.test(d.headline.ar + d.basis.ar));
 });
+
+// ── نشرةٌ تُقرأ (22 ديسمبر 2026: عشرون سطراً وصلت مشتركاً) ───
+
+test('أسماءٌ كثيرة تغيّرت: سطرٌ للجديد وسطرٌ للغائب، ثلاثةٌ بالاسم والباقي عدداً', () => {
+  const names = (p: string, n: number) => Array.from({ length: n }, (_, i) => `${p} ${'أبتثجحخدذرزس'[i]}`);
+  const d = weeklyDigest(
+    diffScans(
+      week([{ q: Q1, engine: 'chatgpt', mentioned: false, rivals: names('قديم', 14 - 2) }]),
+      week([{ q: Q1, engine: 'chatgpt', mentioned: false, rivals: names('جديد', 7) }])
+    ),
+    'noura.sa'
+  );
+  assert.equal(d.lines.length, 2);
+  assert.match(d.lines[0]?.ar ?? '', /^أسماء جديدة في الإجابات: «جديد .»، «جديد .»، «جديد .»، و4 أسماء أخرى\.$/);
+  assert.match(d.lines[1]?.ar ?? '', /^غابت عن الإجابات: .*، و9 أسماء أخرى\.$/);
+  assert.match(d.lines[1]?.en ?? '', /and 9 more\.$/);
+});
+
+test('قواعد كثيرة: الأثقل اثنتان بالنصّ، والباقي عدداً', () => {
+  const rules = (passed: boolean) => ['a', 'b', 'c', 'e'].map((k) => rule(k, passed, `نصّ ${k}`));
+  const same = [{ q: Q1, engine: 'chatgpt' as const, mentioned: true }];
+  const d = weeklyDigest(diffScans(week(same, rules(true)), week(same, rules(false))), 'noura.sa');
+  assert.equal(d.lines.filter((l) => l.ar.startsWith('انكسر:')).length, 2);
+  assert.ok(d.lines.some((l) => l.ar === 'انكسر أيضاً في الموقع: 2. التفاصيل في التقرير.'));
+});
+
+test('نسبة الجاهزية لا تُقارَن حين تتبدّل القواعد نفسها', () => {
+  const said = [{ q: Q1, engine: 'chatgpt' as const, mentioned: true }];
+  const line = (before: RuleResult[], after: RuleResult[]) =>
+    weeklyDigest(diffScans(week(said, before), week(said, after)), 'noura.sa').lines.find((l) => l.ar.startsWith('جاهزيّة'));
+  assert.ok(line([rule('a', false, 'أ'), rule('b', false, 'ب')], [rule('a', true, 'أ'), rule('b', false, 'ب')]));
+  assert.equal(line([rule('a', false, 'أ'), rule('b', false, 'ب')], [rule('a', true, 'أ')]), undefined);
+});

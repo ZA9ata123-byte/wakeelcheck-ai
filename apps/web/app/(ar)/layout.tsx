@@ -16,12 +16,8 @@ export const metadata: Metadata = {
     icon: [{ url: '/favicon.ico', sizes: 'any' }, { url: '/brand/mark.svg', type: 'image/svg+xml' }],
     apple: '/apple-touch-icon.png',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'وكيل تشيك — كُن أنت الجواب',
-    description: SEO_DESCRIPTION.ar,
-    images: ['/brand/og-ar.png'],
-  },
+  // نوع البطاقة وحده: العنوان والصورة من openGraph كل صفحة (seo.test).
+  twitter: { card: 'summary_large_image' },
   // رموز التحقّق عامّةٌ بطبيعتها: تُقرأ من رأس الصفحة.
   verification: {
     google: 'NuWMaixoCXbIJwpkLKobKgaghjzxfX99VkrlRMwj1cI',

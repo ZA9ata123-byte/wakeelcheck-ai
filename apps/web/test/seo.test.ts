@@ -370,3 +370,16 @@ test('الوصف الوصفي (العنوان وcanonical) في <head> لكل ز
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36',
   ]) assert.ok(bots.test(ua), ua);
 });
+
+// 22 ديسمبر: كل دليل يُشارَك على X كان يظهر بعنوان الرئيسية وصورتها — `twitter`
+// في التخطيط الجذري يورَّث كاملاً ويغلب openGraph الصفحة. بنوع البطاقة وحده
+// يملأ Next العنوان والوصف والصورة من openGraph كل صفحة.
+test('بطاقة X تأخذ عنوان كل صفحة وصورتها: التخطيط الجذري لا يثبّتهما', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const group of ['(ar)', '(en)']) {
+    const src = await readFile(new URL(`../app/${group}/layout.tsx`, import.meta.url), 'utf8');
+    const twitter = /twitter: \{([^}]*)\}/.exec(src)?.[1] ?? '';
+    assert.match(twitter, /summary_large_image/, group);
+    assert.doesNotMatch(twitter, /title|description|images/, group);
+  }
+});

@@ -156,6 +156,34 @@ const CLARITY_AI_TRAFFIC = {
   label: 'Microsoft Clarity Blog — AI traffic converts at 3x the rate of other channels (Nov 2025)',
   url: 'https://clarity.microsoft.com/blog/ai-traffic-converts-at-3x-the-rate-of-other-channels/',
 };
+const KAISER_SCHULZE = {
+  label: 'Kaiser & Schulze — ChatGPT Referrals to E-Commerce Websites (Marketing Science, 2026)',
+  url: 'https://pubsonline.informs.org/doi/full/10.1287/mksc.2025.0489',
+};
+const SEL_KAISER = {
+  label: 'Search Engine Land — ChatGPT, LLM referrals convert worse than Google Search (study of 973 sites)',
+  url: 'https://searchengineland.com/llms-google-referral-conversion-study-463747',
+};
+const SIEGE_ENGAGEMENT = {
+  label: 'Siege Media — GA4 engagement rates by channel, 304 sites (Sep 2025)',
+  url: 'https://www.siegemedia.com/research/ga4-engagement-rates',
+};
+const OPENAI_900M = {
+  label: 'TechCrunch — ChatGPT reaches 900M weekly active users (27 Feb 2026)',
+  url: 'https://techcrunch.com/2026/02/27/chatgpt-reaches-900m-weekly-active-users',
+};
+const GOOGLE_Q2_2026 = {
+  label: 'Google — Q2 2026 earnings call: remarks from our CEO (AI Mode users)',
+  url: 'https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q2-2026/',
+};
+const SIMILARWEB_AIO = {
+  label: 'TechCrunch — Google’s AI search is rapidly becoming the default (Similarweb data, Jul 2026)',
+  url: 'https://techcrunch.com/2026/07/27/googles-ai-search-is-rapidly-becoming-the-default-new-data-shows/',
+};
+const PERPLEXITY_780M = {
+  label: 'TechCrunch — Perplexity received 780 million queries last month, CEO says (Jun 2025)',
+  url: 'https://techcrunch.com/2025/06/05/perplexity-received-780-million-queries-last-month-ceo-says',
+};
 
 export const GUIDES: readonly Guide[] = [
   {
@@ -1830,6 +1858,181 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
   },
+  {
+    slug: 'ai-visibility-free-vs-monitoring',
+    published: '2026-12-22',
+    updated: '2026-12-22',
+    image: { ar: '/guides/ai-visibility-free-vs-monitoring-ar.png', en: '/guides/ai-visibility-free-vs-monitoring-en.png' },
+    sources: [PERPLEXITY_BOTS, KAISER_SCHULZE, SEL_KAISER, SIEGE_ENGAGEMENT, OPENAI_900M, GOOGLE_Q2_2026, SIMILARWEB_AIO, PERPLEXITY_780M],
+    ar: {
+      title: 'الفحص المجاني أم المتابعة المدفوعة؟ ماذا تحصل عليه، ولماذا يهمّ ظهور متجرك في ChatGPT وGoogle AI (2026)',
+      description:
+        'ما الذي يقيسه فحص AITCHEK المجاني، وما الذي تضيفه المتابعة المدفوعة، ولماذا صار ظهور متجرك في ChatGPT وGoogle AI Mode وAI Overviews يستحق القياس، بأرقام الدراسات وأرقامنا.',
+      answer:
+        'الفحص المجاني يعطيك صورة يوم واحد: هل يذكر ChatGPT وGoogle AI Mode متجرك حين يسأل زبونك سؤال شراء، ومن ذكرا بدلاً منك، وما الذي يمنعهما تقنياً. المتابعة المدفوعة تعيد الأسئلة نفسها كل 3 أيام، وتضيف Google AI Overviews حين تظهر للسؤال، وترسل لك بالبريد ما تغيّر، فتعرف هل نجح ما أصلحته. والقياس يستحق لأن جمهور هذه المحركات صار بمئات الملايين، ونسبة تفاعل زائر ChatGPT قريبة من زائر بحث Google، وإن كان زائر Google ما زال يشتري أكثر.',
+      blocks: [
+        { kind: 'h2', text: 'لماذا صار هذا الظهور يستحق القياس' },
+        { kind: 'p', text: 'الزبون لم يعد يبحث في Google العادي وحده. هذه أرقام أعلنتها الشركات نفسها أو جهات قياس معروفة:' },
+        {
+          kind: 'ul',
+          items: [
+            'ChatGPT: أعلنت OpenAI في 27 فبراير 2026 أن مستخدميه الأسبوعيين بلغوا 900 مليون.',
+            'Google AI Mode: قال الرئيس التنفيذي لـGoogle في 22 يوليو 2026 إن مستخدميه الشهريين تجاوزوا مليار مستخدم منذ توسيعه عالمياً.',
+            'Google AI Overviews: بحسب بيانات Similarweb المنشورة في يوليو 2026، صارت النظرة العامة بالذكاء الاصطناعي تظهر في 43% من عمليات البحث، بعد أن كانت 15% قبل نحو عام.',
+            'Perplexity: قال رئيسه التنفيذي إنه استقبل 780 مليون سؤال في مايو 2025، بنموّ يزيد على 20% شهرياً. هذا آخر رقم رسمي وجدناه.',
+          ],
+        },
+        { kind: 'p', text: 'حين يجيب المحرّك بثلاثة متاجر أو أربعة، فالمتجر الذي لا يُذكر لا يراه الزبون، مهما كان ترتيبه في نتائج Google العادية.' },
+        { kind: 'h2', text: 'ماذا يساوي زائر يأتي من ChatGPT؟ ما تقوله الدراسات' },
+        { kind: 'p', text: 'أوسع دراسة منشورة حتى الآن نشرها الباحثان Maximilian Kaiser وChristian Schulze في مجلة Marketing Science في أبريل 2026. حلّلا بيانات Google Analytics لـ973 متجراً إلكترونياً مجموع إيراداتها نحو 20 مليار دولار، على مدى 12 شهراً بين أغسطس 2024 ويوليو 2025، وقارنا أكثر من 50 ألف عملية شراء جاءت من ChatGPT بـ164 مليون عملية من القنوات الأخرى.' },
+        {
+          kind: 'ul',
+          items: [
+            'الشراء: زائر بحث Google العادي يشتري أكثر بنحو 13% من زائر ChatGPT، وإعلانات البحث المدفوعة تتفوّق عليه كذلك.',
+            'مقارنةً بإعلانات السوشيال: زائر ChatGPT يتفوّق بوضوح، فاحتمال شراء زائر إعلانات السوشيال أقل منه بنحو 53%.',
+            'البقاء في الموقع: جلسة زائر ChatGPT أقصر، ويتصفّح صفحات أقل من زائر البحث، لكنه يبقى أطول من زائر إعلانات السوشيال.',
+            'الاتجاه: نسبة الشراء من ChatGPT ترتفع مع الوقت، ومتوسط قيمة الطلب ينخفض. والنتائج أقوى في المنتجات المعقّدة التي يحتاج فيها الزبون إلى مقارنة وشرح.',
+            'الحجم: كانت زيارات ChatGPT نحو 0.2% فقط من زيارات هذه المتاجر، أي أصغر من بحث Google العادي بنحو 200 مرة، بحسب عرض Search Engine Land للدراسة.',
+          ],
+        },
+        { kind: 'p', text: 'ودراسة ثانية من Siege Media على 304 مواقع، بين يوليو 2023 ويوليو 2025، وجدت نسبة التفاعل متقاربة جداً: 63.4% لزائر ChatGPT مقابل 61.6% لزائر البحث العضوي، و42.6% لزائر إعلانات السوشيال.' },
+        { kind: 'note', text: 'الخلاصة الأمينة: ChatGPT لا يحلّ محلّ Google اليوم. زواره قليلون، وجودتهم قريبة من زوار البحث وأعلى بكثير من زوار إعلانات السوشيال. لذلك ابدأ بأن تعرف هل يذكرك، قبل أن تنفق عليه شيئاً.' },
+        { kind: 'h2', text: 'ما رأيناه نحن في فحوصاتنا' },
+        { kind: 'p', text: 'أرقامنا صغيرة، ونذكرها لأنها حقيقية:' },
+        {
+          kind: 'ul',
+          items: [
+            'في 17 ديسمبر 2026 فحصنا 16 متجراً سعودياً صغيراً يبيع عبر الإنترنت، بسؤال شراء عام لكل متجر في ChatGPT وGoogle AI Mode. لم يُذكر أيّ منها، وذُكرت بدلاً منها متاجر كبيرة ومنصّات معروفة.',
+            'أعلى نتيجة تقنية سجّلناها 97 من 100، وحصل عليها موقعان: أحدهما ذُكر في 3 إجابات من 4، والآخر لم يُذكر في أيّ إجابة. الجاهزية التقنية شرط، لكنها لا تكفي وحدها.',
+            'يوم 21 ديسمبر 2026 جاءت أول زيارة من ChatGPT إلى موقعنا، وكانت أطول جلسة من سبع جلسات في ذلك اليوم: دقيقة و53 ثانية.',
+          ],
+        },
+        { kind: 'link', text: 'كيف حصل أقوى متجر فحصناه على ذِكر في 3 إجابات من 4', href: '/guides/strongest-store-ai-visibility' },
+        { kind: 'h2', text: 'ما الذي يعطيك إياه الفحص المجاني' },
+        {
+          kind: 'ul',
+          items: [
+            'سؤالان من أسئلة زبونك قبل الشراء، يُطرحان على ChatGPT وGoogle AI Mode من بلد متجرك وبلغته.',
+            'الإجابة حرفياً كما كتبها المحرّك، والمتاجر التي ذُكرت بدلاً منك، والروابط التي استشهد بها.',
+            'فحص الجاهزية التقنية كاملاً: robots.txt وروبوتات الذكاء الاصطناعي، والبيانات المنظّمة للمنتج والسعر، واتساق السعر والتوفّر، وملف llms.txt وغيرها، مع خطوة الإصلاح لكل قاعدة.',
+            'فحص أمني للنطاق وشهادة الأمان.',
+            'بلا بطاقة. والفحص الثاني يطلب بريدك الإلكتروني فقط.',
+          ],
+        },
+        { kind: 'h2', text: 'ما الذي تضيفه المتابعة المدفوعة' },
+        {
+          kind: 'ul',
+          items: [
+            'الأسئلة نفسها كل 3 أيام: تُثبَّت أسئلة فحصك المجاني ولا تتبدّل، فتقارن إجابة اليوم بإجابة المرة السابقة على السؤال نفسه.',
+            'محرّك ثالث: Google AI Overviews، إلى جانب ChatGPT وAI Mode، ويُقاس حين تظهر النظرة العامة للسؤال.',
+            'نشرة بالبريد بعد كل قياس تقول ما تغيّر: أيّ محرّك بدأ يذكرك أو توقّف، وأيّ منافس ظهر أو اختفى، وأيّ قاعدة تقنية أُصلحت أو تراجعت. وإن تعذّر قياس محرّك في تلك المرة، تقول النشرة ذلك ولا تسكت عنه.',
+            'قبل وبعد: حين تصلح صفحة أو تضيف بيانات منظّمة، ترى في القياس التالي هل تغيّر شيء.',
+          ],
+        },
+        { kind: 'p', text: 'السعر: دولار واحد لأول 14 يوماً، ثم 39 دولاراً شهرياً، وتستطيع الإلغاء متى شئت. والاشتراك السنوي بـ390 دولاراً، أي بشهرين مجاناً. الاشتراك لمتجر واحد.' },
+        { kind: 'h2', text: 'لماذا لا يكفي فحص واحد' },
+        { kind: 'p', text: 'إجابة ChatGPT ليست صفحة ثابتة مثل نتائج البحث. المحرّك يبحث في الويب لحظة السؤال، فقد تتغيّر الأسماء وترتيبها بين يوم وآخر للسؤال نفسه. رأينا ذلك في قياساتنا: تبدّل ترتيب المنافسين بين قياسات متقاربة للسؤال نفسه. الفحص الواحد يقول لك أين أنت اليوم، ولا يقول هل كان ما فعلته هو سبب التغيير.' },
+        { kind: 'h2', text: 'وماذا عن Perplexity؟' },
+        { kind: 'p', text: 'Perplexity محرّك إجابات له جمهوره، ويقرأ المواقع عبر روبوته PerplexityBot. لا نقيس ظهورك فيه اليوم، لا في الفحص المجاني ولا في المتابعة. ما تستطيع فعله الآن هو أن تتأكّد أن robots.txt يسمح لـPerplexityBot، فالمحرّك لا يذكر متجراً لا يستطيع قراءته.' },
+        { kind: 'link', text: 'افحص robots.txt مجاناً: أيّ روبوتات الذكاء الاصطناعي تستطيع قراءة متجرك', href: '/tools/ai-crawlers' },
+        { kind: 'h2', text: 'متى يكفيك المجاني، ومتى تشترك' },
+        {
+          kind: 'ul',
+          items: [
+            'يكفيك المجاني إن كنت تريد أن تعرف وضعك اليوم، أو لم تبدأ بعد في إصلاح شيء.',
+            'اشترك حين تبدأ الإصلاح وتريد أن تعرف هل نجح، أو حين يكون لك منافسون معروفون وتريد أن ترى هل يتقدّمون عليك في الإجابات.',
+            'لا تشترك إن كنت تنتظر وعداً بالظهور: لا أحد يستطيع أن يضمن ما يكتبه ChatGPT أو Google.',
+          ],
+        },
+        { kind: 'note', text: 'AITCHEK يسأل ChatGPT وGoogle AI Mode أسئلة زبونك من بلد متجرك، ويعرض الإجابة حرفياً ومن ذُكر بدلاً منك، ويفحص جاهزية متجرك التقنية. الفحص الأوّل مجاني.' },
+        { kind: 'link', text: 'كيف تعرف أن ChatGPT يرسل لك زواراً ويقرأ موقعك', href: '/guides/track-chatgpt-traffic' },
+      ],
+    },
+    en: {
+      title: 'Free scan or paid monitoring? What you get, and why your store’s visibility in ChatGPT and Google AI matters (2026)',
+      description:
+        'What AITCHEK’s free scan measures, what paid monitoring adds, and why your store’s visibility in ChatGPT, Google AI Mode and AI Overviews is now worth measuring, with study data and our own numbers.',
+      answer:
+        'The free scan gives a one-day picture: whether ChatGPT and Google AI Mode name your store when a shopper asks a buying question, who they name instead, and what blocks them technically. Paid monitoring repeats the same questions every 3 days, adds Google AI Overviews when one shows, and emails you what changed, so you know whether your fix worked. It is worth measuring: these engines reach hundreds of millions of people, and ChatGPT visitors engage about as much as Google search visitors, though Google visitors still buy more.',
+      blocks: [
+        { kind: 'h2', text: 'Why this visibility is now worth measuring' },
+        { kind: 'p', text: 'Shoppers no longer search classic Google alone. These figures come from the companies themselves or from well-known measurement firms:' },
+        {
+          kind: 'ul',
+          items: [
+            'ChatGPT: OpenAI announced on 27 February 2026 that it had 900 million weekly active users.',
+            'Google AI Mode: Google’s CEO said on 22 July 2026 that it had passed 1 billion monthly active users since its global expansion.',
+            'Google AI Overviews: according to Similarweb data published in July 2026, AI Overviews appeared in 43% of searches, up from 15% about a year earlier.',
+            'Perplexity: its CEO said it received 780 million queries in May 2025, growing more than 20% a month. That is the latest official figure we found.',
+          ],
+        },
+        { kind: 'p', text: 'When an engine answers with three or four stores, a store that isn’t named is invisible to that shopper, whatever its rank in classic Google results.' },
+        { kind: 'h2', text: 'What is a ChatGPT visitor worth? What the studies say' },
+        { kind: 'p', text: 'The largest published study so far is by Maximilian Kaiser and Christian Schulze in Marketing Science (April 2026). They analysed Google Analytics data from 973 online stores with about $20 billion in combined revenue, over 12 months from August 2024 to July 2025, comparing more than 50,000 purchases from ChatGPT with 164 million from other channels.' },
+        {
+          kind: 'ul',
+          items: [
+            'Buying: classic Google search visitors were about 13% more likely to buy than ChatGPT visitors, and paid search did better too.',
+            'Against social ads: ChatGPT visitors clearly win; paid social visitors were about 53% less likely to buy.',
+            'Time on site: ChatGPT sessions were shorter, with fewer pages viewed than search sessions, but longer than paid social sessions.',
+            'Trend: ChatGPT’s conversion rate rose over time while average order value fell. Results were stronger for complex products, where shoppers need comparison and explanation.',
+            'Size: ChatGPT brought only about 0.2% of these stores’ sessions, roughly 200 times less than Google organic search, according to Search Engine Land’s write-up of the study.',
+          ],
+        },
+        { kind: 'p', text: 'A second study, by Siege Media across 304 sites from July 2023 to July 2025, found engagement rates very close: 63.4% for ChatGPT visitors against 61.6% for organic search, and 42.6% for paid social.' },
+        { kind: 'note', text: 'The honest takeaway: ChatGPT does not replace Google today. Its visitors are few, their quality is close to search visitors and far above social ad visitors. So start by finding out whether it names you, before you spend anything on it.' },
+        { kind: 'h2', text: 'What we have seen in our own scans' },
+        { kind: 'p', text: 'Our numbers are small, and we share them because they are real:' },
+        {
+          kind: 'ul',
+          items: [
+            'On 17 December 2026 we scanned 16 small Saudi online stores, one general buying question each, in ChatGPT and Google AI Mode. None was named; large stores and well-known marketplaces were named instead.',
+            'The highest technical score we have recorded is 97 out of 100, shared by two sites. One was named in 3 of 4 answers, the other in none. Technical readiness is required, but it is not enough on its own.',
+            'On 21 December 2026 our site got its first visit from ChatGPT, and it was the longest of seven sessions that day: 1 minute 53 seconds.',
+          ],
+        },
+        { kind: 'link', text: 'How the strongest store we scanned got named in 3 of 4 answers', href: '/en/guides/strongest-store-ai-visibility' },
+        { kind: 'h2', text: 'What the free scan gives you' },
+        {
+          kind: 'ul',
+          items: [
+            'Two of your shoppers’ pre-purchase questions, asked to ChatGPT and Google AI Mode from your store’s country and in its language.',
+            'The answer word for word, the stores named instead of you, and the links the engine cited.',
+            'The full technical readiness check: robots.txt and AI bots, product and price structured data, price and availability consistency, llms.txt and more, with the fix for each rule.',
+            'A security check of your domain and certificate.',
+            'No card. Your second scan only asks for your email.',
+          ],
+        },
+        { kind: 'h2', text: 'What paid monitoring adds' },
+        {
+          kind: 'ul',
+          items: [
+            'The same questions every 3 days: your free scan’s questions are fixed, so you compare today’s answer with the previous one for the same question.',
+            'A third engine: Google AI Overviews, alongside ChatGPT and AI Mode, measured when an overview shows for the question.',
+            'An email after every measurement with what changed: which engine started or stopped naming you, which competitor appeared or disappeared, which technical rule was fixed or slipped. If an engine couldn’t be measured that time, the digest says so instead of staying silent.',
+            'Before and after: when you fix a page or add structured data, the next measurement shows whether anything changed.',
+          ],
+        },
+        { kind: 'p', text: 'Price: $1 for the first 14 days, then $39 a month, cancel anytime. Yearly is $390, two months free. One subscription covers one store.' },
+        { kind: 'h2', text: 'Why one scan isn’t enough' },
+        { kind: 'p', text: 'A ChatGPT answer is not a fixed page like search results. The engine searches the web at the moment of the question, so the names and their order can change from one day to the next for the same question. We have seen it in our own measurements: the order of competitors shifted between measurements of the same question taken close together. One scan tells you where you stand today; it can’t tell you whether what you did caused a change.' },
+        { kind: 'h2', text: 'What about Perplexity?' },
+        { kind: 'p', text: 'Perplexity is an answer engine with its own audience, and it reads sites through its PerplexityBot crawler. We don’t measure your visibility there today, in the free scan or in monitoring. What you can do now is make sure robots.txt allows PerplexityBot: an engine doesn’t name a store it cannot read.' },
+        { kind: 'link', text: 'Free robots.txt check: which AI bots can read your store', href: '/en/tools/ai-crawlers' },
+        { kind: 'h2', text: 'When free is enough, and when to subscribe' },
+        {
+          kind: 'ul',
+          items: [
+            'Free is enough if you want to know where you stand today, or you haven’t started fixing anything yet.',
+            'Subscribe when you start fixing and want to know whether it worked, or when you have known competitors and want to see if they move ahead of you in the answers.',
+            'Don’t subscribe if you’re looking for a promise of visibility: nobody can guarantee what ChatGPT or Google writes.',
+          ],
+        },
+        { kind: 'note', text: 'AITCHEK asks ChatGPT and Google AI Mode your shoppers’ questions from your store’s country, shows the answer word for word and who was named instead of you, and checks your store’s technical readiness. The first scan is free.' },
+        { kind: 'link', text: 'How to tell if ChatGPT sends you visitors and reads your site', href: '/en/guides/track-chatgpt-traffic' },
+      ],
+    },
+  },
 ];
 
 export const guideBySlug = (slug: string): Guide | undefined => GUIDES.find((g) => g.slug === slug);
@@ -1852,20 +2055,21 @@ export const guideCta = (guide: Guide, lang: 'ar' | 'en'): string =>
 
 /** أقرباء كل دليل بالموضوع. الاختبار يُلزم كلَّ دليلٍ جديد بثلاثة هنا. */
 export const RELATED: Readonly<Record<string, readonly string[]>> = {
-  'appear-in-chatgpt': ['generative-engine-optimization', 'ai-citations', 'strongest-store-ai-visibility'],
+  'appear-in-chatgpt': ['generative-engine-optimization', 'ai-citations', 'strongest-store-ai-visibility', 'ai-visibility-free-vs-monitoring'],
   'ai-crawlers-search-vs-training': ['track-chatgpt-traffic', 'shopify-ai-visibility', 'salla-ai-visibility'],
   'agentic-commerce': ['chatgpt-business-hub', 'product-page-for-ai', 'shopify-ai-visibility'],
   'shopify-ai-visibility': ['product-page-for-ai', 'agentic-commerce', 'ai-crawlers-search-vs-training'],
   'salla-ai-visibility': ['product-page-for-ai', 'strongest-store-ai-visibility', 'ai-crawlers-search-vs-training'],
   'google-ai-mode-and-ai-overviews': ['generative-engine-optimization', 'ai-citations', 'ai-visibility-tools-compared'],
-  'ai-visibility-tools-compared': ['track-chatgpt-traffic', 'google-ai-mode-and-ai-overviews', 'strongest-store-ai-visibility'],
+  'ai-visibility-tools-compared': ['track-chatgpt-traffic', 'google-ai-mode-and-ai-overviews', 'strongest-store-ai-visibility', 'ai-visibility-free-vs-monitoring'],
   'ai-citations': ['generative-engine-optimization', 'track-chatgpt-traffic', 'google-ai-mode-and-ai-overviews'],
   'generative-engine-optimization': ['ai-citations', 'google-ai-mode-and-ai-overviews', 'ai-visibility-tools-compared'],
   'product-page-for-ai': ['shopify-ai-visibility', 'salla-ai-visibility', 'agentic-commerce'],
   'chatgpt-business-hub': ['agentic-commerce', 'product-page-for-ai', 'ai-visibility-tools-compared'],
   'ai-shopping-agents': ['agentic-commerce', 'chatgpt-business-hub', 'product-page-for-ai'],
-  'strongest-store-ai-visibility': ['product-page-for-ai', 'salla-ai-visibility', 'ai-citations'],
-  'track-chatgpt-traffic': ['ai-crawlers-search-vs-training', 'ai-citations', 'chatgpt-business-hub'],
+  'strongest-store-ai-visibility': ['product-page-for-ai', 'salla-ai-visibility', 'ai-citations', 'ai-visibility-free-vs-monitoring'],
+  'track-chatgpt-traffic': ['ai-crawlers-search-vs-training', 'ai-citations', 'chatgpt-business-hub', 'ai-visibility-free-vs-monitoring'],
+  'ai-visibility-free-vs-monitoring': ['ai-visibility-tools-compared', 'track-chatgpt-traffic', 'strongest-store-ai-visibility'],
 };
 
 /**

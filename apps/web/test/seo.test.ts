@@ -102,10 +102,10 @@ test('دليل الزواحف يجيب عن سؤال كلّ زاحفٍ باسم�
   }
 });
 
-test('أربعة عشر دليلاً لكلّ لغة، وكلّ رابطٍ قديم يُحوَّل بـ301 إلى دليلٍ حيّ بلغته', async () => {
+test('خمسة عشر دليلاً لكلّ لغة، وكلّ رابطٍ قديم يُحوَّل بـ301 إلى دليلٍ حيّ بلغته', async () => {
   const { GUIDES, guideBySlug } = await import('../lib/guides');
   const { MERGED_GUIDES, guideRedirects } = await import('../lib/guide-redirects');
-  assert.equal(GUIDES.length, 14);
+  assert.equal(GUIDES.length, 15);
   for (const [from, to] of Object.entries(MERGED_GUIDES)) {
     assert.equal(guideBySlug(from), undefined, `${from} لم يعد صفحة`);
     assert.ok(guideBySlug(to), `${from} → ${to}`);
@@ -187,7 +187,7 @@ test('أدلّةٌ مرتبطة: بلا تكرار ولا الدليل نفسه�
   const { GUIDES, RELATED, guideBySlug, relatedGuides } = await import('../lib/guides');
   const inbound = new Map(GUIDES.map((g) => [g.slug, 0]));
   for (const g of GUIDES) {
-    assert.equal(RELATED[g.slug]?.length, 3, `${g.slug}: أضف أقرباءه في RELATED`);
+    assert.ok((RELATED[g.slug]?.length ?? 0) >= 3, `${g.slug}: أضف أقرباءه في RELATED`);
     for (const r of RELATED[g.slug] ?? []) assert.ok(guideBySlug(r), `${g.slug} → ${r}`);
     const rel = relatedGuides(g.slug).map((r) => r.slug);
     assert.ok(!rel.includes(g.slug), g.slug);

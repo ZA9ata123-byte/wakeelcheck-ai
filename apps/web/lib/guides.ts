@@ -30,6 +30,8 @@ export interface Guide {
   updated: string;
   /** وجهة زرّ آخر الصفحة: الفحص في الرئيسية (الافتراضي)، أو فاحص الزواحف المجاني. */
   cta?: 'scan' | 'crawler-tool';
+  /** صورة غلاف خاصّة بالدليل (1200×630 في public/)، وإلا صورة الموقع العامّة. */
+  image?: { ar: string; en: string };
   ar: GuideBody;
   en: GuideBody;
   sources: readonly { label: string; url: string }[];
@@ -1654,6 +1656,7 @@ export const GUIDES: readonly Guide[] = [
     slug: 'track-chatgpt-traffic',
     published: '2026-12-22',
     updated: '2026-12-22',
+    image: { ar: '/guides/track-chatgpt-traffic-ar.png', en: '/guides/track-chatgpt-traffic-en.png' },
     sources: [OPENAI_BOTS, OPENAI_PUBLISHERS_FAQ, GOOGLE_GA4_AI_CHANNEL, VERCEL_WA_PRICING, VERCEL_AI_TRAFFIC],
     ar: {
       title: 'كيف تعرف أن ChatGPT يرسل لك زواراً ويقرأ موقعك؟ تجربتنا بالأرقام (2026)',
@@ -1785,6 +1788,9 @@ export const GUIDES: readonly Guide[] = [
 ];
 
 export const guideBySlug = (slug: string): Guide | undefined => GUIDES.find((g) => g.slug === slug);
+
+/** صورة الدليل: غلافه إن كان له غلاف، وإلا صورة الموقع العامّة. */
+export const guideImage = (guide: Guide, lang: 'ar' | 'en'): string => guide.image?.[lang] ?? `/brand/og-${lang}.png`;
 
 export const guidePath = (slug: string, lang: 'ar' | 'en'): string =>
   lang === 'ar' ? `/guides/${slug}` : `/en/guides/${slug}`;

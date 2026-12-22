@@ -6,7 +6,7 @@
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
 import { SITE, breadcrumbJsonLd, guideAuthorJsonLd } from '@/lib/seo';
 import { FOUNDER } from '@/lib/about-copy';
-import { guideCta, guidePath, relatedGuides, type Guide } from '@/lib/guides';
+import { guideCta, guideImage, guidePath, relatedGuides, type Guide } from '@/lib/guides';
 
 type Lang = 'ar' | 'en';
 
@@ -28,7 +28,7 @@ export function articleJsonLd(guide: Guide, lang: Lang) {
     mainEntityOfPage: `${SITE}${guidePath(guide.slug, lang)}`,
     author: guideAuthorJsonLd(lang),
     publisher: { '@type': 'Organization', name: 'AITCHEK', logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.png` } },
-    image: `${SITE}/brand/og-${lang}.png`,
+    image: `${SITE}${guideImage(guide, lang)}`,
     citation: guide.sources.map((s) => s.url),
   };
 }
@@ -66,6 +66,7 @@ export default function GuidePage({ guide, lang }: { guide: Guide; lang: Lang })
             </>
           ) : null}
         </p>
+        {guide.image ? <img className="guide-cover" src={guide.image[lang]} alt={body.title} width={1200} height={630} /> : null}
         <section className="guide-answer" aria-label={t.short}>
           <h2>{t.short}</h2>
           <p>{body.answer}</p>

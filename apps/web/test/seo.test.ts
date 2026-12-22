@@ -181,16 +181,20 @@ test('صفحة المقارنة: أسماء المنافسين في العنوا
   }
 });
 
-test('أدلّةٌ مرتبطة: ثلاثة غير الدليل نفسه، ومن مجموعته أولاً', async () => {
-  const { GUIDES, relatedGuides } = await import('../lib/guides');
+// 22 ديسمبر: القائمة كانت تعيد الأدلة الأولى نفسها في كل صفحة، فبقي أغلب
+// الأدلة بلا رابطٍ من نصّ دليلٍ آخر (التذييل وحده). الآن لكل دليل أقرباؤه.
+test('أدلّةٌ مرتبطة: بلا تكرار ولا الدليل نفسه، وكل دليل تصله ثلاثة أدلة على الأقل', async () => {
+  const { GUIDES, RELATED, guideBySlug, relatedGuides } = await import('../lib/guides');
+  const inbound = new Map(GUIDES.map((g) => [g.slug, 0]));
   for (const g of GUIDES) {
-    const rel = relatedGuides(g.slug);
-    assert.equal(rel.length, 3, g.slug);
-    assert.ok(rel.every((r) => r.slug !== g.slug));
-    assert.equal(new Set(rel.map((r) => r.slug)).size, 3);
+    assert.equal(RELATED[g.slug]?.length, 3, `${g.slug}: أضف أقرباءه في RELATED`);
+    for (const r of RELATED[g.slug] ?? []) assert.ok(guideBySlug(r), `${g.slug} → ${r}`);
+    const rel = relatedGuides(g.slug).map((r) => r.slug);
+    assert.ok(!rel.includes(g.slug), g.slug);
+    assert.equal(new Set(rel).size, rel.length, g.slug);
+    for (const r of rel) inbound.set(r, (inbound.get(r) ?? 0) + 1);
   }
-  const rel = relatedGuides('product-page-for-ai').slice(FEATURED_GUIDES.length);
-  assert.notEqual(rel[0]?.cta, 'crawler-tool', 'بعد المميَّزَين: دليلٌ يقود إلى الفحص يقترح أخواته أولاً');
+  for (const [slug, n] of inbound) assert.ok(n >= 3, `${slug}: ${n} روابط فقط`);
 });
 
 // Search Console (لقطة الرئيس، 21 ديسمبر): appear-in-chatgpt في الترتيب 13،

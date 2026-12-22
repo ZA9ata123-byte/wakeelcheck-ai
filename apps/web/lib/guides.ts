@@ -1805,18 +1805,32 @@ export const guideCta = (guide: Guide, lang: 'ar' | 'en'): string =>
       ? '/'
       : '/en';
 
+/** أقرباء كل دليل بالموضوع. الاختبار يُلزم كلَّ دليلٍ جديد بثلاثة هنا. */
+export const RELATED: Readonly<Record<string, readonly string[]>> = {
+  'appear-in-chatgpt': ['generative-engine-optimization', 'ai-citations', 'strongest-store-ai-visibility'],
+  'ai-crawlers-search-vs-training': ['track-chatgpt-traffic', 'shopify-ai-visibility', 'salla-ai-visibility'],
+  'agentic-commerce': ['chatgpt-business-hub', 'product-page-for-ai', 'shopify-ai-visibility'],
+  'shopify-ai-visibility': ['product-page-for-ai', 'agentic-commerce', 'ai-crawlers-search-vs-training'],
+  'salla-ai-visibility': ['product-page-for-ai', 'strongest-store-ai-visibility', 'ai-crawlers-search-vs-training'],
+  'google-ai-mode-and-ai-overviews': ['generative-engine-optimization', 'ai-citations', 'ai-visibility-tools-compared'],
+  'ai-visibility-tools-compared': ['track-chatgpt-traffic', 'google-ai-mode-and-ai-overviews', 'strongest-store-ai-visibility'],
+  'ai-citations': ['generative-engine-optimization', 'track-chatgpt-traffic', 'google-ai-mode-and-ai-overviews'],
+  'generative-engine-optimization': ['ai-citations', 'google-ai-mode-and-ai-overviews', 'ai-visibility-tools-compared'],
+  'product-page-for-ai': ['shopify-ai-visibility', 'salla-ai-visibility', 'agentic-commerce'],
+  'chatgpt-business-hub': ['agentic-commerce', 'product-page-for-ai', 'ai-visibility-tools-compared'],
+  'ai-shopping-agents': ['agentic-commerce', 'chatgpt-business-hub', 'product-page-for-ai'],
+  'strongest-store-ai-visibility': ['product-page-for-ai', 'salla-ai-visibility', 'ai-citations'],
+  'track-chatgpt-traffic': ['ai-crawlers-search-vs-training', 'ai-citations', 'chatgpt-business-hub'],
+};
+
 /**
- * أدلّةٌ يقترحها الدليل في آخره — من مجموعته أولاً (ما يقود إلى الفاحص معاً)، ثم
- * الباقي بترتيبه. ربطٌ داخلي يوزّع ما يصل إلى صفحةٍ على أخواتها.
+ * أدلّةٌ يقترحها الدليل في آخره: الدليلان الأقرب إلى الصفحة الأولى أوّلاً
+ * (lib/site-links)، ثم أقرباؤه بالموضوع — فلا يبقى دليلٌ بلا روابط تصله.
  */
-export function relatedGuides(slug: string, n = 3): Guide[] {
-  const self = guideBySlug(slug);
-  // الدليلان الأقرب إلى الصفحة الأولى أوّلاً (lib/site-links)، ثم المجموعة.
-  const featured = FEATURED_GUIDES.filter((f) => f !== slug).map(guideBySlug).filter((g): g is Guide => !!g);
-  const others = GUIDES.filter((g) => g.slug !== slug && !featured.includes(g));
-  const same = others.filter((g) => g.cta === self?.cta);
-  const rest = others.filter((g) => g.cta !== self?.cta);
-  return [...featured, ...same, ...rest].slice(0, n);
+export function relatedGuides(slug: string): Guide[] {
+  const slugs = new Set<string>([...FEATURED_GUIDES, ...(RELATED[slug] ?? [])]);
+  slugs.delete(slug);
+  return [...slugs].map(guideBySlug).filter((g): g is Guide => !!g);
 }
 
 /** روابط «ابدأ من هنا» بلغة الصفحة (components/FeaturedGuides). */

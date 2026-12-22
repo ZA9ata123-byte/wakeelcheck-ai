@@ -14,11 +14,11 @@ export type Lang = 'ar' | 'en';
 const MAIL = {
   ar: {
     subject: 'أبلغوني حين تفتح الاشتراكات',
-    body: (d: string | null) => `مرحباً،\n\nأريد متابعة ظهور متجري أسبوعياً${d ? `: ${d}` : ''}.\nأبلغوني حين تفتح الاشتراكات.\n`,
+    body: (d: string | null) => `مرحباً،\n\nأريد متابعة ظهور متجري${d ? `: ${d}` : ''}.\nأبلغوني حين تفتح الاشتراكات.\n`,
   },
   en: {
     subject: 'Notify me when subscriptions open',
-    body: (d: string | null) => `Hi,\n\nI'd like weekly monitoring for my store${d ? `: ${d}` : ''}.\nPlease let me know when subscriptions open.\n`,
+    body: (d: string | null) => `Hi,\n\nI'd like monitoring for my store${d ? `: ${d}` : ''}.\nPlease let me know when subscriptions open.\n`,
   },
 } as const;
 

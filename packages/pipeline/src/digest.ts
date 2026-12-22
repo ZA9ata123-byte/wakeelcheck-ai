@@ -94,8 +94,8 @@ export function weeklyDigest(diff: ScanDiff, domain: string): Digest {
   }
   if (dark.length > 0) {
     lines.push({
-      ar: `لم يُقَس هذا الأسبوع: ${list(dark, 'و')} — عطلٌ عندنا لا غيابٌ عندك.`,
-      en: `Not measured this week: ${listEn(dark)} — an outage on our side, not an absence on yours.`,
+      ar: `لم يُقَس هذه المرّة: ${list(dark, 'و')} — عطلٌ عندنا لا غيابٌ عندك.`,
+      en: `Not measured this time: ${listEn(dark)} — an outage on our side, not an absence on yours.`,
     });
   }
 
@@ -108,24 +108,24 @@ export function weeklyDigest(diff: ScanDiff, domain: string): Digest {
   const headline: Bilingual =
     tone === 'alert'
       ? lost.length > 0
-        ? { ar: `${domain} اختفى من ${list(lost, 'و')} هذا الأسبوع`, en: `${domain} dropped out of ${listEn(lost)} this week` }
+        ? { ar: `${domain} اختفى من ${list(lost, 'و')} في آخر قياس`, en: `${domain} dropped out of ${listEn(lost)} in the latest measurement` }
         : { ar: `تغيّرٌ يستحقّ نظرك في ${domain}`, en: `A change at ${domain} worth your attention` }
       : tone === 'good'
-        ? { ar: `أخبارٌ طيّبة عن ${domain} هذا الأسبوع`, en: `Good news for ${domain} this week` }
+        ? { ar: `أخبارٌ طيّبة عن ${domain}`, en: `Good news for ${domain}` }
         : tone === 'quiet'
-          ? { ar: `لا تغيّر في ${domain} هذا الأسبوع`, en: `No change at ${domain} this week` }
-          : { ar: `لم نستطع مقارنة ${domain} هذا الأسبوع`, en: `We could not compare ${domain} this week` };
+          ? { ar: `لا تغيّر في ${domain} منذ القياس السابق`, en: `No change at ${domain} since the last measurement` }
+          : { ar: `لم نستطع مقارنة ${domain} هذه المرّة`, en: `We could not compare ${domain} this time` };
 
   const engines = diff.comparableEngines.length;
   const basis: Bilingual =
     diff.comparedQuestions === 0
       ? {
-          ar: 'لم يُسأل سؤالٌ مشترك في الأسبوعين، فلم يُقارَن ظهورك. جاهزية الموقع وحدها قورنت.',
-          en: 'No question was asked in both weeks, so your visibility was not compared. Only site readiness was.',
+          ar: 'لم يُسأل سؤالٌ مشترك في القياسين، فلم يُقارَن ظهورك. جاهزية الموقع وحدها قورنت.',
+          en: 'No question was asked in both measurements, so your visibility was not compared. Only site readiness was.',
         }
       : {
-          ar: `قارنّا ${countAr(diff.comparedQuestions, QUESTIONS_AR)} على ${countAr(engines, ENGINES_AR)} — السؤال نفسه في الأسبوعين.`,
-          en: `We compared ${diff.comparedQuestions} question${diff.comparedQuestions === 1 ? '' : 's'} across ${engines} engine${engines === 1 ? '' : 's'} — the same question both weeks.`,
+          ar: `قارنّا ${countAr(diff.comparedQuestions, QUESTIONS_AR)} على ${countAr(engines, ENGINES_AR)} — السؤال نفسه في القياسين.`,
+          en: `We compared ${diff.comparedQuestions} question${diff.comparedQuestions === 1 ? '' : 's'} across ${engines} engine${engines === 1 ? '' : 's'} — the same question both times.`,
         };
 
   return { tone, headline, lines, basis };
@@ -145,8 +145,8 @@ export function baselineDigest(domain: string, questions: number): Digest {
     },
     lines: [],
     basis: {
-      ar: `هذا أوّل قياس. نعيد ${countAr(questions, QUESTIONS_AR)} نفسها كلّ أسبوع، ونخبرك بما تغيّر.`,
-      en: `This is the first measurement. We will ask the same ${questions} question${questions === 1 ? '' : 's'} every week and tell you what changed.`,
+      ar: `هذا أوّل قياس. نعيد ${countAr(questions, QUESTIONS_AR)} نفسها كلّ 3 أيام، ونخبرك بما تغيّر.`,
+      en: `This is the first measurement. We will ask the same ${questions} question${questions === 1 ? '' : 's'} every 3 days and tell you what changed.`,
     },
   };
 }

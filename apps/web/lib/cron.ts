@@ -13,14 +13,31 @@ import { timingSafeEqual } from 'node:crypto';
 import { isWakeelError, type Digest } from '@wakeelcheck/core';
 import { ArchiveUnavailableError, type Monitor, type MonitorRegistry } from '@wakeelcheck/db';
 import { normalizeUrl } from '@wakeelcheck/fetcher';
+import { PLATFORM_LIMIT_MS } from './launch';
 import type { MonitorOutcome } from './monitor';
 import type { NotifyResult } from './notify';
 
-/** أسبوع: ما تَعِد به المتابعة. */
-// 20 ديسمبر 2026، بقرار الرئيس: كلّ 3 أيام بدل أسبوع — الإجابات تتغيّر أسرع، والمشترك
-// يرى أثر إصلاحه أبكر. السعة: متجرٌ واحد في كلّ استدعاء، والجدولة يومية، فثلاثة
-// متاجر متابَعة على الأكثر قبل أن يتأخّر أحدها. أكثر من ذلك يلزمه جدولةٌ أكثر.
+// 20 ديسمبر 2026، بقرار الرئيس: كلّ 3 أيام بدل أسبوع — الإجابات تتغيّر أسرع،
+// والمشترك يرى أثر إصلاحه أبكر.
 export const MONITOR_INTERVAL_DAYS = 3;
+
+/**
+ * عمر القياس الذي يجعله مستحقّاً. أقلّ من المدّة بنصف يوم: الجدولة يومية وتبدأ
+ * في أيّ دقيقةٍ من ساعتها، فقياسٌ سابق بدأ متأخّراً دقائق كان ينزلق يوماً كاملاً.
+ */
+export const MONITOR_DUE_DAYS = MONITOR_INTERVAL_DAYS - 0.5;
+
+/** سقف التشغيل — يطابق `maxDuration` في المسار، وهو أقصى ما يسمح به Hobby. */
+export const CRON_LIMIT_MS = 300_000;
+
+/** القياس الواحد يسعه `PLATFORM_LIMIT_MS`، فلا يبدأ جديدٌ إن لم يبقَ له مثله. */
+export const START_WINDOW_MS = CRON_LIMIT_MS - PLATFORM_LIMIT_MS;
+
+/** قياساتٌ في الطريق معاً. ثلاثة: ما بعدها يقترب من حدود المزوّدين. */
+export const MONITOR_CONCURRENCY = 3;
+
+/** أكثر ما يُقرأ من السجلّ في تشغيل — فوق ما يسعه الوقت، ليُعلَن ما بقي. */
+const DUE_LIMIT = 100;
 
 export function authorized(req: Request, secret: string): boolean {
   const given = Buffer.from(req.headers.get('authorization') ?? '');
@@ -40,11 +57,41 @@ export interface CronDeps {
   now(): Date;
 }
 
+interface CronRun {
+  domain: string;
+  status: MonitorOutcome['status'];
+  report: string;
+  tone?: Digest['tone'];
+  mail?: NotifyResult | { error: string };
+}
+
+/** قياسٌ ونشرته. لا يرمي: عطلُ متجرٍ لا يوقف من بعده. */
+async function measure(monitor: Monitor, deps: CronDeps): Promise<CronRun> {
+  let outcome: MonitorOutcome;
+  try {
+    outcome = await deps.runOne(monitor);
+  } catch {
+    return { domain: monitor.domain, status: 'failed', report: '' };
+  }
+  const run: CronRun = { domain: outcome.domain, status: outcome.status, report: outcome.reportId };
+  if (outcome.status !== 'measured') return run;
+
+  run.tone = outcome.digest.tone;
+  // الرسالة بعد الحفظ، وفشلها لا يُفشل القياس: التقرير قائم برابطه.
+  if (deps.notify !== undefined) {
+    run.mail = await deps.notify(outcome).catch((err: unknown) => ({
+      error: err instanceof Error ? err.name : 'notify failed',
+    }));
+  }
+  return run;
+}
+
 /**
- * متجرٌ واحد في كلّ استدعاء — الأقدم استحقاقاً.
+ * كلّ المتاجر المستحقّة، الأقدم أولاً، `MONITOR_CONCURRENCY` معاً.
  *
- * القياس الواحد عشرات الثواني، ومهلة الدالة ستّون. واحدٌ يدخلها بهامش؛
- * اثنان لا. فالسعة تُضبط بتكرار الجدولة لا بحشو الاستدعاء.
+ * ما لا يسعه الوقت لا يبدأ ولا يضيع: يبقى مستحقّاً ويُعلَن في `left`، وتأخذه
+ * الجدولة الاحتياطية بعد ثلاث ساعات (`vercel.json`). في أسوأ حال (كلّ قياسٍ بأقصى
+ * مهلته) ستّة متاجر في التشغيل، واثنا عشر في اليوم.
  */
 export async function handleMonitorCron(req: Request, deps: CronDeps): Promise<Response> {
   if (deps.secret === undefined || deps.secret === '') {
@@ -59,7 +106,7 @@ export async function handleMonitorCron(req: Request, deps: CronDeps): Promise<R
 
   let due: Monitor[];
   try {
-    due = await deps.registry.due(deps.now(), MONITOR_INTERVAL_DAYS, 1);
+    due = await deps.registry.due(deps.now(), MONITOR_DUE_DAYS, DUE_LIMIT);
   } catch (err) {
     if (err instanceof ArchiveUnavailableError) {
       return Response.json({ error: 'monitoring_unavailable' }, { status: 503 });
@@ -67,28 +114,22 @@ export async function handleMonitorCron(req: Request, deps: CronDeps): Promise<R
     throw err;
   }
 
-  const [next] = due;
-  if (next === undefined) return Response.json({ ran: null });
+  const startedAt = deps.now().getTime();
+  const ran: CronRun[] = [];
+  let next = 0;
 
-  const outcome = await deps.runOne(next);
-  if (outcome.status !== 'measured') {
-    return Response.json({ ran: outcome.domain, status: outcome.status, report: outcome.reportId });
-  }
+  const worker = async (): Promise<void> => {
+    while (deps.now().getTime() - startedAt < START_WINDOW_MS) {
+      const at = next;
+      const monitor = due[at];
+      if (monitor === undefined) return;
+      next += 1;
+      ran[at] = await measure(monitor, deps);
+    }
+  };
+  await Promise.all(Array.from({ length: MONITOR_CONCURRENCY }, worker));
 
-  // الرسالة بعد الحفظ، وفشلها لا يُفشل القياس: التقرير قائم برابطه.
-  let mail: NotifyResult | { error: string } | null = null;
-  if (deps.notify !== undefined) {
-    mail = await deps.notify(outcome).catch((err: unknown) => ({
-      error: err instanceof Error ? err.name : 'notify failed',
-    }));
-  }
-  return Response.json({
-    ran: outcome.domain,
-    status: outcome.status,
-    report: outcome.reportId,
-    tone: outcome.digest.tone,
-    ...(mail === null ? {} : { mail }),
-  });
+  return Response.json({ ran, left: due.length - ran.length });
 }
 
 // ── التسجيل ──────────────────────────────────────────────────

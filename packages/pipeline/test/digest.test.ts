@@ -79,7 +79,7 @@ test('الاختفاء ينبّه، وعنوانه يسمّي المحرّك', (
   );
 
   assert.equal(d.tone, 'alert');
-  assert.equal(d.headline.ar, 'noura.sa اختفى من ChatGPT هذا الأسبوع');
+  assert.equal(d.headline.ar, 'noura.sa اختفى من ChatGPT في آخر قياس');
   assert.equal(d.lines[0]?.ar, 'اختفيتَ من إجابات ChatGPT.');
 });
 
@@ -147,7 +147,7 @@ test('قورن ولم يتغيّر شيء: هدوء', () => {
 
   assert.equal(d.tone, 'quiet');
   assert.deepEqual(d.lines, []);
-  assert.equal(d.basis.ar, 'قارنّا سؤالاً واحداً على محرّكٍ واحد — السؤال نفسه في الأسبوعين.');
+  assert.equal(d.basis.ar, 'قارنّا سؤالاً واحداً على محرّكٍ واحد — السؤال نفسه في القياسين.');
 });
 
 test('لم يُقارَن شيء: لا يُدّعى هدوء', () => {
@@ -158,7 +158,7 @@ test('لم يُقارَن شيء: لا يُدّعى هدوء', () => {
   );
 
   assert.equal(d.tone, 'incomparable');
-  assert.equal(d.headline.ar, 'لم نستطع مقارنة noura.sa هذا الأسبوع');
+  assert.equal(d.headline.ar, 'لم نستطع مقارنة noura.sa هذه المرّة');
   assert.ok(d.basis.ar.includes('لم يُقارَن ظهورك'));
 });
 
@@ -183,7 +183,7 @@ test('ما لم يُقَس هذا الأسبوع يُذكر — ولا يُقر�
 
   assert.notEqual(d.tone, 'alert', 'عطلُنا ليس خبراً سيّئاً عنه');
   assert.ok(
-    d.lines.some((l) => l.ar === 'لم يُقَس هذا الأسبوع: Perplexity — عطلٌ عندنا لا غيابٌ عندك.'),
+    d.lines.some((l) => l.ar === 'لم يُقَس هذه المرّة: Perplexity — عطلٌ عندنا لا غيابٌ عندك.'),
     d.lines.map((l) => l.ar).join(' | ')
   );
 });
@@ -242,6 +242,6 @@ test('أوّل قياس: لا يدّعي تغيّراً ولا استقرارا�
   assert.equal(d.tone, 'baseline');
   assert.deepEqual(d.lines, [], 'لا ماضيَ يُقال عنه شيء');
   assert.equal(d.headline.ar, 'بدأنا متابعة noura.sa');
-  assert.equal(d.basis.ar, 'هذا أوّل قياس. نعيد 3 أسئلة نفسها كلّ أسبوع، ونخبرك بما تغيّر.');
+  assert.equal(d.basis.ar, 'هذا أوّل قياس. نعيد 3 أسئلة نفسها كلّ 3 أيام، ونخبرك بما تغيّر.');
   assert.ok(!/لا تغيّر|اختفى/.test(d.headline.ar + d.basis.ar));
 });

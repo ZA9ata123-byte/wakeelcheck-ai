@@ -40,7 +40,7 @@ export const SOCIAL: readonly { name: string; url: string }[] = [
 export type SitePage = { ar: string; en: string | null; priority: number; updated: string };
 
 export const PAGES: readonly SitePage[] = [
-  { ar: '/', en: '/en', priority: 1, updated: '2026-12-21' },
+  { ar: '/', en: '/en', priority: 1, updated: '2026-12-22' },
   ...LANDINGS.map((l) => ({ ar: l.path, en: null, priority: 0.9, updated: l.updated })),
   // صفحة خطة الإصلاح (20 ديسمبر 2026) — بالعربية وحدها.
   { ar: '/fix', en: null, priority: 0.8, updated: '2026-12-20' },
@@ -169,7 +169,7 @@ export function jsonLd(lang: Lang) {
           { '@type': 'Offer', name: lang === 'ar' ? 'الفحص المجاني' : 'Free scan', price: '0', priceCurrency: 'USD' },
           {
             '@type': 'Offer',
-            name: lang === 'ar' ? 'المتابعة الأسبوعية' : 'Weekly monitoring',
+            name: lang === 'ar' ? 'المتابعة كلّ 3 أيام' : 'Monitoring every 3 days',
             price: '39',
             priceCurrency: 'USD',
             priceSpecification: {

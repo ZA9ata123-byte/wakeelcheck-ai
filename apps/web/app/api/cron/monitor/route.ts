@@ -1,8 +1,8 @@
 import { handleMonitorCron } from '@/lib/cron';
 import { monitorOnce, monitors, notifyMeasured } from '@/lib/scans';
 
-/** قياسٌ واحد يدخل الدقيقة بهامش — انظر `lib/launch.ts`. */
-export const maxDuration = 120;
+/** كلّ المستحقّين في تشغيلٍ واحد — يطابق `CRON_LIMIT_MS` في `lib/cron.ts`. */
+export const maxDuration = 300;
 
 /**
  * يستدعيه Vercel Cron (`vercel.json`) ويرسل `CRON_SECRET` من تلقاء نفسه.

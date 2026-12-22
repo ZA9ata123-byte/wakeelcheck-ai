@@ -26,10 +26,10 @@ export const legalNav = {
   en: { terms: 'Terms', privacy: 'Privacy', refund: 'Refunds', manage: 'Manage or cancel subscription', contact: 'Contact', back: 'Back to home' },
 } as const;
 
-const AR_UPDATED = 'آخر تحديث: 9 ديسمبر 2026';
-const AR_PRIVACY_UPDATED = 'آخر تحديث: 18 ديسمبر 2026';
-const EN_UPDATED = 'Last updated: December 9, 2026';
-const EN_PRIVACY_UPDATED = 'Last updated: December 18, 2026';
+const AR_UPDATED = 'آخر تحديث: 22 ديسمبر 2026';
+const AR_PRIVACY_UPDATED = 'آخر تحديث: 22 ديسمبر 2026';
+const EN_UPDATED = 'Last updated: December 22, 2026';
+const EN_PRIVACY_UPDATED = 'Last updated: December 22, 2026';
 
 export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
   ar: {
@@ -61,7 +61,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
         {
           h: 'الاشتراك والدفع',
           p: [
-            'الاشتراك في المتابعة الأسبوعية بـ39 دولاراً شهرياً أو 390 دولاراً سنوياً. وتبدأ بتجربة 14 يوماً بدولار واحد للشهري و10 دولارات للسنوي. تتولّى مزوّدة الدفع عملية الدفع بصفتها البائع المسجّل (Merchant of Record)، وتحتسب الضرائب المستحقّة وتصدر الإيصالات. يظهر اسمها في صفحة الدفع وفي الإيصال.',
+            'الاشتراك في المتابعة (قياسٌ كلّ 3 أيام) بـ39 دولاراً شهرياً أو 390 دولاراً سنوياً. وتبدأ بتجربة 14 يوماً بدولار واحد للشهري و10 دولارات للسنوي. تتولّى مزوّدة الدفع عملية الدفع بصفتها البائع المسجّل (Merchant of Record)، وتحتسب الضرائب المستحقّة وتصدر الإيصالات. يظهر اسمها في صفحة الدفع وفي الإيصال.',
             'يتجدّد الاشتراك تلقائياً في نهاية كلّ فترة (شهر أو سنة)، ويمكنك إلغاؤه في أيّ وقت من رابط إدارة الاشتراك في إيصال الدفع؛ وتبقى الخدمة متاحةً حتى نهاية الفترة المدفوعة.',
           ],
         },
@@ -94,7 +94,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
             'نطاق المتجر الذي تفحصه، وما نقرؤه من صفحاته العامة، ونتيجة الفحص: الأسئلة، وإجابات المحرّكات، والقواعد التقنية.',
             'عنوان IP الخاص بك لا يُحفظ كما هو: نحفظ بصمةً مشفّرةً منه (SHA-256 مع مِلح سرّي) لتطبيق حدّ الفحوصات المجانية فقط.',
             'إن طلبت التقرير بالبريد، أو عند فحصك الثاني: بريدك الإلكتروني، مع نطاق المتجر الذي فحصته ولغة الصفحة، لنرسل إليك التقرير ونتواصل معك بخصوص متجرك فقط. لا نشاركه مع أحد، ولا نستعمله للإعلانات. ولحذفه راسلنا.',
-            'عند الاشتراك: بريدك الإلكتروني ولغة الاشتراك، كما ترسلها مزوّدة الدفع، لنرسل إليك النشرة الأسبوعية. لا نحفظ اسماً ولا عنواناً ولا بيانات بطاقة — بيانات الدفع كلّها عند مزوّدة الدفع.',
+            'عند الاشتراك: بريدك الإلكتروني ولغة الاشتراك، كما ترسلها مزوّدة الدفع، لنرسل إليك نشرة المتابعة. لا نحفظ اسماً ولا عنواناً ولا بيانات بطاقة — بيانات الدفع كلّها عند مزوّدة الدفع.',
             'عند شراء خدمة (خطة الإصلاح أو المتابعة): ما تكتبه في استمارة البدء — اسمك وبريدك وهاتفك إن كتبته، ورابط متجرك ومنصّته، وما تخبرنا به عن نشاطك — لننفّذ الخدمة ونتواصل معك. لا نطلب كلمة سرّ متجرك أبداً: نعمل بصفة موظّف تضيفه أنت وتحذفه متى شئت.',
           ],
         },
@@ -108,7 +108,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
         {
           h: 'من يعالجها معنا',
           p: [
-            'OpenAI (أسئلة ChatGPT)، وDataForSEO (إجابات Google)، وVercel (الاستضافة والإحصاءات)، وGoogle Analytics (الإحصاءات)، وUpstash (الذاكرة المؤقتة)، وNeon (قاعدة البيانات)، وCloudflare Turnstile (التحقّق من أنك لست برنامجاً)، وResend (إرسال البريد)، ومزوّدة الدفع: Lemon Squeezy أو Creem (الدفع).',
+            'OpenAI (أسئلة ChatGPT)، وSerpApi وDataForSEO (إجابات Google)، وVercel (الاستضافة والإحصاءات)، وGoogle Analytics (الإحصاءات)، وUpstash (الذاكرة المؤقتة)، وNeon (قاعدة البيانات)، وCloudflare Turnstile (التحقّق من أنك لست برنامجاً)، وResend (إرسال البريد)، ومزوّدة الدفع: Lemon Squeezy أو Creem (الدفع).',
             'نرسل إلى محرّكات الذكاء الاصطناعي أسئلةً عن متجرك وفئته وبلده، لا بياناتك الشخصية.',
           ],
         },
@@ -182,7 +182,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
         {
           h: 'Subscription and payment',
           p: [
-            'Weekly monitoring costs $39 per month or $390 per year. It starts with a 14-day trial for $1 (monthly) or $10 (yearly). Payments are handled by our payment provider as Merchant of Record, which calculates applicable taxes and issues receipts. Its name appears on the checkout page and on your receipt.',
+            'Monitoring (one measurement every 3 days) costs $39 per month or $390 per year. It starts with a 14-day trial for $1 (monthly) or $10 (yearly). Payments are handled by our payment provider as Merchant of Record, which calculates applicable taxes and issues receipts. Its name appears on the checkout page and on your receipt.',
             'The subscription renews at the end of each period (month or year). You can cancel at any time from the subscription management link in your payment receipt; the service stays active until the end of the paid period.',
           ],
         },
@@ -215,7 +215,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
             'The store domain you scan, what we read from its public pages, and the scan result: questions, engine answers, and technical checks.',
             'Your IP address is not stored as is: we keep a one-way hash of it (SHA-256 with a secret salt), only to apply the free scan limit.',
             'If you ask for the report by email, or on your second scan: your email, with the store domain you scanned and the page language, so we can send you the report and contact you about your store only. We never share it or use it for ads. Email us to delete it.',
-            'When you subscribe: your email and subscription language, as sent by our payment provider, so we can send you the weekly digest. We store no name, address or card details — all payment data stays with our payment provider.',
+            'When you subscribe: your email and subscription language, as sent by our payment provider, so we can send you the monitoring digest. We store no name, address or card details — all payment data stays with our payment provider.',
             'When you buy a service (Fix Plan or Monthly Care): what you write in the start form — your name, email, phone if given, your store URL and platform, and what you tell us about your business — so we can deliver it and reach you. We never ask for your store password: we work as a staff member you add and remove.',
           ],
         },
@@ -229,7 +229,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
         {
           h: 'Who processes it with us',
           p: [
-            'OpenAI (ChatGPT questions), DataForSEO (Google answers), Vercel (hosting and analytics), Google Analytics (analytics), Upstash (cache), Neon (database), Cloudflare Turnstile (bot check), Resend (email delivery), and our payment provider, Lemon Squeezy or Creem (payments).',
+            'OpenAI (ChatGPT questions), SerpApi and DataForSEO (Google answers), Vercel (hosting and analytics), Google Analytics (analytics), Upstash (cache), Neon (database), Cloudflare Turnstile (bot check), Resend (email delivery), and our payment provider, Lemon Squeezy or Creem (payments).',
             'We send AI engines questions about your store, its category and its country — not your personal data.',
           ],
         },

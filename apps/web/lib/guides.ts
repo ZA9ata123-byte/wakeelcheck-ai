@@ -144,14 +144,6 @@ const VERCEL_AI_TRAFFIC = {
   label: 'Vercel Changelog — AI traffic insights now available in Vercel Observability (Oct 28, 2026)',
   url: 'https://vercel.com/changelog/ai-traffic-insights-now-available-in-vercel-observability',
 };
-const MKSC_CHATGPT_REFERRALS = {
-  label: 'Kaiser & Schulze, Marketing Science (2026) — ChatGPT Referrals to E-Commerce Websites (973 stores)',
-  url: 'https://pubsonline.informs.org/doi/10.1287/mksc.2025.0489',
-};
-const SEL_SIEGE_ENGAGEMENT = {
-  label: 'Search Engine Land — ChatGPT traffic rivals organic search engagement (Siege Media data)',
-  url: 'https://searchengineland.com/chatgpt-traffic-rivals-organic-search-engagement-data-461905',
-};
 const CLARITY_AI_TRAFFIC = {
   label: 'Microsoft Clarity Blog — AI traffic converts at 3x the rate of other channels (Nov 2025)',
   url: 'https://clarity.microsoft.com/blog/ai-traffic-converts-at-3x-the-rate-of-other-channels/',
@@ -897,7 +889,7 @@ export const GUIDES: readonly Guide[] = [
             'Otterly.AI — Lite 29$ شهرياً (15 سؤالاً)، وStandard 189$ (100 سؤال)، وPremium أعلى منه. Google AI Mode وGemini إضافةٌ مدفوعة.',
             'Peec AI — Starter 95$ شهرياً (50 سؤالاً)، وPro 245$ (150)، وAdvanced 495$ (350). ثلاثة محرّكات في الخطط العادية، وPerplexity إضافة.',
             'Profound — حذفت خطّتيها الذاتيتين (99$ و399$) في سبتمبر 2026 حسب تقارير منشورة؛ والأسعار الآن بعرضٍ من فريق المبيعات.',
-            'AITCHEK — فحصٌ أوّل مجاني بلا تسجيل. والمتابعة 39$ شهرياً أو 390$ سنوياً: متجرٌ واحد، 3 أسئلة على 4 محرّكات كلّ أسبوع، ونشرة بالبريد.',
+            'AITCHEK — فحصٌ أوّل مجاني بلا تسجيل. والمتابعة 39$ شهرياً أو 390$ سنوياً: متجرٌ واحد، سؤالا فحصك على 3 محرّكات كلّ 3 أيام، ونشرة بالبريد.',
           ],
         },
         { kind: 'note', text: 'الأسعار تتغيّر: راجع صفحة كلّ أداة قبل الشراء. الروابط في المصادر أسفل الصفحة.' },
@@ -905,7 +897,7 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'ul',
           items: [
-            'إن كنت تتابع عشرات أو مئات الأسئلة: نحن نتابع 3 أسئلة لكلّ متجر — أقلّ بكثير من Peec وOtterly.',
+            'إن كنت تتابع عشرات أو مئات الأسئلة: نحن نتابع سؤالين لكلّ متجر — أقلّ بكثير من Peec وOtterly.',
             'إن كنت وكالةً تدير عملاء كثيرين: لا نقدّم لوحات وكالات ولا واجهة برمجة بعد.',
             'إن كنت شركة كبيرة تريد تقارير مخصّصة وفريق دعم: هذا ما تبيعه Profound.',
           ],
@@ -940,7 +932,7 @@ export const GUIDES: readonly Guide[] = [
             'Otterly.AI — Lite $29/month (15 prompts), Standard $189 (100 prompts), Premium above that. Google AI Mode and Gemini are paid add-ons.',
             'Peec AI — Starter $95/month (50 prompts), Pro $245 (150), Advanced $495 (350). Three engines on standard plans; Perplexity is an add-on.',
             'Profound — removed its self-serve plans ($99 and $399) in September 2026 according to published reports; pricing is now by quote from sales.',
-            'AITCHEK — free first scan with no signup. Monitoring is $39/month or $390/year: one store, 3 questions across 4 engines every week, and an email digest.',
+            'AITCHEK — free first scan with no signup. Monitoring is $39/month or $390/year: one store, your scan’s 2 questions across 3 engines every 3 days, and an email digest.',
           ],
         },
         { kind: 'note', text: 'Prices change: check each tool’s page before buying. Links are in the sources at the bottom of this page.' },
@@ -948,7 +940,7 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'ul',
           items: [
-            'If you track dozens or hundreds of prompts: we track 3 questions per store — far fewer than Peec or Otterly.',
+            'If you track dozens or hundreds of prompts: we track 2 questions per store — far fewer than Peec or Otterly.',
             'If you are an agency running many clients: we do not offer agency dashboards or an API yet.',
             'If you are a large company that wants custom reporting and a support team: that is what Profound sells.',
           ],
@@ -1138,7 +1130,7 @@ export const GUIDES: readonly Guide[] = [
         },
         {
           kind: 'note',
-          text: 'وكيل تشيك مبني على هالسبعة: يسأل ChatGPT وGoogle AI Mode أسئلة عميلك من بلده وبلغته، ويعرض الجواب حرفياً ومين انذكر بدالك، والمصادر، والسبب التقني والحل، ويتابع كل أسبوع، ويقول لك وش اللي ما يقيسه. أول فحص مجاني.',
+          text: 'وكيل تشيك مبني على هالسبعة: يسأل ChatGPT وGoogle AI Mode أسئلة عميلك من بلده وبلغته، ويعرض الجواب حرفياً ومين انذكر بدالك، والمصادر، والسبب التقني والحل، ويتابع كل 3 أيام، ويقول لك وش اللي ما يقيسه. أول فحص مجاني.',
         },
       ],
     },
@@ -1225,7 +1217,7 @@ export const GUIDES: readonly Guide[] = [
         },
         {
           kind: 'note',
-          text: 'We built AITCHEK around those seven questions: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer verbatim and who was named instead of you, the sources, the technical cause and the fix, tracks it weekly, and says what it does not measure. The first scan is free.',
+          text: 'We built AITCHEK around those seven questions: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer verbatim and who was named instead of you, the sources, the technical cause and the fix, tracks it every 3 days, and says what it does not measure. The first scan is free.',
         },
       ],
     },
@@ -1703,8 +1695,8 @@ export const GUIDES: readonly Guide[] = [
       GOOGLE_GA4_AI_CHANNEL,
       VERCEL_WA_PRICING,
       VERCEL_AI_TRAFFIC,
-      MKSC_CHATGPT_REFERRALS,
-      SEL_SIEGE_ENGAGEMENT,
+      KAISER_SCHULZE,
+      SIEGE_ENGAGEMENT,
       CLARITY_AI_TRAFFIC,
     ],
     ar: {
@@ -1731,8 +1723,8 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'ul',
           items: [
-            'دراسة في مجلة Marketing Science (أبريل 2026) على 973 متجراً إلكترونياً، بين فبراير وأغسطس 2025: زوار ChatGPT أقل قليلاً من زوار بحث Google المجاني في مدة الجلسة وفي الشراء، فاحتمال الشراء من زائر Google أعلى بنحو 13%. وهم أفضل بكثير من زوار إعلانات السوشيال ميديا، الذين كان احتمال شرائهم أقل بنحو 53%. وتحسّن شراء زوار ChatGPT خلال الأشهر الاثني عشر التي درسها الباحثان، لكن الإيراد من كل زيارة بقي أقل من أغلب القنوات.',
-            'بيانات Siege Media من 304 مواقع، من يناير 2024 إلى يوليو 2025، نشرها موقع Search Engine Land: نسبة الجلسات المتفاعلة 63.4% لزوار ChatGPT مقابل 61.6% لزوار بحث Google المجاني. فارق صغير، لكنه يضع ChatGPT في مستوى Google لا تحته.',
+            'دراسة في مجلة Marketing Science (أبريل 2026) على 973 متجراً إلكترونياً، بين أغسطس 2024 ويوليو 2025: زوار ChatGPT أقل قليلاً من زوار بحث Google المجاني في مدة الجلسة وفي الشراء، فاحتمال الشراء من زائر Google أعلى بنحو 13%. وهم أفضل بكثير من زوار إعلانات السوشيال ميديا، الذين كان احتمال شرائهم أقل بنحو 53%. وتحسّن شراء زوار ChatGPT خلال الأشهر الاثني عشر التي درسها الباحثان، لكن الإيراد من كل زيارة بقي أقل من أغلب القنوات.',
+            'بيانات Siege Media من 304 مواقع، من يوليو 2023 إلى يوليو 2025: نسبة الجلسات المتفاعلة 63.4% لزوار ChatGPT مقابل 61.6% لزوار بحث Google المجاني. فارق صغير، لكنه يضع ChatGPT في مستوى Google لا تحته.',
             'Microsoft Clarity (نوفمبر 2025) على أكثر من 1200 موقع إخباري: زوار المساعدات اشتركوا بنسبة أعلى من زوار البحث، وزوار Perplexity بنحو سبعة أضعاف. لكنها مواقع أخبار لا متاجر، وبيانات شهر واحد، وMicrosoft تملك Copilot الذي جاء في المقدّمة.',
           ],
         },
@@ -1806,8 +1798,8 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'ul',
           items: [
-            'A study in Marketing Science (April 2026) of 973 e-commerce sites, February to August 2025: ChatGPT visitors were slightly behind Google organic search on session time and purchases, with Google visitors about 13% more likely to buy. They were far ahead of paid social visitors, who were about 53% less likely to buy. ChatGPT visitors’ purchase rate improved over the twelve months the authors studied, but revenue per visit stayed below most channels.',
-            'Siege Media data from 304 sites, January 2024 to July 2025, reported by Search Engine Land: an engagement rate of 63.4% for ChatGPT visitors against 61.6% for Google organic search. A small gap, but it puts ChatGPT level with Google, not below it.',
+            'A study in Marketing Science (April 2026) of 973 e-commerce sites, August 2024 to July 2025: ChatGPT visitors were slightly behind Google organic search on session time and purchases, with Google visitors about 13% more likely to buy. They were far ahead of paid social visitors, who were about 53% less likely to buy. ChatGPT visitors’ purchase rate improved over the twelve months the authors studied, but revenue per visit stayed below most channels.',
+            'Siege Media data from 304 sites, July 2023 to July 2025: an engagement rate of 63.4% for ChatGPT visitors against 61.6% for Google organic search. A small gap, but it puts ChatGPT level with Google, not below it.',
             'Microsoft Clarity (November 2025), on more than 1,200 news sites: visitors from AI assistants subscribed at a higher rate than search visitors, and Perplexity visitors at about seven times the rate. But these are news sites, not stores, the data covers one month, and Microsoft owns Copilot, which came out on top.',
           ],
         },

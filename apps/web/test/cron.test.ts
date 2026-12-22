@@ -3,7 +3,16 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ArchiveUnavailableError, type Monitor, type MonitorRegistry } from '@wakeelcheck/db';
-import { MONITOR_INTERVAL_DAYS, handleEnroll, handleMonitorCron, type CronDeps } from '../lib/cron';
+import {
+  CRON_LIMIT_MS,
+  MONITOR_CONCURRENCY,
+  MONITOR_DUE_DAYS,
+  MONITOR_INTERVAL_DAYS,
+  START_WINDOW_MS,
+  handleEnroll,
+  handleMonitorCron,
+  type CronDeps,
+} from '../lib/cron';
 import { PLATFORM_LIMIT_MS } from '../lib/launch';
 import type { MonitorOutcome } from '../lib/monitor';
 import { NOW } from './fixture';
@@ -117,36 +126,90 @@ test('قاعدةٌ ساقطة: 503، ورسالةٌ بلا نصّ الاتصال
 
 // ── التشغيل ──────────────────────────────────────────────────
 
-test('متجرٌ واحد في كلّ استدعاء — الأقدم، بالمدّة الأسبوعية', async () => {
-  const reg = registry({ due: [monitor('a.sa'), monitor('b.sa')] });
-  const d = cron({ registry: reg });
+// 22 ديسمبر 2026: كان متجراً واحداً في اليوم، فمع أكثر من ثلاثة مشتركين يتأخّر
+// بعضهم عن موعده. الآن كلّ المستحقّين في التشغيل نفسه، بالتوازي المحدود.
+test('كلّ المتاجر المستحقّة تُقاس في التشغيل نفسه، بحدٍّ للتوازي', async () => {
+  const domains = Array.from({ length: 8 }, (_, i) => `s${i}.sa`);
+  let inFlight = 0;
+  let peak = 0;
+  const ran: string[] = [];
+  const d = cron({
+    registry: registry({ due: domains.map(monitor) }),
+    runOne: async (m) => {
+      peak = Math.max(peak, ++inFlight);
+      await new Promise((r) => setTimeout(r, 1));
+      inFlight -= 1;
+      ran.push(m.domain);
+      return { status: 'failed', domain: m.domain, reportId: 'r', error: 'x' };
+    },
+  });
+  const body = (await (await handleMonitorCron(cronReq(`Bearer ${SECRET}`), d)).json()) as { ran: unknown[]; left: number };
+  assert.deepEqual([...ran].sort(), domains, 'كلّ متجر مرّةً واحدة');
+  assert.equal(body.ran.length, 8);
+  assert.equal(body.left, 0);
+  assert.equal(peak, MONITOR_CONCURRENCY);
+});
 
+test('لا يبدأ قياسٌ لا يكمل قبل سقف المنصّة، والباقي يُعلَن عدده', async () => {
+  let clock = NOW.getTime();
+  const d = cron({
+    registry: registry({ due: Array.from({ length: 20 }, (_, i) => monitor(`s${i}.sa`)) }),
+    now: () => new Date(clock),
+    runOne: async (m) => {
+      clock += 60_000;
+      await new Promise((r) => setTimeout(r, 1));
+      return { status: 'failed', domain: m.domain, reportId: 'r', error: 'x' };
+    },
+  });
+  const body = (await (await handleMonitorCron(cronReq(`Bearer ${SECRET}`), d)).json()) as { ran: unknown[]; left: number };
+  assert.ok(body.ran.length >= 1 && body.left > 0);
+  assert.equal(body.ran.length + body.left, 20);
+  assert.ok(START_WINDOW_MS + PLATFORM_LIMIT_MS <= CRON_LIMIT_MS, 'آخر ما يبدأ له وقتٌ كامل');
+});
+
+test('متجرٌ يرمي خطأً لا يوقف البقيّة', async () => {
+  const d = cron({
+    runOne: async (m) => {
+      if (m.domain === 'a.sa') throw new TypeError('boom');
+      return { status: 'failed', domain: m.domain, reportId: 'r2', error: 'x' };
+    },
+  });
   const res = await handleMonitorCron(cronReq(`Bearer ${SECRET}`), d);
-
   assert.equal(res.status, 200);
-  assert.deepEqual(d.ran.map((m) => m.domain), ['a.sa'], 'اثنان لا يدخلان مهلة الدالة');
-  assert.deepEqual(reg.dueArgs, [[NOW, MONITOR_INTERVAL_DAYS, 1]]);
-  assert.deepEqual(await res.json(), { ran: 'a.sa', status: 'measured', report: 'r1', tone: 'baseline' });
+  const { ran } = (await res.json()) as { ran: { domain: string; status: string }[] };
+  assert.deepEqual(ran.map((r) => [r.domain, r.status]), [['a.sa', 'failed'], ['b.sa', 'failed']]);
+});
+
+// قيس 04:37 يوم 21 (الإنتاج). الجدولة 04:30، فبعد 3 أيام بالضبط يكون عمر القياس
+// أقلّ من المدّة بدقائق، فينزلق إلى اليوم الرابع. الهامش نصف يوم.
+test('قياسٌ بدأ بعد الجدولة بدقائق يستحقّ بعد 3 أيام، لا 4 ولا 2', async () => {
+  const reg = registry({ due: [] });
+  await handleMonitorCron(cronReq(`Bearer ${SECRET}`), cron({ registry: reg }));
+  assert.equal(reg.dueArgs[0]?.[1], MONITOR_DUE_DAYS);
+  const age = (days: number, minutes: number) => days + minutes / 1440;
+  assert.ok(age(3, -29) >= MONITOR_DUE_DAYS, 'اليوم الثالث: مستحقّ');
+  assert.ok(age(2, 180) < MONITOR_DUE_DAYS, 'اليوم الثاني، ولو بالجدولة الاحتياطية: لا');
 });
 
 test('لا مستحقّ: لا قياس', async () => {
   const d = cron({ registry: registry({ due: [] }) });
   const res = await handleMonitorCron(cronReq(`Bearer ${SECRET}`), d);
 
-  assert.deepEqual(await res.json(), { ran: null });
+  assert.deepEqual(await res.json(), { ran: [], left: 0 });
   assert.equal(d.ran.length, 0);
 });
 
 test('قياسٌ فاشل يُعلَن ولا يُخفى', async () => {
   const d = cron({
+    registry: registry({ due: [monitor('a.sa')] }),
     runOne: async (m) => ({ status: 'failed', domain: m.domain, reportId: 'r2', error: 'boom' }),
   });
   const body = await (await handleMonitorCron(cronReq(`Bearer ${SECRET}`), d)).json();
 
-  assert.deepEqual(body, { ran: 'a.sa', status: 'failed', report: 'r2' });
+  assert.deepEqual(body, { ran: [{ domain: 'a.sa', status: 'failed', report: 'r2' }], left: 0 });
 });
 
-test('بعد قياسٍ ناجح تُرسل النشرة، ويُعلن عددها', async () => {
+test('بعد كلّ قياسٍ ناجح تُرسل نشرته، ويُعلن عددها', async () => {
   const notified: string[] = [];
   const d = cron({
     notify: async (m) => {
@@ -155,8 +218,10 @@ test('بعد قياسٍ ناجح تُرسل النشرة، ويُعلن عدده
     },
   });
   const body = await (await handleMonitorCron(cronReq(`Bearer ${SECRET}`), d)).json();
-  assert.deepEqual(notified, ['a.sa:r1']);
-  assert.deepEqual((body as { mail: unknown }).mail, { sent: 1, failed: 0 });
+  assert.deepEqual(notified, ['a.sa:r1', 'b.sa:r1']);
+  const { ran } = body as { ran: { mail: unknown; tone: string }[] };
+  assert.deepEqual(ran.map((r) => r.mail), [{ sent: 1, failed: 0 }, { sent: 1, failed: 0 }]);
+  assert.equal(ran[0]?.tone, 'baseline');
 });
 
 test('قياسٌ فاشل: لا نشرة', async () => {
@@ -180,9 +245,9 @@ test('عطلٌ في الإرسال لا يُفشل القياس: 200 والقي�
   });
   const res = await handleMonitorCron(cronReq(`Bearer ${SECRET}`), d);
   assert.equal(res.status, 200);
-  const body = (await res.json()) as { status: string; mail: unknown };
-  assert.equal(body.status, 'measured');
-  assert.deepEqual(body.mail, { error: 'TypeError' });
+  const { ran } = (await res.json()) as { ran: { status: string; mail: unknown }[] };
+  assert.equal(ran[0]?.status, 'measured');
+  assert.deepEqual(ran[0]?.mail, { error: 'TypeError' });
 });
 
 // 20 ديسمبر 2026: من أسبوع إلى 3 أيام بقرار الرئيس — الاختبار يتبع القرار.
@@ -206,18 +271,21 @@ test('vercel.json يجدول المسار الموجود فعلاً', () => {
   const config = JSON.parse(readFileSync(fromRoot('apps/web/vercel.json'), 'utf8')) as {
     crons?: { path: string; schedule: string }[];
   };
-  const job = config.crons?.find((c) => c.path === '/api/cron/monitor');
-  assert.ok(job, 'المهمّة غير مجدولة');
-  // Hobby: مرّةً في اليوم على الأكثر — جدولٌ أكثر يُرفض عند النشر.
-  assert.match(job.schedule, /^\d+ \d+ \* \* \*$/);
+  const jobs = config.crons?.filter((c) => c.path === '/api/cron/monitor') ?? [];
+  assert.equal(jobs.length, 2, 'المهمّة، واحتياطيّةٌ لما لم يسعه الوقت');
+  // Hobby: كلّ جدولةٍ مرّةً في اليوم على الأكثر — جدولٌ أكثر يُرفض عند النشر.
+  const hours = jobs.map((job) => Number(/^\d+ (\d+) \* \* \*$/.exec(job.schedule)?.[1]));
+  // وHobby يشغّل في أيّ دقيقةٍ من الساعة: ساعتان بينهما تمنعان تداخل تشغيلين.
+  assert.ok(Math.abs((hours[1] ?? NaN) - (hours[0] ?? NaN)) >= 2, String(hours));
   assert.ok(existsSync(fromRoot('apps/web/app/api/cron/monitor/route.ts')));
 });
 
-test('maxDuration في مسار المتابعة يطابق سقف المنصّة', () => {
+test('maxDuration في مسار المتابعة يطابق سقف التشغيل', () => {
   const source = readFileSync(fromRoot('apps/web/app/api/cron/monitor/route.ts'), 'utf8');
   const match = /export const maxDuration = (\d+);/.exec(source);
   assert.ok(match, 'بلا maxDuration تُقطع الدالة قبل أن يُكمل القياس');
-  assert.equal(Number(match[1]) * 1000, PLATFORM_LIMIT_MS);
+  assert.equal(Number(match[1]) * 1000, CRON_LIMIT_MS);
+  assert.ok(CRON_LIMIT_MS <= 300_000, 'سقف Hobby مع Fluid');
 });
 
 // ── التسجيل ──────────────────────────────────────────────────

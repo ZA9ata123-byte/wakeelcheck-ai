@@ -144,6 +144,18 @@ const VERCEL_AI_TRAFFIC = {
   label: 'Vercel Changelog — AI traffic insights now available in Vercel Observability (Oct 28, 2026)',
   url: 'https://vercel.com/changelog/ai-traffic-insights-now-available-in-vercel-observability',
 };
+const MKSC_CHATGPT_REFERRALS = {
+  label: 'Kaiser & Schulze, Marketing Science (2026) — ChatGPT Referrals to E-Commerce Websites (973 stores)',
+  url: 'https://pubsonline.informs.org/doi/10.1287/mksc.2025.0489',
+};
+const SEL_SIEGE_ENGAGEMENT = {
+  label: 'Search Engine Land — ChatGPT traffic rivals organic search engagement (Siege Media data)',
+  url: 'https://searchengineland.com/chatgpt-traffic-rivals-organic-search-engagement-data-461905',
+};
+const CLARITY_AI_TRAFFIC = {
+  label: 'Microsoft Clarity Blog — AI traffic converts at 3x the rate of other channels (Nov 2025)',
+  url: 'https://clarity.microsoft.com/blog/ai-traffic-converts-at-3x-the-rate-of-other-channels/',
+};
 
 export const GUIDES: readonly Guide[] = [
   {
@@ -1657,16 +1669,25 @@ export const GUIDES: readonly Guide[] = [
     published: '2026-12-22',
     updated: '2026-12-22',
     image: { ar: '/guides/track-chatgpt-traffic-ar.png', en: '/guides/track-chatgpt-traffic-en.png' },
-    sources: [OPENAI_BOTS, OPENAI_PUBLISHERS_FAQ, GOOGLE_GA4_AI_CHANNEL, VERCEL_WA_PRICING, VERCEL_AI_TRAFFIC],
+    sources: [
+      OPENAI_BOTS,
+      OPENAI_PUBLISHERS_FAQ,
+      GOOGLE_GA4_AI_CHANNEL,
+      VERCEL_WA_PRICING,
+      VERCEL_AI_TRAFFIC,
+      MKSC_CHATGPT_REFERRALS,
+      SEL_SIEGE_ENGAGEMENT,
+      CLARITY_AI_TRAFFIC,
+    ],
     ar: {
       title: 'كيف تعرف أن ChatGPT يرسل لك زواراً ويقرأ موقعك؟ تجربتنا بالأرقام (2026)',
       description:
-        'جاءتنا أول زيارة من ChatGPT فظهرت في Google Analytics وحده، وقرأت روبوتات OpenAI صفحاتنا الجديدة. أين تجد زوار ChatGPT في تحليلاتك، ولماذا تحسبهم أدوات كثيرة دخولاً مباشراً، وماذا يعني كل روبوت.',
+        'جاءتنا أول زيارة من ChatGPT فظهرت في Google Analytics وحده، وقرأت روبوتات OpenAI صفحاتنا الجديدة. أين تجد زوار ChatGPT في تحليلاتك، ولماذا تحسبهم أدوات كثيرة دخولاً مباشراً، وهل يبقى زائر ChatGPT أطول من زائر Google، وماذا يعني كل روبوت.',
       answer:
         'ابحث في مكانين. للزوار: Google Analytics 4، في قناة AI Assistant أو المصدر chatgpt.com. وللروبوتات: سجلّات موقعك أو لوحة الاستضافة، فإن رأيت OAI-SearchBot فهذا روبوت البحث في ChatGPT يقرأ صفحاتك ليجيب بها. أدوات تحليلات أخرى قد تحسب زائر ChatGPT دخولاً مباشراً، وهذا ما حدث معنا يوم 21 ديسمبر 2026: أول زيارة من ChatGPT ظهرت في Google Analytics وحده، ولم تظهر في Vercel Analytics.',
       blocks: [
         { kind: 'h2', text: 'ما الذي حدث معنا يوم 21 ديسمبر 2026' },
-        { kind: 'p', text: 'aitchek.online موقع جديد وزواره قليلون. في ذلك اليوم سجّل Google Analytics سبع جلسات، منها جلسة واحدة من ChatGPT، وكانت أطول جلسة في اليوم: دقيقة و53 ثانية و10 تفاعلات. الزائر الذي يأتي من إجابة قرأها يعرف ماذا يريد، ولهذا يبقى أطول.' },
+        { kind: 'p', text: 'aitchek.online موقع جديد وزواره قليلون. في ذلك اليوم سجّل Google Analytics سبع جلسات، منها جلسة واحدة من ChatGPT، وكانت أطول جلسة في اليوم: دقيقة و53 ثانية و10 تفاعلات، ومتوسط الجلسة في ذلك اليوم 23 ثانية.' },
         {
           kind: 'ul',
           items: [
@@ -1677,6 +1698,18 @@ export const GUIDES: readonly Guide[] = [
           ],
         },
         { kind: 'note', text: 'هذه أرقام صغيرة لموقع واحد. نذكرها لأنها حقيقية، لا لأنها قاعدة.' },
+        { kind: 'h2', text: 'هل يبقى زائر ChatGPT أطول من زائر Google والسوشيال ميديا؟' },
+        { kind: 'p', text: 'زائرنا من ChatGPT بقي خمسة أضعاف متوسط اليوم تقريباً. لكنها زيارة واحدة، والزيارة الواحدة لا تثبت شيئاً. لهذا قرأنا ما وجدته دراسات أكبر بكثير:' },
+        {
+          kind: 'ul',
+          items: [
+            'دراسة في مجلة Marketing Science (أبريل 2026) على 973 متجراً إلكترونياً، بين فبراير وأغسطس 2025: زوار ChatGPT أقل قليلاً من زوار بحث Google المجاني في مدة الجلسة وفي الشراء، فاحتمال الشراء من زائر Google أعلى بنحو 13%. وهم أفضل بكثير من زوار إعلانات السوشيال ميديا، الذين كان احتمال شرائهم أقل بنحو 53%. وتحسّن شراء زوار ChatGPT خلال الأشهر الاثني عشر التي درسها الباحثان، لكن الإيراد من كل زيارة بقي أقل من أغلب القنوات.',
+            'بيانات Siege Media من 304 مواقع، من يناير 2024 إلى يوليو 2025، نشرها موقع Search Engine Land: نسبة الجلسات المتفاعلة 63.4% لزوار ChatGPT مقابل 61.6% لزوار بحث Google المجاني. فارق صغير، لكنه يضع ChatGPT في مستوى Google لا تحته.',
+            'Microsoft Clarity (نوفمبر 2025) على أكثر من 1200 موقع إخباري: زوار المساعدات اشتركوا بنسبة أعلى من زوار البحث، وزوار Perplexity بنحو سبعة أضعاف. لكنها مواقع أخبار لا متاجر، وبيانات شهر واحد، وMicrosoft تملك Copilot الذي جاء في المقدّمة.',
+          ],
+        },
+        { kind: 'p', text: 'الخلاصة: زائر ChatGPT لم يتفوّق على زائر Google بعد، لكنه قريب منه، وأفضل بوضوح من زائر السوشيال ميديا، ويتحسّن. وفي دراسة المتاجر كانت زيارات المساعدات أقل من 0.2% من الزيارات، وأكثر من 90% منها من ChatGPT. فالعدد اليوم صغير والجودة قريبة من Google، ولهذا يستحق أن يظهر متجرك في ChatGPT من الآن دون أن تترك Google.' },
+        { kind: 'note', text: 'لم نجد دراسة موثوقة منشورة عن مدة بقاء زوار Google AI Mode أو شرائهم، فلم نذكر أرقاماً عنها.' },
         { kind: 'h2', text: 'لماذا لا تظهر زيارة ChatGPT في كل أداة؟' },
         { kind: 'p', text: 'تقول OpenAI إن ChatGPT يضيف الوسم utm_source=chatgpt.com إلى الروابط التي يرسل منها الزوار. الأداة التي تقرأ هذا الوسم تعرف أن الزائر جاء من ChatGPT. أما الأداة التي تعتمد على المصدر (referrer) وحده فقد لا ترى شيئاً، لأن المتصفح لا يرسل المصدر في كل زيارة، فتحسبها دخولاً مباشراً.' },
         { kind: 'p', text: 'في Vercel مثلاً، تقرير وسوم UTM متاح فقط في خطة Pro مع إضافة Web Analytics Plus وفي خطة Enterprise. لهذا لم يُظهر لنا Vercel زائر ChatGPT، والأرجح أن الوسم هو ما قرأه Google Analytics.' },
@@ -1724,12 +1757,12 @@ export const GUIDES: readonly Guide[] = [
     en: {
       title: 'How to tell if ChatGPT sends you visitors and reads your site: our real numbers (2026)',
       description:
-        'Our first ChatGPT visit showed up in Google Analytics only, and OpenAI’s bots read our new pages. Where ChatGPT visitors appear in your analytics, why many tools count them as direct, and what each bot means.',
+        'Our first ChatGPT visit showed up in Google Analytics only, and OpenAI’s bots read our new pages. Where ChatGPT visitors appear in your analytics, why many tools count them as direct, how ChatGPT visitors compare with Google visitors, and what each bot means.',
       answer:
         'Look in two places. For visitors: Google Analytics 4, under the AI Assistant channel or the source chatgpt.com. For bots: your server logs or hosting dashboard; if you see OAI-SearchBot, that is ChatGPT’s search bot reading your pages so it can answer with them. Other analytics tools may count a ChatGPT visitor as direct traffic. That is what happened to us on 21 December 2026: our first ChatGPT visit showed up in Google Analytics only, not in Vercel Analytics.',
       blocks: [
         { kind: 'h2', text: 'What happened to us on 21 December 2026' },
-        { kind: 'p', text: 'aitchek.online is a new site with few visitors. That day Google Analytics logged seven sessions. One came from ChatGPT, and it was the longest of the day: 1 minute 53 seconds and 10 interactions. A visitor who arrives from an answer they have just read knows what they want, so they stay longer.' },
+        { kind: 'p', text: 'aitchek.online is a new site with few visitors. That day Google Analytics logged seven sessions. One came from ChatGPT, and it was the longest of the day: 1 minute 53 seconds and 10 interactions, against an average session of 23 seconds that day.' },
         {
           kind: 'ul',
           items: [
@@ -1740,6 +1773,18 @@ export const GUIDES: readonly Guide[] = [
           ],
         },
         { kind: 'note', text: 'These are small numbers from one site. We share them because they are real, not because they are a rule.' },
+        { kind: 'h2', text: 'Do ChatGPT visitors stay longer than Google or social media visitors?' },
+        { kind: 'p', text: 'Our ChatGPT visitor stayed about five times the day’s average. But it is one visit, and one visit proves nothing. So we read what much larger studies found:' },
+        {
+          kind: 'ul',
+          items: [
+            'A study in Marketing Science (April 2026) of 973 e-commerce sites, February to August 2025: ChatGPT visitors were slightly behind Google organic search on session time and purchases, with Google visitors about 13% more likely to buy. They were far ahead of paid social visitors, who were about 53% less likely to buy. ChatGPT visitors’ purchase rate improved over the twelve months the authors studied, but revenue per visit stayed below most channels.',
+            'Siege Media data from 304 sites, January 2024 to July 2025, reported by Search Engine Land: an engagement rate of 63.4% for ChatGPT visitors against 61.6% for Google organic search. A small gap, but it puts ChatGPT level with Google, not below it.',
+            'Microsoft Clarity (November 2025), on more than 1,200 news sites: visitors from AI assistants subscribed at a higher rate than search visitors, and Perplexity visitors at about seven times the rate. But these are news sites, not stores, the data covers one month, and Microsoft owns Copilot, which came out on top.',
+          ],
+        },
+        { kind: 'p', text: 'The upshot: ChatGPT visitors haven’t overtaken Google visitors yet, but they are close, clearly better than social media visitors, and improving. In the store study, AI assistants sent under 0.2% of visits, and over 90% of those came from ChatGPT. The volume is small today and the quality is close to Google, which is why it is worth getting your store into ChatGPT now, without leaving Google.' },
+        { kind: 'note', text: 'We found no reliable published study on how long Google AI Mode visitors stay or how often they buy, so we give no numbers for it.' },
         { kind: 'h2', text: 'Why a ChatGPT visit doesn’t show up in every tool' },
         { kind: 'p', text: 'OpenAI says ChatGPT adds utm_source=chatgpt.com to the links it sends visitors through. A tool that reads that tag knows the visitor came from ChatGPT. A tool that relies on the referrer alone may see nothing, because browsers don’t send a referrer on every visit, and it counts the visit as direct.' },
         { kind: 'p', text: 'In Vercel, for example, the UTM report is only available on Pro with the Web Analytics Plus add-on and on Enterprise. That is why Vercel didn’t show us the ChatGPT visitor; most likely the tag is what Google Analytics read.' },

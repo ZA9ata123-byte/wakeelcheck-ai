@@ -19,7 +19,7 @@
  * مفتاح حقيقي.
  */
 
-import { needsAttention, providerFailures, unmeasuredEngines, type ProviderFailure } from './coverage';
+import { needsAttention, onlyReserved, providerFailures, unmeasuredEngines, type ProviderFailure } from './coverage';
 import type { ScanKind, ScanResult } from '@wakeelcheck/core';
 import type { ScanArchive } from '@wakeelcheck/db';
 import { recordSpend, setCachedScan, type KeyValueStore } from '@wakeelcheck/limits';
@@ -115,7 +115,8 @@ export function shouldCache(result: ScanResult, demo: boolean): boolean {
   if (result.status !== 'done') return false;
   // محرّكٌ لم يُقَس بعطلٍ عند المزوّد: لا يُعاد هذا التقرير الناقص لمن يفحص
   // بعده (15 ديسمبر 2026، HTTP 402). الفحص التالي يُدفع ثمنه — ويكتمل.
-  if (unmeasuredEngines(result).length > 0) return false;
+  // والمحجوز للمشتركين يُحفظ: الإعادة لا تقيسه، وتدفع ثمن ChatGPT من جديد.
+  if (unmeasuredEngines(result).length > 0 && !onlyReserved(result)) return false;
   return result.answers.length > 0;
 }
 

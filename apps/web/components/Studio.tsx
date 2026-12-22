@@ -25,7 +25,7 @@ import { REF_KEY, withCreemRef } from '@/lib/affiliate';
 import { CREEM_PORTAL } from '@/lib/creem-public';
 import { purchaseOnReturn, track } from '@/lib/track';
 import { checkDomain, cleanDomain } from '@/lib/domain-input';
-import { unmeasuredEngines } from '@/lib/coverage';
+import { onlyReserved, unmeasuredEngines } from '@/lib/coverage';
 import { POSITIONING_TEXT } from '@/lib/positioning';
 import { NUDGE_DELAY_MS, NUDGE_KEY, serviceNudge, serviceOffer, serviceThanks } from '@/lib/service-offer';
 import { LANG_KEY } from '@/lib/lang-hint';
@@ -1394,7 +1394,7 @@ export default function Studio({ locale, guides = [], featured = [] }: { locale:
           {scan !== null && unmeasuredEngines(scan).length > 0 && (
             <p className="status-bar unmeasured" role="status">
               <Icon name="clock" />
-              <span>{t.unmeasured(unmeasuredEngines(scan).map(engineName).join(ar ? ' و' : ' and '))}</span>
+              <span>{(onlyReserved(scan) ? t.reserved : t.unmeasured)(unmeasuredEngines(scan).map(engineName).join(ar ? ' و' : ' and '))}</span>
             </p>
           )}
           <nav className="report-tabs" role="tablist" aria-label={t.report}>

@@ -35,7 +35,15 @@ import { mailerFromEnv } from './mailer';
 import { notifyDigest, type NotifyResult } from './notify';
 import type { Monitor } from '@wakeelcheck/db';
 import type { StartInput, StartedScan } from './scan-post';
-import { buildEngines, type EngineClient } from '@wakeelcheck/engines';
+import {
+  aiModeProvider,
+  buildEngines,
+  keepReserve,
+  serpApiSearchesLeft,
+  type EngineClient,
+  type EngineEnv,
+} from '@wakeelcheck/engines';
+import { serpApiReserve } from './coverage';
 import { collectSecurity as collectReal } from '@wakeelcheck/security';
 
 const shared = storeFromEnv((name) => process.env[name]);
@@ -206,7 +214,7 @@ export type { StartedScan } from './scan-post';
 export function startScan(input: StartInput): StartedScan {
   const { llm, demo } = buildLlm();
 
-  const engines = buildEngines({
+  const env: EngineEnv = {
     openaiApiKey: llmKeys((name) => process.env[name]).openai,
     openaiModel: process.env['OPENAI_SEARCH_MODEL']?.trim() || null,
     dataforseoLogin: process.env['DATAFORSEO_LOGIN'] ?? null,
@@ -214,7 +222,13 @@ export function startScan(input: StartInput): StartedScan {
     perplexityApiKey: process.env['PERPLEXITY_API_KEY'] ?? null,
     serpApiKey: process.env['SERPAPI_KEY']?.trim() || null,
     aiModeSource: process.env['AI_MODE_SOURCE']?.trim().toLowerCase() || null,
-  });
+  };
+  // الزائر لا يستهلك آخر بحوث الشهر: هي لمن يدفع. المتابعة (monitorOnce) بلا هذا القيد.
+  const serpApiKey = env.serpApiKey ?? null;
+  const engines =
+    serpApiKey !== null && aiModeProvider(env) === 'serpapi'
+      ? keepReserve(buildEngines(env), { left: () => serpApiSearchesLeft(serpApiKey), reserve: serpApiReserve(process.env['SERPAPI_RESERVE']) })
+      : buildEngines(env);
 
   const scanId = randomUUID();
   const deps = withHardDeadline(buildDeps(llm, demo, engines), HARD_DEADLINE_MS);

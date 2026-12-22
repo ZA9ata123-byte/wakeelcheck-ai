@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ScanResult } from '@wakeelcheck/core';
 import { memoryStore } from '@wakeelcheck/limits';
-import { needsAttention, providerFailures, unmeasuredEngines } from '../lib/coverage';
+import { needsAttention, onlyReserved, providerFailures, serpApiReserve, unmeasuredEngines } from '../lib/coverage';
+import { studioCopy } from '../lib/studio-copy';
 import { shouldCache } from '../lib/launch';
 import { alertOwner } from '../lib/alert';
 import type { Mail } from '../lib/mailer';
@@ -116,4 +117,43 @@ test('بلا Resend أو بلا ALERT_EMAIL: يُكتب في Logs فقط', async
     console.error = error;
   }
   assert.ok(logged.some((l) => l.includes('SerpApi')));
+});
+
+// ── احتياطيّ المشتركين (22 ديسمبر 2026) ─────────────────────
+
+const kept = result({
+  answers: [answer('chatgpt')],
+  warnings: ['ai_mode/q1: ai_mode: monthly reserve kept for subscribers (SerpApi)', 'ai_mode/q2: ai_mode: monthly reserve kept for subscribers (SerpApi)'],
+});
+
+test('Google محجوز للمشتركين: يُقال للزائر «لم يُقَس»، وبسببه الحقيقيّ لا «عطل»', () => {
+  assert.deepEqual(unmeasuredEngines(kept), ['ai_mode']);
+  assert.equal(onlyReserved(kept), true);
+  assert.equal(onlyReserved(exotech), false);
+  assert.equal(onlyReserved(result({ warnings: [...(kept.warnings ?? []), 'chatgpt/q1: chatgpt: HTTP 500'] })), false);
+  for (const lang of ['ar', 'en'] as const) assert.doesNotMatch(studioCopy[lang].reserved('Google AI Mode'), /عطل|outage/);
+});
+
+test('التقرير المحجوز يُخزَّن في الكاش: إعادته لا تقيس أكثر، وتدفع ثمن ChatGPT', () => {
+  assert.equal(shouldCache(kept, false), true);
+});
+
+test('الرئيس يعرف مرّةً في الشهر أن الاحتياطيّ بدأ', async () => {
+  const sent: Mail[] = [];
+  let now = new Date('2026-12-28T10:00:00Z');
+  const deps = { store: memoryStore(), mailer: async (m: Mail) => void sent.push(m), to: 'owner@example.com', site: 'https://aitchek.online', now: () => now };
+  const failures = providerFailures(kept).filter(needsAttention);
+  assert.equal(failures.length, 2);
+  await alertOwner(failures, { domain: 'a.sa', scanId: 's1' }, deps);
+  now = new Date('2026-12-30T10:00:00Z');
+  await alertOwner(failures, { domain: 'b.sa', scanId: 's2' }, deps);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0]?.text ?? '', /للمشتركين/);
+  assert.doesNotMatch(sent[0]?.subject ?? '', /HTTP/);
+});
+
+test('SERPAPI_RESERVE: 80 افتراضياً، وقيمةٌ خاطئة لا تُطفئ الحماية', () => {
+  for (const v of [undefined, '', ' ', 'abc', '-5', '1.5']) assert.equal(serpApiReserve(v), 80, String(v));
+  assert.equal(serpApiReserve('0'), 0);
+  assert.equal(serpApiReserve(' 120 '), 120);
 });

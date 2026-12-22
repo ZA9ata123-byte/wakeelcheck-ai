@@ -16,6 +16,7 @@ import type { Engine, ScanResult } from '@wakeelcheck/core';
 const WARNING = /^([a-z_]+)\/q\d+: (.*)$/;
 const STATUS = /\bHTTP (\d{3})\b/;
 const NOT_A_FAULT = /no answer on this surface/;
+const RESERVED = /monthly reserve/;
 
 export interface ProviderFailure {
   engine: Engine;
@@ -23,6 +24,8 @@ export interface ProviderFailure {
   status: number | null;
   /** اسم المزوّد إن ذكره الخطأ: `SerpApi` أو `DataForSEO`. */
   provider: string | null;
+  /** لم يُسأل: بقيّة بحوث الشهر محجوزة للمشتركين. قرارُنا، لا عطل. */
+  reserved?: boolean;
 }
 
 export function providerFailures(result: ScanResult): ProviderFailure[] {
@@ -38,6 +41,7 @@ export function providerFailures(result: ScanResult): ProviderFailure[] {
       engine: engine as Engine,
       status: status === null ? null : Number(status[1]),
       provider: provider?.[1] ?? null,
+      ...(RESERVED.test(detail) ? { reserved: true } : {}),
     });
   }
   return out;
@@ -55,8 +59,21 @@ export function unmeasuredEngines(result: ScanResult): Engine[] {
  * أو عطلٌ داخليّ عند المزوّد بقي بعد الإعادة (5xx). انقطاعٌ عابر لا يستدعي أحداً.
  */
 export function needsAttention(f: ProviderFailure): boolean {
+  if (f.reserved === true) return true;
   if (f.status === 401 || f.status === 402 || f.status === 403 || f.status === 429) return true;
   // عطلٌ داخليّ بقي بعد إعادة المحاولة (18 ديسمبر 2026، SerpApi 503): الرئيس
   // يعرف أن زبوناً رأى جزءاً لم يُفحص — مرّة في اليوم، لا مع كلّ فحص.
   return f.status !== null && f.status >= 500 && f.status <= 504;
+}
+
+/** ما لم يُقَس كلُّه لأنه محجوز للمشتركين — لا عطل فيه، ولا تنفع إعادته اليوم. */
+export function onlyReserved(result: ScanResult): boolean {
+  const unmeasured = new Set(unmeasuredEngines(result));
+  return unmeasured.size > 0 && providerFailures(result).filter((f) => unmeasured.has(f.engine)).every((f) => f.reserved === true);
+}
+
+/** كم بحثاً يُحجز للمشتركين من بحوث الشهر. متجران متابَعان شهراً ≈ 80. */
+export function serpApiReserve(value: string | undefined): number {
+  const n = Number(value?.trim() || NaN);
+  return Number.isInteger(n) && n >= 0 ? n : 80;
 }

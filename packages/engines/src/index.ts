@@ -664,6 +664,54 @@ export function serpApiAiOverviewsEngine(opts: SerpApiOptions): EngineClient {
   };
 }
 
+// ── احتياطيّ المشتركين ───────────────────────────────────────
+
+/**
+ * ما بقي من بحوث الشهر في حساب SerpApi (`/account.json`، ولا يُحسب بحثاً وفق
+ * وثائقهم). `null` حين لا يُعرف — ومن يسأل يكمل كالمعتاد: عطلٌ في القراءة لا
+ * يُطفئ Google.
+ */
+export async function serpApiSearchesLeft(apiKey: string): Promise<number | null> {
+  try {
+    const res = await fetch(`https://serpapi.com/account.json?${new URLSearchParams({ api_key: apiKey }).toString()}`, {
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!res.ok) return null;
+    const account = (await res.json()) as { total_searches_left?: unknown; plan_searches_left?: unknown } | null;
+    const left = account?.total_searches_left ?? account?.plan_searches_left;
+    return typeof left === 'number' && Number.isFinite(left) ? left : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * يُبقي آخر `reserve` بحثاً لمن يدفع: بعدها لا يسأل هذا الفحصُ سطحَي Google،
+ * ويبقى ChatGPT. الرصيد يُقرأ مرّةً، عند أوّل سؤال.
+ */
+export function keepReserve(
+  engines: readonly EngineClient[],
+  opts: { left: () => Promise<number | null>; reserve: number }
+): EngineClient[] {
+  if (opts.reserve <= 0) return [...engines];
+  let check: Promise<number | null> | undefined;
+
+  return engines.map((client) =>
+    client.engine !== 'ai_mode' && client.engine !== 'ai_overviews'
+      ? client
+      : {
+          ...client,
+          async ask(question: string, locale: string) {
+            const left = await (check ??= opts.left());
+            if (left !== null && left <= opts.reserve) {
+              throw new UpstreamError(client.engine, 'monthly reserve kept for subscribers (SerpApi)');
+            }
+            return client.ask(question, locale);
+          },
+        }
+  );
+}
+
 // ── التجميع ──────────────────────────────────────────────────
 
 export interface EngineEnv {

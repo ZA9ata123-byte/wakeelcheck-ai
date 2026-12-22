@@ -37,15 +37,18 @@ export async function alertOwner(
   const day = deps.now().toISOString().slice(0, 10);
   const fresh: ProviderFailure[] = [];
   for (const f of failures) {
-    const key = `alert:${f.engine}:${f.status ?? 'net'}:${day}`;
+    // الاحتياطيّ يبقى حتى يتجدّد الشهر: مرّةً في الشهر تكفي.
+    const key = f.reserved === true ? `alert:reserve:${day.slice(0, 7)}` : `alert:${f.engine}:${f.status ?? 'net'}:${day}`;
     if ((await deps.store.get(key)) !== null) continue;
-    await deps.store.set(key, '1', 2 * 24 * 60 * 60);
+    await deps.store.set(key, '1', (f.reserved === true ? 35 : 2) * 24 * 60 * 60);
     if (!fresh.some((x) => x.engine === f.engine && x.status === f.status)) fresh.push(f);
   }
   if (fresh.length === 0) return 0;
 
-  const lines = fresh.map(
-    (f) => `${f.engine} · HTTP ${f.status ?? '—'}${f.provider === null ? '' : ` · ${f.provider}`} — ${HINT[f.status ?? 0] ?? ''}`
+  const lines = fresh.map((f) =>
+    f.reserved === true
+      ? 'Google · SerpApi — بلغنا الاحتياطيّ: ما بقي من بحوث الشهر للمشتركين. الفحص المجاني يكمل بـChatGPT وحده حتى يتجدّد الشهر أو تُرفع الخطة.'
+      : `${f.engine} · HTTP ${f.status ?? '—'}${f.provider === null ? '' : ` · ${f.provider}`} — ${HINT[f.status ?? 0] ?? ''}`
   );
   console.error(`[alert] provider needs attention: ${lines.join(' | ')} (scan ${ctx.scanId})`);
 
@@ -59,11 +62,11 @@ export async function alertOwner(
       `آخر فحصٍ تأثّر: ${ctx.domain}`,
       report,
       '',
-      'هذا التنبيه يصل مرّة في اليوم لكلّ عطل.',
+      'هذا التنبيه يصل مرّة في اليوم لكلّ عطل، ومرّة في الشهر للاحتياطيّ.',
     ].join('\n');
     await deps.mailer({
       to: deps.to,
-      subject: `⚠️ AITCHEK: ${fresh.map((f) => `${f.engine} HTTP ${f.status ?? '—'}`).join('، ')}`,
+      subject: `⚠️ AITCHEK: ${fresh.map((f) => (f.reserved === true ? 'بحوث Google بلغت الاحتياطيّ' : `${f.engine} HTTP ${f.status ?? '—'}`)).join('، ')}`,
       text,
       html: `<pre style="font-family:Tahoma,Arial,sans-serif;white-space:pre-wrap;direction:rtl">${text
         .replace(/&/g, '&amp;')

@@ -80,6 +80,7 @@
 .guide-page ul, .guide-page ol { color: var(--muted); line-height: 1.9; padding-inline-start: 22px; }
 .guide-page li { margin: 6px 0; }
 .guide-page pre { margin: 14px 0; font-size: 13px; }
+.guide-cover { display: block; width: 100%; height: auto; margin-top: 22px; border-radius: 16px; border: 1px solid var(--line-strong); }
 .guide-answer { margin-top: 26px; padding: 20px 22px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); }
 .guide-answer h2 { margin-top: 0; font-size: 15px; color: var(--accent); }
 .guide-answer p { color: var(--text); font-size: 17px; margin: 0; }

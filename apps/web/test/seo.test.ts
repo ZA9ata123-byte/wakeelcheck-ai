@@ -102,10 +102,10 @@ test('دليل الزواحف يجيب عن سؤال كلّ زاحفٍ باسم�
   }
 });
 
-test('ثلاثة عشر دليلاً لكلّ لغة، وكلّ رابطٍ قديم يُحوَّل بـ301 إلى دليلٍ حيّ بلغته', async () => {
+test('أربعة عشر دليلاً لكلّ لغة، وكلّ رابطٍ قديم يُحوَّل بـ301 إلى دليلٍ حيّ بلغته', async () => {
   const { GUIDES, guideBySlug } = await import('../lib/guides');
   const { MERGED_GUIDES, guideRedirects } = await import('../lib/guide-redirects');
-  assert.equal(GUIDES.length, 13);
+  assert.equal(GUIDES.length, 14);
   for (const [from, to] of Object.entries(MERGED_GUIDES)) {
     assert.equal(guideBySlug(from), undefined, `${from} لم يعد صفحة`);
     assert.ok(guideBySlug(to), `${from} → ${to}`);

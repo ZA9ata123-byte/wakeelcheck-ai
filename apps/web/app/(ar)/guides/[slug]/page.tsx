@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import GuidePage from '@/components/GuidePage';
-import { GUIDES, guideBySlug, guidePath } from '@/lib/guides';
+import { GUIDES, guideBySlug, guideImage, guidePath } from '@/lib/guides';
 import { SITE, alternatesFor } from '@/lib/seo';
 
 export const dynamicParams = false;
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: body.title,
       description: body.description,
       url: `${SITE}${guidePath(guide.slug, 'ar')}`,
-      images: [{ url: '/brand/og-ar.png', width: 1200, height: 630 }],
+      images: [{ url: guideImage(guide, 'ar'), width: 1200, height: 630 }],
     },
   };
 }

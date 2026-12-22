@@ -30,6 +30,8 @@ export interface Guide {
   updated: string;
   /** وجهة زرّ آخر الصفحة: الفحص في الرئيسية (الافتراضي)، أو فاحص الزواحف المجاني. */
   cta?: 'scan' | 'crawler-tool';
+  /** صورة غلاف خاصّة بالدليل (1200×630 في public/)، وإلا صورة الموقع العامّة. */
+  image?: { ar: string; en: string };
   ar: GuideBody;
   en: GuideBody;
   sources: readonly { label: string; url: string }[];
@@ -127,6 +129,20 @@ const GOOGLE_GA4_AI = {
 const GOOGLE_GSC_API_AI = {
   label: 'Google Search Central — Generative AI performance data in the Search Console API',
   url: 'https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms',
+};
+
+const OPENAI_PUBLISHERS_FAQ = {
+  label: 'OpenAI Help — Publishers and developers FAQ (utm_source=chatgpt.com)',
+  url: 'https://help.openai.com/en/articles/12627856-publishers-and-developers-faq',
+};
+const GOOGLE_GA4_AI_CHANNEL = {
+  label: 'Google Analytics Help — What’s new: the AI Assistant channel (May 13, 2026)',
+  url: 'https://support.google.com/analytics/answer/9164320',
+};
+const VERCEL_WA_PRICING = { label: 'Vercel — Pricing for Web Analytics (UTM parameters by plan)', url: 'https://vercel.com/docs/analytics/limits-and-pricing' };
+const VERCEL_AI_TRAFFIC = {
+  label: 'Vercel Changelog — AI traffic insights now available in Vercel Observability (Oct 28, 2026)',
+  url: 'https://vercel.com/changelog/ai-traffic-insights-now-available-in-vercel-observability',
 };
 
 export const GUIDES: readonly Guide[] = [
@@ -1636,9 +1652,145 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
   },
+  {
+    slug: 'track-chatgpt-traffic',
+    published: '2026-12-22',
+    updated: '2026-12-22',
+    image: { ar: '/guides/track-chatgpt-traffic-ar.png', en: '/guides/track-chatgpt-traffic-en.png' },
+    sources: [OPENAI_BOTS, OPENAI_PUBLISHERS_FAQ, GOOGLE_GA4_AI_CHANNEL, VERCEL_WA_PRICING, VERCEL_AI_TRAFFIC],
+    ar: {
+      title: 'كيف تعرف أن ChatGPT يرسل لك زواراً ويقرأ موقعك؟ تجربتنا بالأرقام (2026)',
+      description:
+        'جاءتنا أول زيارة من ChatGPT فظهرت في Google Analytics وحده، وقرأت روبوتات OpenAI صفحاتنا الجديدة. أين تجد زوار ChatGPT في تحليلاتك، ولماذا تحسبهم أدوات كثيرة دخولاً مباشراً، وماذا يعني كل روبوت.',
+      answer:
+        'ابحث في مكانين. للزوار: Google Analytics 4، في قناة AI Assistant أو المصدر chatgpt.com. وللروبوتات: سجلّات موقعك أو لوحة الاستضافة، فإن رأيت OAI-SearchBot فهذا روبوت البحث في ChatGPT يقرأ صفحاتك ليجيب بها. أدوات تحليلات أخرى قد تحسب زائر ChatGPT دخولاً مباشراً، وهذا ما حدث معنا يوم 21 ديسمبر 2026: أول زيارة من ChatGPT ظهرت في Google Analytics وحده، ولم تظهر في Vercel Analytics.',
+      blocks: [
+        { kind: 'h2', text: 'ما الذي حدث معنا يوم 21 ديسمبر 2026' },
+        { kind: 'p', text: 'aitchek.online موقع جديد وزواره قليلون. في ذلك اليوم سجّل Google Analytics سبع جلسات، منها جلسة واحدة من ChatGPT، وكانت أطول جلسة في اليوم: دقيقة و53 ثانية و10 تفاعلات. الزائر الذي يأتي من إجابة قرأها يعرف ماذا يريد، ولهذا يبقى أطول.' },
+        {
+          kind: 'ul',
+          items: [
+            'Google Analytics: الجلسة مسجّلة بالمصدر والوسيط chatgpt.com / ai-assistant.',
+            'Vercel Analytics: خلال سبعة أيام لم يظهر chatgpt.com بين المصادر إطلاقاً.',
+            'صفحة AI Traffic في Vercel (آخر 12 ساعة): قرأ OAI-SearchBot الموقع 11 مرة، وأرسل GPTBot خمسة طلبات، منها قراءة دليل نشرناه قبلها بيوم.',
+            'وظهرت معها روبوتات من Meta وAmazon وApple.',
+          ],
+        },
+        { kind: 'note', text: 'هذه أرقام صغيرة لموقع واحد. نذكرها لأنها حقيقية، لا لأنها قاعدة.' },
+        { kind: 'h2', text: 'لماذا لا تظهر زيارة ChatGPT في كل أداة؟' },
+        { kind: 'p', text: 'تقول OpenAI إن ChatGPT يضيف الوسم utm_source=chatgpt.com إلى الروابط التي يرسل منها الزوار. الأداة التي تقرأ هذا الوسم تعرف أن الزائر جاء من ChatGPT. أما الأداة التي تعتمد على المصدر (referrer) وحده فقد لا ترى شيئاً، لأن المتصفح لا يرسل المصدر في كل زيارة، فتحسبها دخولاً مباشراً.' },
+        { kind: 'p', text: 'في Vercel مثلاً، تقرير وسوم UTM متاح فقط في خطة Pro مع إضافة Web Analytics Plus وفي خطة Enterprise. لهذا لم يُظهر لنا Vercel زائر ChatGPT، والأرجح أن الوسم هو ما قرأه Google Analytics.' },
+        { kind: 'p', text: 'وهناك زوار لن تعرف أي أداة مصدرهم: من قرأ اسمك في ChatGPT ثم كتبه بنفسه في المتصفح، أو نسخ الرابط بلا الوسم. فالرقم الذي تراه هو الحدّ الأدنى، لا العدد كله.' },
+        { kind: 'h2', text: 'كيف تجد زوار ChatGPT في Google Analytics 4' },
+        {
+          kind: 'ol',
+          items: [
+            'افتح التقارير، ثم الاكتساب (Acquisition)، ثم اكتساب الزيارات (Traffic acquisition).',
+            'في عمود مجموعة القنوات الافتراضية للجلسة ابحث عن AI Assistant. أضافت Google هذه القناة في مايو 2026، وتجمع فيها زيارات ChatGPT وGemini وClaude.',
+            'لترى كل مساعد وحده، غيّر العمود إلى مصدر الجلسة ووسيطها، وابحث عن chatgpt.com.',
+            'أضف بُعد صفحة الهبوط لتعرف الصفحة التي دخل منها الزائر، فهي الصفحة التي يثق بها ChatGPT.',
+          ],
+        },
+        { kind: 'note', text: 'لم تنشر Google قائمة كاملة بالمساعدات التي تدخل قناة AI Assistant، فإن لم تجد مساعداً فيها فابحث عنه في مصدر الجلسة.' },
+        { kind: 'h2', text: 'كيف تعرف أن ChatGPT يقرأ موقعك: الروبوتات الثلاثة' },
+        {
+          kind: 'ul',
+          items: [
+            'OAI-SearchBot: يجمع الصفحات لتظهر في إجابات البحث في ChatGPT. تقول OpenAI إن الموقع الذي يحظره لن يظهر في هذه الإجابات. وجوده في سجلّاتك أهم علامة.',
+            'GPTBot: يجمع محتوى قد يُستعمل في تدريب نماذج OpenAI. حظره لا يخفي متجرك من بحث ChatGPT.',
+            'ChatGPT-User: يفتح صفحتك حين يطلبها مستخدم في محادثة. ليس زاحفاً آلياً، وتقول OpenAI إن قواعد robots.txt قد لا تنطبق عليه.',
+            'OAI-AdsBot: يزور فقط الصفحات المقدّمة إعلاناتٍ في ChatGPT، فلن تراه إن لم تعلن.',
+          ],
+        },
+        { kind: 'p', text: 'تجد هذه الأسماء في سجلّات الخادم، في حقل وكيل المستخدم (user agent)، أو في لوحة الاستضافة. في Vercel مثلاً صفحة AI Traffic داخل Observability، أُضيفت في أكتوبر 2026، وتعرض كل روبوت تحقّقت منه Vercel والصفحات التي طلبها. وتذكّر أن أي أحد يستطيع أن يكتب اسم روبوت في طلبه، فاعتمد على ما تتحقّق منه الاستضافة.' },
+        { kind: 'h2', text: 'قراءة الروبوت ليست ذِكراً لاسمك' },
+        { kind: 'p', text: 'أن يقرأ OAI-SearchBot صفحتك يعني أنها صارت في متناول بحث ChatGPT، لا أن ChatGPT يذكر متجرك حين يسأله الزبون. وزيارة من ChatGPT لا تخبرك أي سؤال أظهرك، ولا من ذُكر معك أو بدلاً منك. هذا تعرفه بطريقة واحدة: أن تسأل ChatGPT أسئلة زبونك نفسها وتقرأ الإجابة.' },
+        { kind: 'h2', text: 'ماذا تفعل هذا الأسبوع' },
+        {
+          kind: 'ol',
+          items: [
+            'تأكّد أن robots.txt لا يحظر OAI-SearchBot، ولا يحظر كل الروبوتات بقاعدة User-agent: * دون قصد.',
+            'افتح Google Analytics 4، وابحث عن قناة AI Assistant، وسجّل الرقم كل أسبوع.',
+            'انظر في صفحات الهبوط: الصفحة التي يرسل منها ChatGPT زواراً تستحق صفحات مثلها.',
+            'بعد نشر صفحة جديدة راقب سجلّات الروبوتات: قرأ GPTBot دليلنا الجديد خلال يوم من نشره.',
+            'لا تحكم من زيارة أو زيارتين، وقارن الأسابيع لا الأيام.',
+          ],
+        },
+        { kind: 'note', text: 'AITCHEK يفحص هل يحظر متجرك روبوتات الذكاء الاصطناعي، ويسأل ChatGPT وGoogle AI Mode أسئلة زبونك، ويعرض الإجابة حرفياً ومن ذُكر بدلاً منك. الفحص الأوّل مجاني.' },
+        { kind: 'link', text: 'كل روبوتات الذكاء الاصطناعي وما تسمح له في robots.txt', href: '/guides/ai-crawlers-search-vs-training' },
+        { kind: 'link', text: 'افحص robots.txt مجاناً: هل يحظر متجرك روبوتات ChatGPT؟', href: '/tools/ai-crawlers' },
+      ],
+    },
+    en: {
+      title: 'How to tell if ChatGPT sends you visitors and reads your site: our real numbers (2026)',
+      description:
+        'Our first ChatGPT visit showed up in Google Analytics only, and OpenAI’s bots read our new pages. Where ChatGPT visitors appear in your analytics, why many tools count them as direct, and what each bot means.',
+      answer:
+        'Look in two places. For visitors: Google Analytics 4, under the AI Assistant channel or the source chatgpt.com. For bots: your server logs or hosting dashboard; if you see OAI-SearchBot, that is ChatGPT’s search bot reading your pages so it can answer with them. Other analytics tools may count a ChatGPT visitor as direct traffic. That is what happened to us on 21 December 2026: our first ChatGPT visit showed up in Google Analytics only, not in Vercel Analytics.',
+      blocks: [
+        { kind: 'h2', text: 'What happened to us on 21 December 2026' },
+        { kind: 'p', text: 'aitchek.online is a new site with few visitors. That day Google Analytics logged seven sessions. One came from ChatGPT, and it was the longest of the day: 1 minute 53 seconds and 10 interactions. A visitor who arrives from an answer they have just read knows what they want, so they stay longer.' },
+        {
+          kind: 'ul',
+          items: [
+            'Google Analytics: the session is recorded with source / medium chatgpt.com / ai-assistant.',
+            'Vercel Analytics: over seven days, chatgpt.com never appeared among the referrers.',
+            'Vercel’s AI Traffic page (last 12 hours): OAI-SearchBot read the site 11 times, and GPTBot made five requests, one of them for a guide we had published the day before.',
+            'Bots from Meta, Amazon and Apple showed up too.',
+          ],
+        },
+        { kind: 'note', text: 'These are small numbers from one site. We share them because they are real, not because they are a rule.' },
+        { kind: 'h2', text: 'Why a ChatGPT visit doesn’t show up in every tool' },
+        { kind: 'p', text: 'OpenAI says ChatGPT adds utm_source=chatgpt.com to the links it sends visitors through. A tool that reads that tag knows the visitor came from ChatGPT. A tool that relies on the referrer alone may see nothing, because browsers don’t send a referrer on every visit, and it counts the visit as direct.' },
+        { kind: 'p', text: 'In Vercel, for example, the UTM report is only available on Pro with the Web Analytics Plus add-on and on Enterprise. That is why Vercel didn’t show us the ChatGPT visitor; most likely the tag is what Google Analytics read.' },
+        { kind: 'p', text: 'Some visitors no tool can attribute: someone who read your name in ChatGPT and typed it into the browser, or copied the link without the tag. The number you see is a floor, not the full count.' },
+        { kind: 'h2', text: 'How to find ChatGPT visitors in Google Analytics 4' },
+        {
+          kind: 'ol',
+          items: [
+            'Open Reports, then Acquisition, then Traffic acquisition.',
+            'In the Session default channel group column, look for AI Assistant. Google added this channel in May 2026 and groups visits from ChatGPT, Gemini and Claude in it.',
+            'To see each assistant on its own, switch the column to Session source / medium and look for chatgpt.com.',
+            'Add Landing page to see which page the visitor entered on: that is the page ChatGPT trusts.',
+          ],
+        },
+        { kind: 'note', text: 'Google hasn’t published the full list of assistants in the AI Assistant channel, so if one is missing there, look for it in Session source.' },
+        { kind: 'h2', text: 'How to tell if ChatGPT reads your site: the three bots' },
+        {
+          kind: 'ul',
+          items: [
+            'OAI-SearchBot: collects pages so they can appear in ChatGPT’s search answers. OpenAI says sites that block it won’t be shown in those answers. Seeing it in your logs is the signal that matters most.',
+            'GPTBot: collects content that may be used to train OpenAI’s models. Blocking it doesn’t hide your store from ChatGPT search.',
+            'ChatGPT-User: opens your page when a user asks for it in a chat. It is not an automatic crawler, and OpenAI says robots.txt rules may not apply to it.',
+            'OAI-AdsBot: only visits pages submitted as ads on ChatGPT, so you won’t see it unless you advertise.',
+          ],
+        },
+        { kind: 'p', text: 'You find these names in your server logs, in the user agent field, or in your hosting dashboard. On Vercel, for example, the AI Traffic page in Observability, added in October 2026, lists each bot Vercel has verified and the pages it requested. Remember that anyone can put a bot’s name in a request, so rely on what your host verifies.' },
+        { kind: 'h2', text: 'A bot reading your page is not ChatGPT naming you' },
+        { kind: 'p', text: 'OAI-SearchBot reading your page means it is now within reach of ChatGPT search, not that ChatGPT names your store when a shopper asks. And a visit from ChatGPT doesn’t tell you which question surfaced you, or who was named alongside or instead of you. There is one way to find that out: ask ChatGPT your shoppers’ own questions and read the answer.' },
+        { kind: 'h2', text: 'What to do this week' },
+        {
+          kind: 'ol',
+          items: [
+            'Check that robots.txt doesn’t block OAI-SearchBot, or block every bot by accident with User-agent: *.',
+            'Open Google Analytics 4, find the AI Assistant channel, and note the number every week.',
+            'Look at landing pages: a page ChatGPT sends visitors to deserves more pages like it.',
+            'After you publish a new page, watch your bot logs: GPTBot read our new guide within a day of publishing.',
+            'Don’t judge from one or two visits; compare weeks, not days.',
+          ],
+        },
+        { kind: 'note', text: 'AITCHEK checks whether your store blocks AI bots, asks ChatGPT and Google AI Mode your shoppers’ questions, and shows the answer word for word and who was named instead of you. The first scan is free.' },
+        { kind: 'link', text: 'Every AI crawler, and which to allow in robots.txt', href: '/en/guides/ai-crawlers-search-vs-training' },
+        { kind: 'link', text: 'Free robots.txt check: does your store block ChatGPT’s bots?', href: '/en/tools/ai-crawlers' },
+      ],
+    },
+  },
 ];
 
 export const guideBySlug = (slug: string): Guide | undefined => GUIDES.find((g) => g.slug === slug);
+
+/** صورة الدليل: غلافه إن كان له غلاف، وإلا صورة الموقع العامّة. */
+export const guideImage = (guide: Guide, lang: 'ar' | 'en'): string => guide.image?.[lang] ?? `/brand/og-${lang}.png`;
 
 export const guidePath = (slug: string, lang: 'ar' | 'en'): string =>
   lang === 'ar' ? `/guides/${slug}` : `/en/guides/${slug}`;

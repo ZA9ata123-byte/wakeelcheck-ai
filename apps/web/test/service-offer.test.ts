@@ -47,11 +47,12 @@ test('خطة الإصلاح دفعة واحدة كاملة: لا «نصف» في
 // ── العرض عند النتيجة (22 ديسمبر 2026) ──────────────────────
 // قيس على iPhone 13: عرض الخدمة كان على بُعد 3.2 شاشة، بعد ثلاثة أزرار أخرى.
 
-import { resultOffer } from '../lib/service-offer';
+import { FIX_DELIVERS, resultOffer } from '../lib/service-offer';
+import { FIX_PLAN } from '../lib/fix-plan';
 
-const weak = { type: 'store' as const, mentioned: 0, answers: 4, failed: 3, failedShare: 0.8, domain: 'example.sa', reportUrl: 'https://aitchek.online/?r=abc-1' };
+const weak = { type: 'store' as const, mentioned: 0, answers: 4, failed: 3, failedShare: 0.8 };
 
-test('نتيجةٌ ضعيفة: عرضٌ بأرقام فحصه، والثمن، وواتساب', () => {
+test('نتيجةٌ ضعيفة: عرضٌ بأرقام فحصه، والثمن، وزرّ دفعٍ واحد', () => {
   const ar = resultOffer('ar', weak);
   assert.ok(ar);
   assert.equal(ar.verdict, 'ذُكر متجرك في 0 من 4 إجابات.');
@@ -62,11 +63,24 @@ test('نتيجةٌ ضعيفة: عرضٌ بأرقام فحصه، والثمن، �
   assert.match(en?.price ?? '', /\$533/);
 });
 
-test('رسالة واتساب جاهزة: المتجر ورابط تقريره، بلا بريد ولا شيء آخر', () => {
-  const url = new URL(resultOffer('ar', weak)?.whatsapp ?? '');
-  assert.equal(url.origin, 'https://wa.me');
-  const text = url.searchParams.get('text') ?? '';
-  assert.ok(text.includes('example.sa') && text.includes('https://aitchek.online/?r=abc-1'), text);
+// قرار الرئيس، 22 ديسمبر: لا واتساب — من يريد يدفع، ثم نتواصل نحن. فالعرض يجيب
+// قبل أن يُسأل: ماذا يستلم، وما نحتاج منه، ومتى.
+test('العرض واضحٌ بلا سؤال: ما يستلمه، وما نحتاجه منه، وما بعد الدفع. ولا واتساب', () => {
+  for (const [l, type] of [['ar', 'store'], ['ar', 'service'], ['en', 'store'], ['en', 'app']] as const) {
+    const o = resultOffer(l, { ...weak, type });
+    assert.ok(o);
+    assert.deepEqual(o.gets, FIX_DELIVERS[l][type === 'store' ? 'store' : 'other']);
+    assert.ok(o.gets.length >= 5);
+    assert.match(o.need, l === 'ar' ? /بدون كلمة مرور/ : /no password/i);
+    assert.match(o.after, l === 'ar' ? /استمارة.*يوم عمل/ : /form.*business day/i);
+    assert.match(o.time, l === 'ar' ? /أسبوعين/ : /two weeks/i);
+    assert.doesNotMatch(JSON.stringify(o), /واتساب|whatsapp|wa\.me/i);
+  }
+});
+
+test('ما يستلمه واحدٌ في كلّ مكان: التقرير، وبطاقة الخدمة، وصفحة /fix', () => {
+  assert.deepEqual([...FIX_PLAN.get], [...FIX_DELIVERS.ar.store]);
+  for (const l of ['ar', 'en'] as const) assert.equal(serviceOffer(l, 'store', 0, 4).fix.items, FIX_DELIVERS[l].store.join(' · '));
 });
 
 test('ضعيفةٌ = لم يُذكر، أو موقعٌ أغلب قواعده راسبة. والقويّة لا يُعرض عليها إصلاح', () => {
@@ -79,7 +93,7 @@ test('ضعيفةٌ = لم يُذكر، أو موقعٌ أغلب قواعده ر�
 test('لا وعد بالظهور، ولا «متجر» لشركة، ولا رقمٌ عن إصلاحٍ لا وجود له', () => {
   for (const l of ['ar', 'en'] as const) {
     assert.match(resultOffer(l, weak)?.fine ?? '', l === 'ar' ? /لا أحد يضمن/ : /nobody can guarantee/i);
-    const svc = JSON.stringify({ ...resultOffer(l, { ...weak, type: 'service' }), whatsapp: '' });
+    const svc = JSON.stringify(resultOffer(l, { ...weak, type: 'service' }));
     assert.ok(!/متجر|store/i.test(svc), svc);
     assert.equal(resultOffer(l, { ...weak, failed: 0, failedShare: 0 })?.found, '');
   }

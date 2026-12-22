@@ -10,6 +10,8 @@
  * ChatGPT وGoogle.
  */
 
+import { FIX_DELIVERS } from './service-offer';
+
 export const FIX_PATH = '/fix';
 
 export const FIX_PLAN = {
@@ -21,12 +23,8 @@ export const FIX_PLAN = {
   price: '‎$533',
   priceNote: 'حوالي 2,000 ريال · دفعة واحدة · التطبيق خلال أسبوعين',
   getTitle: 'شنو تاخذ',
-  get: [
-    'فحص البداية: أسئلة زبائنك على ChatGPT وGoogle AI، ومين يُذكر بدالك.',
-    'تطبيق الإصلاحات داخل متجرك: الأوصاف، صفحات المنتجات، الـSEO، الأسئلة الشائعة، والبيانات المنظمة.',
-    'مقارنة قبل وبعد بالأرقام.',
-    'اشتراك الأداة مجاناً 3 أشهر مع الخطة: متابعة متجرك كل 3 أيام.',
-  ],
+  // القائمة نفسها في التقرير وبطاقة الخدمة (lib/service-offer).
+  get: FIX_DELIVERS.ar.store,
   stepsTitle: 'شنو نسوي حنا، خطوة بخطوة',
   steps: [
     'تدفع، وتعبّي استمارة البدء في دقيقتين.',

@@ -210,8 +210,13 @@
 .result-verdict .button{flex:none}
 .fix-now{border-color:var(--accent)}
 .fix-now>p{font-size:14px;line-height:1.8}
-.fix-now>.fix-now-price{margin:10px 0 14px;color:var(--text);font-weight:700}
-.fix-now .button{width:100%;margin-top:8px}
+.fix-now h3{margin:16px 0 6px;font-size:14px}
+.fix-now ul{margin:0 0 14px;padding-inline-start:18px;display:grid;gap:6px;font-size:14px;line-height:1.75}
+.fix-now>.fix-now-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:14px 0;color:var(--text)}
+.fix-now-price strong{font-size:22px}
+.fix-now-price span{font-size:13px;color:var(--muted)}
+.fix-now .button{width:100%}
+.fix-now>.text-button{color:var(--accent)}
 .fix-now>.micro{margin-top:12px;font-size:12px}
 @media(max-width:760px){.result-verdict{flex-direction:column;align-items:stretch;gap:12px}}
 .result-verdict strong{color:var(--text)}

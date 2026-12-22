@@ -9,10 +9,53 @@
  * خطة الإصلاح دفعةً واحدة كاملة (قرار الرئيس، 18 ديسمبر 2026).
  */
 
-import { FOUNDER } from './about-copy';
-
 export type OfferLocale = 'ar' | 'en';
 export type OfferType = 'store' | 'service' | 'app';
+
+/**
+ * ما يستلمه من يشتري خطة الإصلاح — قائمةٌ واحدة للتقرير وبطاقة الخدمة وصفحة
+ * `/fix`. كانت كلّ واحدة تَعِد بشيء (22 ديسمبر 2026)، فيُسأل الرئيس ما الصحيح.
+ */
+export const FIX_DELIVERS = {
+  ar: {
+    store: [
+      'قياس قبل وبعد: وش يقول ChatGPT وGoogle AI لزبونك، ومين يُذكر بدالك.',
+      'البيانات المنظمة لمنتجاتك: السعر والتوفّر والتقييم.',
+      'أوصاف وصفحات المنتجات، والـSEO، والأسئلة الشائعة.',
+      'خريطة الموقع، والتسجيل في Bing، وتجهيز SPF وDMARC لبريدك.',
+      'دليل شراء واحد يجاوب على سؤال زبونك.',
+      'اشتراك الأداة مجاناً 3 أشهر: متابعة كل 3 أيام.',
+    ],
+    other: [
+      'قياس قبل وبعد: وش يقول ChatGPT وGoogle AI لعميلك، ومين يُذكر بدالك.',
+      'البيانات المنظمة لنشاطك وعنوانك وخدماتك.',
+      'صفحات الخدمات، والـSEO، والأسئلة الشائعة.',
+      'خريطة الموقع، والتسجيل في Bing، وتجهيز SPF وDMARC لبريدك.',
+      'دليل واحد يجاوب على سؤال عميلك.',
+      'اشتراك الأداة مجاناً 3 أشهر: متابعة كل 3 أيام.',
+    ],
+  },
+  en: {
+    store: [
+      'A before-and-after measurement: what ChatGPT and Google AI tell your customers, and who they name instead.',
+      'Structured data for your products: price, availability, rating.',
+      'Product descriptions and pages, SEO, and FAQs.',
+      'Sitemap, Bing registration, and SPF and DMARC records ready for your email.',
+      'One buying guide that answers your customer’s question.',
+      'The tool free for 3 months: monitoring every 3 days.',
+    ],
+    other: [
+      'A before-and-after measurement: what ChatGPT and Google AI tell your customers, and who they name instead.',
+      'Structured data for your business, address and services.',
+      'Service pages, SEO, and FAQs.',
+      'Sitemap, Bing registration, and SPF and DMARC records ready for your email.',
+      'One guide that answers your customer’s question.',
+      'The tool free for 3 months: monitoring every 3 days.',
+    ],
+  },
+} as const;
+
+const delivers = (locale: OfferLocale, type: OfferType): readonly string[] => FIX_DELIVERS[locale][type === 'store' ? 'store' : 'other'];
 
 export interface ServiceOffer {
   title: string;
@@ -46,10 +89,7 @@ export function serviceOffer(locale: OfferLocale, type: OfferType, mentioned: nu
         name: 'خطة الإصلاح',
         price: '$533',
         terms: 'دفعة واحدة · تسليم خلال أسبوعين',
-        items:
-          type === 'store'
-            ? 'Schema المنتجات (السعر والتوفر والتقييم)، خريطة الموقع، التسجيل في Bing، دليل شراء، وSPF وDMARC.'
-            : 'Schema نشاطك وعنوانك، خريطة الموقع، التسجيل في Bing، دليل واحد لعملائك، وSPF وDMARC.',
+        items: delivers(locale, type).join(' · '),
         cta: 'ابدأ خطة الإصلاح',
       },
       care: {
@@ -73,10 +113,7 @@ export function serviceOffer(locale: OfferLocale, type: OfferType, mentioned: nu
       name: 'Fix Plan',
       price: '$533',
       terms: 'One payment · delivered within two weeks',
-      items:
-        type === 'store'
-          ? 'Product schema (price, availability, rating), sitemap, Bing registration, a buying guide, SPF and DMARC.'
-          : 'Business and address schema, sitemap, Bing registration, one guide for your customers, SPF and DMARC.',
+      items: delivers(locale, type).join(' · '),
       cta: 'Start the Fix Plan',
     },
     care: {
@@ -127,8 +164,8 @@ export const NUDGE_KEY = 'aitchek-offer-nudge';
 /**
  * من طلعت نتيجته ضعيفة هو أقرب زبون للخدمة، وكان يهبط ثلاث شاشات ليراها
  * (22 ديسمبر 2026). فالحكم في أعلى التقرير بأرقام فحصه، والعرض بعد «من ذُكر
- * بدلاً منك» مباشرةً: ثمنٌ واحد، وواتساب لمن يريد أن يسأل قبل 533 دولاراً،
- * ودفعٌ مباشر لمن قرّر.
+ * بدلاً منك» مباشرةً: ماذا يستلم، وما نحتاج منه، وزرّ دفعٍ واحد. لا واتساب (قرار
+ * الرئيس): من يريد يدفع، ثم نتواصل نحن.
  */
 export interface ResultFacts {
   type: OfferType;
@@ -137,21 +174,24 @@ export interface ResultFacts {
   /** قواعد الجاهزية الراسبة، ونصيبها من الوزن (0 إلى 1). */
   failed: number;
   failedShare: number;
-  domain: string;
-  reportUrl: string;
 }
 
 export interface ResultOffer {
   verdict: string;
   found: string;
   title: string;
+  getTitle: string;
+  gets: readonly string[];
+  /** ما نحتاجه منه. */
+  need: string;
   price: string;
-  ask: string;
+  time: string;
   pay: string;
+  /** ما يحدث بعد الدفع مباشرةً. */
+  after: string;
   /** زرّ أعلى التقرير، ينزل إلى العرض. */
   jump: string;
   fine: string;
-  whatsapp: string;
 }
 
 /** موقعٌ رسب في هذا القدر من وزن القواعد يحتاج إصلاحاً، ولو ذُكر. */
@@ -166,7 +206,6 @@ export function resultOffer(locale: OfferLocale, f: ResultFacts): ResultOffer | 
   if (!missed && f.failedShare < WEAK_SHARE) return null;
 
   const { price } = serviceOffer(locale, f.type, f.mentioned, f.answers).fix;
-  const wa = (text: string): string => `${FOUNDER.whatsappLink}?${new URLSearchParams({ text }).toString().replace(/\+/g, '%20')}`;
 
   if (locale === 'ar') {
     const who = f.type === 'store' ? 'متجرك' : 'نشاطك';
@@ -174,12 +213,15 @@ export function resultOffer(locale: OfferLocale, f: ResultFacts): ResultOffer | 
       verdict: f.answers > 0 ? `ذُكر ${who} في ${f.mentioned} من ${f.answers} إجابات.` : '',
       found: f.failed > 0 ? `ولقينا في موقعك ${FOUND_AR(f.failed)}.` : '',
       title: 'تبينا نصلّحها بدالك؟',
-      price: `خطة الإصلاح · ${price} دفعة واحدة · خلال أسبوعين`,
-      ask: 'كلّمنا على واتساب',
-      pay: `ابدأ الآن · ${price}`,
+      getTitle: 'وش تستلم',
+      gets: delivers(locale, f.type),
+      need: 'نحتاج منك: تضيفنا موظفاً في لوحة موقعك بصلاحيات محدّدة، بدون كلمة مرور.',
+      price: `${price} دفعة واحدة`,
+      time: 'جاهزة خلال أسبوعين من إضافتنا',
+      pay: 'ادفع وابدأ',
+      after: 'بعد الدفع تطلع لك استمارة دقيقتين، ونراسلك خلال يوم عمل.',
       jump: 'صلّحوها لي',
-      fine: 'نصلّح الأسباب التقنية والمحتوى. ولا أحد يضمن ما يكتبه ChatGPT أو Google.',
-      whatsapp: wa(`السلام عليكم، فحصت ${f.domain} في AITCHEK وأبغى أسأل عن خطة الإصلاح.\nالتقرير: ${f.reportUrl}`),
+      fine: 'نضمن لك تطبيق كل اللي فوق. ولا أحد يضمن ما يكتبه ChatGPT أو Google.',
     };
   }
   const who = f.type === 'store' ? 'Your store' : f.type === 'app' ? 'Your app' : 'Your business';
@@ -187,11 +229,14 @@ export function resultOffer(locale: OfferLocale, f: ResultFacts): ResultOffer | 
     verdict: f.answers > 0 ? `${who} was named in ${f.mentioned} of ${f.answers} answers.` : '',
     found: f.failed > 0 ? `We found ${f.failed} thing${f.failed === 1 ? '' : 's'} to fix on your site.` : '',
     title: 'Want us to fix it for you?',
-    price: `Fix Plan · ${price}, one payment · within two weeks`,
-    ask: 'Ask us on WhatsApp',
-    pay: `Start now · ${price}`,
+    getTitle: 'What you get',
+    gets: delivers(locale, f.type),
+    need: 'From you: add us as a staff member on your site with limited permissions, no password.',
+    price: `${price}, one payment`,
+    time: 'Done within two weeks of adding us',
+    pay: 'Pay and start',
+    after: 'After payment you get a two-minute form, and we email you within one business day.',
     jump: 'Fix it for me',
-    fine: 'We fix the technical causes and the content. Nobody can guarantee what ChatGPT or Google writes.',
-    whatsapp: wa(`Hi, I scanned ${f.domain} on AITCHEK and want to ask about the Fix Plan.\nReport: ${f.reportUrl}`),
+    fine: 'We guarantee everything above gets done. Nobody can guarantee what ChatGPT or Google writes.',
   };
 }

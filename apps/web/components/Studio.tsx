@@ -1102,8 +1102,6 @@ export default function Studio({ locale, guides = [], featured = [] }: { locale:
           answers: answers.length,
           failed: failedRules.length,
           failedShare: rulesWeight === 0 ? 0 : failedRules.reduce((sum, r) => sum + r.weight, 0) / rulesWeight,
-          domain: scan.profile.domain,
-          reportUrl: `https://aitchek.online/${ar ? '' : 'en'}?r=${encodeURIComponent(scan.id)}`,
         });
 
   const evidence = (
@@ -1197,19 +1195,28 @@ export default function Studio({ locale, guides = [], featured = [] }: { locale:
             <p>
               {fixNow.verdict} {fixNow.found}
             </p>
-            <p className="fix-now-price">{fixNow.price}</p>
-            <a
-              className="button primary"
-              href={fixNow.whatsapp}
-              target="_blank"
-              rel="noopener"
-              onClick={() => track('service_whatsapp', { plan: 'fix', lang: locale })}
-            >
-              {fixNow.ask}
-            </a>
-            <button className="button secondary" onClick={() => void subscribe('fix')}>
+            <h3>{fixNow.getTitle}</h3>
+            <ul>
+              {fixNow.gets.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+            </ul>
+            <p>{fixNow.need}</p>
+            <p className="fix-now-price">
+              <strong>
+                <bdi>{fixNow.price}</bdi>
+              </strong>
+              <span>{fixNow.time}</span>
+            </p>
+            <button className="button primary" onClick={() => void subscribe('fix')}>
               {fixNow.pay}
             </button>
+            <p className="micro">{fixNow.after}</p>
+            {ar && (
+              <a className="text-button" href="/fix">
+                التفاصيل والأسئلة الشائعة
+              </a>
+            )}
             <p className="micro">{fixNow.fine}</p>
           </section>
         )}

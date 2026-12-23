@@ -14,7 +14,8 @@ import type { Digest, Engine, FetchResult, ScanResult } from '@wakeelcheck/core'
 import { safeFetch } from '@wakeelcheck/fetcher';
 import { fakeProvider, withFallback, type LlmProvider } from '@wakeelcheck/llm';
 import { isDemo, llmChain, llmKeys } from './llm-env';
-import type { PipelineDeps, SecurityCollected } from '@wakeelcheck/pipeline';
+import { after } from 'next/server';
+import { askSingle, type PipelineDeps, type SecurityCollected } from '@wakeelcheck/pipeline';
 import type { KeyValueStore } from '@wakeelcheck/limits';
 import { HARD_DEADLINE_MS, SOFT_BUDGET_MS, launchScan, withHardDeadline } from './launch';
 import {
@@ -30,6 +31,7 @@ import {
   type StoreKind,
 } from './store';
 import { runMonitor, type MonitorOutcome } from './monitor';
+import type { InternalDeps } from './internal-scan';
 import { alertOwner } from './alert';
 import { mailerFromEnv } from './mailer';
 import { notifyDigest, type NotifyResult } from './notify';
@@ -204,6 +206,26 @@ function buildDeps(llm: LlmProvider, demo: boolean, engines: EngineClient[]): Pi
 export type { StartedScan } from './scan-post';
 
 /**
+ * محرّكات الفحوص التي لا يدفعها مشترك (الزائر، وn8n): لا تستهلك آخر بحوث
+ * الشهر. المتابعة (`monitorOnce`) بلا هذا القيد.
+ */
+function reservedEngines(): EngineClient[] {
+  const env: EngineEnv = {
+    openaiApiKey: llmKeys((name) => process.env[name]).openai,
+    openaiModel: process.env['OPENAI_SEARCH_MODEL']?.trim() || null,
+    dataforseoLogin: process.env['DATAFORSEO_LOGIN'] ?? null,
+    dataforseoPassword: process.env['DATAFORSEO_PASSWORD'] ?? null,
+    perplexityApiKey: process.env['PERPLEXITY_API_KEY'] ?? null,
+    serpApiKey: process.env['SERPAPI_KEY']?.trim() || null,
+    aiModeSource: process.env['AI_MODE_SOURCE']?.trim().toLowerCase() || null,
+  };
+  const serpApiKey = env.serpApiKey ?? null;
+  return serpApiKey !== null && aiModeProvider(env) === 'serpapi'
+    ? keepReserve(buildEngines(env), { left: () => serpApiSearchesLeft(serpApiKey), reserve: serpApiReserve(process.env['SERPAPI_RESERVE']) })
+    : buildEngines(env);
+}
+
+/**
  * يبني الفحص من البيئة ويُطلقه.
  *
  * لا ننتظره هنا: الفحص عشرات الثواني، والعقد أن POST يعود فوراً بمعرّف.
@@ -214,21 +236,7 @@ export type { StartedScan } from './scan-post';
 export function startScan(input: StartInput): StartedScan {
   const { llm, demo } = buildLlm();
 
-  const env: EngineEnv = {
-    openaiApiKey: llmKeys((name) => process.env[name]).openai,
-    openaiModel: process.env['OPENAI_SEARCH_MODEL']?.trim() || null,
-    dataforseoLogin: process.env['DATAFORSEO_LOGIN'] ?? null,
-    dataforseoPassword: process.env['DATAFORSEO_PASSWORD'] ?? null,
-    perplexityApiKey: process.env['PERPLEXITY_API_KEY'] ?? null,
-    serpApiKey: process.env['SERPAPI_KEY']?.trim() || null,
-    aiModeSource: process.env['AI_MODE_SOURCE']?.trim().toLowerCase() || null,
-  };
-  // الزائر لا يستهلك آخر بحوث الشهر: هي لمن يدفع. المتابعة (monitorOnce) بلا هذا القيد.
-  const serpApiKey = env.serpApiKey ?? null;
-  const engines =
-    serpApiKey !== null && aiModeProvider(env) === 'serpapi'
-      ? keepReserve(buildEngines(env), { left: () => serpApiSearchesLeft(serpApiKey), reserve: serpApiReserve(process.env['SERPAPI_RESERVE']) })
-      : buildEngines(env);
+  const engines = reservedEngines();
 
   const scanId = randomUUID();
   const deps = withHardDeadline(buildDeps(llm, demo, engines), HARD_DEADLINE_MS);
@@ -289,4 +297,17 @@ export async function monitorOnce(monitor: Monitor): Promise<MonitorOutcome> {
     now: () => new Date(),
     newId: () => randomUUID(),
   });
+}
+
+// ── الواجهة الداخلية (n8n) ───────────────────────────────────
+
+export function internalDeps(): InternalDeps {
+  const { llm, demo } = buildLlm();
+  return {
+    store,
+    env: (name) => process.env[name],
+    now: () => new Date(),
+    schedule: (task) => after(task),
+    ask: demo ? null : (req) => askSingle(req, withHardDeadline(buildDeps(llm, demo, reservedEngines()), HARD_DEADLINE_MS)),
+  };
 }

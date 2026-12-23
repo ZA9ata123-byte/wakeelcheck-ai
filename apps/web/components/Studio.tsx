@@ -742,7 +742,7 @@ export default function Studio({ locale, guides = [], featured = [] }: { locale:
               <span>{t.heroB}</span>
             </h1>
             <p className="hero-sub">{t.sub}</p>
-            <form className="scan-form" id="scan-form" noValidate onSubmit={submit}>
+            <form className="scan-form" data-clarity-mask="true" id="scan-form" noValidate onSubmit={submit}>
               <label htmlFor="domain" className="sr-only">
                 {t.domain}
               </label>
@@ -1480,6 +1480,7 @@ export default function Studio({ locale, guides = [], featured = [] }: { locale:
           {scan !== null && scan.status === 'done' && (
             <form
               className="report-mail"
+              data-clarity-mask="true"
               onSubmit={(e) => {
                 e.preventDefault();
                 const email = reportMail.trim();

@@ -35,7 +35,13 @@ export type FunnelParams = {
 
 type Gtag = (command: 'event', name: string, params: Record<string, string | boolean | number>) => void;
 
-export function track(event: FunnelEvent, params: FunnelParams = {}, target: { gtag?: unknown } | undefined = globalThis as { gtag?: unknown }): void {
+export function track(event: FunnelEvent, params: FunnelParams = {}, target: { gtag?: unknown; clarity?: unknown } | undefined = globalThis as { gtag?: unknown; clarity?: unknown }): void {
+  // Clarity: الاسم وحده، لتصفية التسجيلات («وصل إلى النتيجة ولم يدفع»).
+  try {
+    if (typeof target?.clarity === 'function') (target.clarity as (command: 'event', name: string) => void)('event', event);
+  } catch {
+    // القياس لا يكسر الفحص أبداً.
+  }
   const gtag = target?.gtag;
   if (typeof gtag !== 'function') return;
   const clean: Record<string, string | boolean | number> = {};

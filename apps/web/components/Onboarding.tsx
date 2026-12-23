@@ -138,7 +138,7 @@ export default function Onboarding({ lang }: { lang: Lang }) {
             {t.done}
           </p>
         ) : (
-          <form className="onboarding-form" onSubmit={(e) => void submit(e)}>
+          <form className="onboarding-form" data-clarity-mask="true" onSubmit={(e) => void submit(e)}>
             <label>
               {t.domain} *
               <input name="domain" required inputMode="url" autoCapitalize="none" spellCheck={false} dir="ltr" placeholder="yourstore.com" maxLength={253} />

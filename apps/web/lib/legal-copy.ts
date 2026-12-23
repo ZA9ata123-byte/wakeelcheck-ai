@@ -108,7 +108,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
         {
           h: 'من يعالجها معنا',
           p: [
-            'OpenAI (أسئلة ChatGPT)، وSerpApi وDataForSEO (إجابات Google)، وVercel (الاستضافة والإحصاءات)، وGoogle Analytics (الإحصاءات)، وUpstash (الذاكرة المؤقتة)، وNeon (قاعدة البيانات)، وCloudflare Turnstile (التحقّق من أنك لست برنامجاً)، وResend (إرسال البريد)، ومزوّدة الدفع: Lemon Squeezy أو Creem (الدفع).',
+            'OpenAI (أسئلة ChatGPT)، وSerpApi وDataForSEO (إجابات Google)، وVercel (الاستضافة والإحصاءات)، وGoogle Analytics (الإحصاءات)، وMicrosoft Clarity (خرائط النقر وتسجيل الجلسات)، وUpstash (الذاكرة المؤقتة)، وNeon (قاعدة البيانات)، وCloudflare Turnstile (التحقّق من أنك لست برنامجاً)، وResend (إرسال البريد)، ومزوّدة الدفع: Lemon Squeezy أو Creem (الدفع).',
             'نرسل إلى محرّكات الذكاء الاصطناعي أسئلةً عن متجرك وفئته وبلده، لا بياناتك الشخصية.',
           ],
         },
@@ -117,6 +117,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
           p: [
             'نستعمل Vercel Analytics، وهي لا تستعمل ملفّات ارتباط ولا تتبّعك بين المواقع.',
             'ونستعمل Google Analytics لنعرف أيّ الصفحات تُقرأ ومن أين يأتي الزوّار. لا نستعمله للإعلانات، ولا نرسل إليه اسمك ولا بريدك. في الاتحاد الأوروبي وبريطانيا وسويسرا لا يضع ملفّات ارتباط، ويرسل إشارات مجهولة فقط. وفي غيرها يضع ملفّات ارتباط للإحصاء، ويمكنك حظرها من متصفّحك أو بإضافة Google الرسمية لإيقاف Analytics.',
+            'ونستعمل Microsoft Clarity لنرى كيف تُستعمل الصفحات: أين ينقر الزوّار وإلى أين يمرّرون، مع تسجيلات للجلسات. لا نستعمله للإعلانات، ولا نرسل إليه اسمك ولا بريدك. في الاتحاد الأوروبي وبريطانيا وسويسرا لا يضع ملفّات ارتباط. وفي غيرها يضع ملفّات ارتباط للإحصاء، ويمكنك حظرها من متصفّحك.',
             'ونحفظ في متصفّحك اختيارك للوضع الداكن أو الفاتح وتقليل الحركة، ورمز الشريك إن جئت عن طريقه.',
           ],
         },
@@ -235,7 +236,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
         {
           h: 'Who processes it with us',
           p: [
-            'OpenAI (ChatGPT questions), SerpApi and DataForSEO (Google answers), Vercel (hosting and analytics), Google Analytics (analytics), Upstash (cache), Neon (database), Cloudflare Turnstile (bot check), Resend (email delivery), and our payment provider, Lemon Squeezy or Creem (payments).',
+            'OpenAI (ChatGPT questions), SerpApi and DataForSEO (Google answers), Vercel (hosting and analytics), Google Analytics (analytics), Microsoft Clarity (heatmaps and session recordings), Upstash (cache), Neon (database), Cloudflare Turnstile (bot check), Resend (email delivery), and our payment provider, Lemon Squeezy or Creem (payments).',
             'We send AI engines questions about your store, its category and its country — not your personal data.',
           ],
         },
@@ -244,6 +245,7 @@ export const legal: Record<'ar' | 'en', Record<LegalKind, LegalDoc>> = {
           p: [
             'We use Vercel Analytics, which uses no cookies and does not track you across sites.',
             'We also use Google Analytics to learn which pages are read and where visitors come from. We do not use it for advertising and never send it your name or email. In the EU, UK and Switzerland it sets no cookies and sends only anonymous signals. Elsewhere it sets analytics cookies, which you can block in your browser or with Google’s official Analytics opt-out add-on.',
+            'We use Microsoft Clarity to see how pages are used: where visitors click and how far they scroll, with session recordings. We do not use it for advertising and never send it your name or email. In the EU, UK and Switzerland it sets no cookies. Elsewhere it sets analytics cookies, which you can block in your browser.',
             'Your browser also stores your dark/light and reduced-motion preferences, and the partner code if a partner referred you.',
           ],
         },

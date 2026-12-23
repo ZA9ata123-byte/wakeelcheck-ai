@@ -4,6 +4,7 @@ import LangHint from '@/components/LangHint';
 import { LANG_BOOT } from '@/lib/lang-hint';
 import AffiliateCapture from '@/components/AffiliateCapture';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
+import Clarity from '@/components/Clarity';
 import '../globals.css';
 import { PAGES, SEO_DESCRIPTION, SITE, alternatesFor } from '@/lib/seo';
 
@@ -58,6 +59,7 @@ export default function EnglishLayout({ children }: { children: React.ReactNode 
         <AffiliateCapture />
         <Analytics />
         <GoogleAnalytics />
+        <Clarity />
       </body>
     </html>
   );

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Engine, EngineAnswer, RuleResult, ScanResult } from '@wakeelcheck/core';
 import { diffScans } from '../src/diff.ts';
-import { baselineDigest, countAr, weeklyDigest } from '../src/digest.ts';
+import { baselineDigest, countAr, standingOf, weeklyDigest } from '../src/digest.ts';
 
 /**
  * النشرة — كلّ جملةٍ فيها ادّعاء.
@@ -67,61 +67,98 @@ const rule = (key: string, passed: boolean, ar: string, weight = 6): RuleResult 
   evidence: '',
 });
 
+const compare = (before: ScanResult, after: ScanResult) =>
+  weeklyDigest(diffScans(before, after), 'noura.sa', standingOf(after, null));
+
 const Q1 = 'وش أفضل متجر عبايات في الرياض؟';
 const Q2 = 'عبايات بأقل من 300 ريال؟';
 
 // ── النبرة ───────────────────────────────────────────────────
 
 test('الاختفاء ينبّه، وعنوانه يسمّي المحرّك', () => {
-  const d = weeklyDigest(
-    diffScans(week([{ q: Q1, engine: 'chatgpt', mentioned: true }]), week([{ q: Q1, engine: 'chatgpt', mentioned: false }])),
-    'noura.sa'
-  );
+  const d = compare(week([{ q: Q1, engine: 'chatgpt', mentioned: true }]), week([{ q: Q1, engine: 'chatgpt', mentioned: false }]));
 
   assert.equal(d.tone, 'alert');
   assert.equal(d.headline.ar, 'noura.sa اختفى من ChatGPT في آخر قياس');
   assert.equal(d.lines[0]?.ar, 'اختفيتَ من إجابات ChatGPT.');
 });
 
-test('منافسٌ ظهر ينبّه — هو تهديدٌ ولو لم تختفِ', () => {
-  const d = weeklyDigest(
-    diffScans(
-      week([{ q: Q1, engine: 'chatgpt', mentioned: false }]),
-      week([{ q: Q1, engine: 'chatgpt', mentioned: false, rivals: ['بيت الأناقة'] }])
-    ),
-    'noura.sa'
+test('اسمٌ جديد في محرّكٍ واحد: سطرٌ لا إنذار — الأسماء تتبدّل كلّ قياس', () => {
+  const d = compare(
+    week([{ q: Q1, engine: 'chatgpt', mentioned: false }]),
+    week([{ q: Q1, engine: 'chatgpt', mentioned: false, rivals: ['بيت الأناقة'] }])
   );
 
+  assert.equal(d.tone, 'quiet');
+  assert.equal(d.headline.ar, 'noura.sa: ذُكر في 0 من إجابةٍ واحدة');
+  assert.equal(d.lines[0]?.ar, 'ما زال اسمك غائباً، كما في القياس السابق.');
+  assert.equal(d.lines[1]?.ar, 'ظهر «بيت الأناقة» في إجابات محرّكٍ واحد لم يكن فيها.');
+});
+
+test('الاسم الجديد نفسه في محرّكين: إنذارٌ يسمّيه', () => {
+  const both = (rivals: string[]) =>
+    week([
+      { q: Q1, engine: 'chatgpt', mentioned: true },
+      { q: Q1, engine: 'ai_mode', mentioned: true, rivals },
+    ].map((s) => ({ ...s, rivals })) as Said[]);
+  const d = compare(both([]), both(['بيت الأناقة']));
+
   assert.equal(d.tone, 'alert');
-  assert.equal(d.lines[0]?.ar, 'ظهر «بيت الأناقة» في إجابات محرّكٍ واحد لم يكن فيها.');
+  assert.equal(d.headline.ar, 'اسمٌ جديد في إجابات محرّكين: «بيت الأناقة» · noura.sa');
+});
+
+test('اختفاء منافس وحده ليس خبراً طيّباً عنك', () => {
+  const d = compare(
+    week([{ q: Q1, engine: 'chatgpt', mentioned: false, rivals: ['بيت الأناقة'] }]),
+    week([{ q: Q1, engine: 'chatgpt', mentioned: false }])
+  );
+  assert.equal(d.tone, 'quiet');
+});
+
+test('زادت الإجابات التي تذكرك أو نقصت في المحرّك نفسه: الرقمان معاً', () => {
+  const one = week([{ q: Q1, engine: 'chatgpt', mentioned: true }, { q: Q2, engine: 'chatgpt', mentioned: false }]);
+  const two = week([{ q: Q1, engine: 'chatgpt', mentioned: true }, { q: Q2, engine: 'chatgpt', mentioned: true }]);
+
+  const up = compare(one, two);
+  assert.equal(up.tone, 'good');
+  assert.equal(up.headline.ar, 'noura.sa: ذُكر في 2 من إجابتين');
+  assert.equal(up.lines[0]?.ar, 'الإجابات التي تذكرك: 2، وكانت 1 في القياس السابق.');
+
+  const down = compare(two, one);
+  assert.equal(down.tone, 'quiet');
+  assert.equal(down.lines[0]?.en, 'Answers that mention you: 1, down from 2 last time.');
+});
+
+test('أين تقف: الأكثر ذكراً ما تكرّر وحده، والعلامة بكتابتيها واحدة', () => {
+  const s = standingOf(
+    week([
+      { q: Q1, engine: 'chatgpt', mentioned: false, rivals: ['نمشي', 'بيت الأناقة'] },
+      { q: Q2, engine: 'chatgpt', mentioned: true, rivals: ['Namshi'] },
+    ]),
+    null
+  );
+  assert.deepEqual(s, { mentioned: 1, answers: 2, top: [{ name: 'نمشي', answers: 2 }], next: null });
 });
 
 test('قاعدةٌ انكسرت تنبّه، بنصّ الحال الآن', () => {
-  const d = weeklyDigest(
-    diffScans(
+  const d = compare(
       week([{ q: Q1, engine: 'chatgpt', mentioned: true }], [rule('machine.sitemap', true, 'خريطة الموقع متاحة')]),
       week([{ q: Q1, engine: 'chatgpt', mentioned: true }], [rule('machine.sitemap', false, 'خريطة الموقع مفقودة')])
-    ),
-    'noura.sa'
-  );
+    );
 
   assert.equal(d.tone, 'alert');
   assert.ok(d.lines.some((l) => l.ar === 'انكسر: خريطة الموقع مفقودة'));
 });
 
 test('التحسّن بلا سوء: أخبارٌ طيّبة', () => {
-  const d = weeklyDigest(
-    diffScans(week([{ q: Q1, engine: 'perplexity', mentioned: false }]), week([{ q: Q1, engine: 'perplexity', mentioned: true }])),
-    'noura.sa'
-  );
+  const d = compare(week([{ q: Q1, engine: 'perplexity', mentioned: false }]), week([{ q: Q1, engine: 'perplexity', mentioned: true }]));
 
   assert.equal(d.tone, 'good');
   assert.equal(d.lines[0]?.ar, 'ظهرتَ في إجابات Perplexity.');
 });
 
 test('السوء يغلب الحُسن في النبرة، والسوء أوّل السطور', () => {
-  const d = weeklyDigest(
-    diffScans(
+  const d = compare(
       week([
         { q: Q1, engine: 'chatgpt', mentioned: true },
         { q: Q1, engine: 'perplexity', mentioned: false },
@@ -130,9 +167,7 @@ test('السوء يغلب الحُسن في النبرة، والسوء أوّل
         { q: Q1, engine: 'chatgpt', mentioned: false },
         { q: Q1, engine: 'perplexity', mentioned: true },
       ])
-    ),
-    'noura.sa'
-  );
+    );
 
   assert.equal(d.tone, 'alert');
   assert.ok(d.lines[0]?.ar.startsWith('اختفيتَ'), 'ما يحتاج تدخّلاً أولاً');
@@ -143,19 +178,16 @@ test('السوء يغلب الحُسن في النبرة، والسوء أوّل
 
 test('قورن ولم يتغيّر شيء: هدوء', () => {
   const same = () => week([{ q: Q1, engine: 'chatgpt', mentioned: true }]);
-  const d = weeklyDigest(diffScans(same(), same()), 'noura.sa');
+  const d = compare(same(), same());
 
   assert.equal(d.tone, 'quiet');
-  assert.deepEqual(d.lines, []);
+  assert.deepEqual(d.lines.map((l) => l.ar), ['لم يتغيّر عدد الإجابات التي تذكرك منذ القياس السابق.']);
   assert.equal(d.basis.ar, 'قارنّا سؤالاً واحداً على محرّكٍ واحد — السؤال نفسه في القياسين.');
 });
 
 test('لم يُقارَن شيء: لا يُدّعى هدوء', () => {
   // أسئلةٌ مختلفة: «لا تغيّر» هنا كذبٌ هادئ. النشرة تقول ما حدث فعلاً.
-  const d = weeklyDigest(
-    diffScans(week([{ q: Q1, engine: 'chatgpt', mentioned: true }]), week([{ q: Q2, engine: 'chatgpt', mentioned: false }])),
-    'noura.sa'
-  );
+  const d = compare(week([{ q: Q1, engine: 'chatgpt', mentioned: true }]), week([{ q: Q2, engine: 'chatgpt', mentioned: false }]));
 
   assert.equal(d.tone, 'incomparable');
   assert.equal(d.headline.ar, 'لم نستطع مقارنة noura.sa هذه المرّة');
@@ -179,7 +211,7 @@ test('ما لم يُقَس هذا الأسبوع يُذكر — ولا يُقر�
     },
   };
 
-  const d = weeklyDigest(diffScans(before, after), 'noura.sa');
+  const d = compare(before, after);
 
   assert.notEqual(d.tone, 'alert', 'عطلُنا ليس خبراً سيّئاً عنه');
   assert.ok(
@@ -200,8 +232,7 @@ test('العدد ومعدوده بالعربية', () => {
 });
 
 test('أكثر من محرّك يُعدّ بـ«و» عربيةً وبـand إنجليزية', () => {
-  const d = weeklyDigest(
-    diffScans(
+  const d = compare(
       week([
         { q: Q1, engine: 'chatgpt', mentioned: true },
         { q: Q1, engine: 'perplexity', mentioned: true },
@@ -212,22 +243,17 @@ test('أكثر من محرّك يُعدّ بـ«و» عربيةً وبـand إن
         { q: Q1, engine: 'perplexity', mentioned: false },
         { q: Q1, engine: 'ai_mode', mentioned: false },
       ])
-    ),
-    'noura.sa'
-  );
+    );
 
   assert.equal(d.lines[0]?.ar, 'اختفيتَ من إجابات ChatGPT، Perplexity و Google AI Mode.');
   assert.equal(d.lines[0]?.en, "You dropped out of ChatGPT, Perplexity and Google AI Mode's answers.");
 });
 
 test('كلّ سطرٍ بلغتين', () => {
-  const d = weeklyDigest(
-    diffScans(
+  const d = compare(
       week([{ q: Q1, engine: 'chatgpt', mentioned: true }], [rule('a', true, 'أ')]),
       week([{ q: Q1, engine: 'chatgpt', mentioned: false, rivals: ['بيت الأناقة'] }], [rule('a', false, 'أ')])
-    ),
-    'noura.sa'
-  );
+    );
 
   for (const line of [d.headline, d.basis, ...d.lines]) {
     assert.ok(line.ar.length > 0 && line.en.length > 0, JSON.stringify(line));
@@ -250,23 +276,20 @@ test('أوّل قياس: لا يدّعي تغيّراً ولا استقرارا�
 
 test('أسماءٌ كثيرة تغيّرت: سطرٌ للجديد وسطرٌ للغائب، ثلاثةٌ بالاسم والباقي عدداً', () => {
   const names = (p: string, n: number) => Array.from({ length: n }, (_, i) => `${p} ${'أبتثجحخدذرزس'[i]}`);
-  const d = weeklyDigest(
-    diffScans(
+  const d = compare(
       week([{ q: Q1, engine: 'chatgpt', mentioned: false, rivals: names('قديم', 14 - 2) }]),
       week([{ q: Q1, engine: 'chatgpt', mentioned: false, rivals: names('جديد', 7) }])
-    ),
-    'noura.sa'
-  );
-  assert.equal(d.lines.length, 2);
-  assert.match(d.lines[0]?.ar ?? '', /^أسماء جديدة في الإجابات: «جديد .»، «جديد .»، «جديد .»، و4 أسماء أخرى\.$/);
-  assert.match(d.lines[1]?.ar ?? '', /^غابت عن الإجابات: .*، و9 أسماء أخرى\.$/);
-  assert.match(d.lines[1]?.en ?? '', /and 9 more\.$/);
+    );
+  assert.equal(d.lines.length, 3);
+  assert.match(d.lines[1]?.ar ?? '', /^أسماء جديدة في الإجابات: «جديد .»، «جديد .»، «جديد .»، و4 أسماء أخرى\.$/);
+  assert.match(d.lines[2]?.ar ?? '', /^غابت عن الإجابات: .*، و9 أسماء أخرى\.$/);
+  assert.match(d.lines[2]?.en ?? '', /and 9 more\.$/);
 });
 
 test('قواعد كثيرة: الأثقل اثنتان بالنصّ، والباقي عدداً', () => {
   const rules = (passed: boolean) => ['a', 'b', 'c', 'e'].map((k) => rule(k, passed, `نصّ ${k}`));
   const same = [{ q: Q1, engine: 'chatgpt' as const, mentioned: true }];
-  const d = weeklyDigest(diffScans(week(same, rules(true)), week(same, rules(false))), 'noura.sa');
+  const d = compare(week(same, rules(true)), week(same, rules(false)));
   assert.equal(d.lines.filter((l) => l.ar.startsWith('انكسر:')).length, 2);
   assert.ok(d.lines.some((l) => l.ar === 'انكسر أيضاً في الموقع: 2. التفاصيل في التقرير.'));
 });
@@ -274,7 +297,7 @@ test('قواعد كثيرة: الأثقل اثنتان بالنصّ، والبا
 test('نسبة الجاهزية لا تُقارَن حين تتبدّل القواعد نفسها', () => {
   const said = [{ q: Q1, engine: 'chatgpt' as const, mentioned: true }];
   const line = (before: RuleResult[], after: RuleResult[]) =>
-    weeklyDigest(diffScans(week(said, before), week(said, after)), 'noura.sa').lines.find((l) => l.ar.startsWith('جاهزيّة'));
+    compare(week(said, before), week(said, after)).lines.find((l) => l.ar.startsWith('جاهزيّة'));
   assert.ok(line([rule('a', false, 'أ'), rule('b', false, 'ب')], [rule('a', true, 'أ'), rule('b', false, 'ب')]));
   assert.equal(line([rule('a', false, 'أ'), rule('b', false, 'ب')], [rule('a', true, 'أ')]), undefined);
 });

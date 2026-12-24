@@ -32,6 +32,35 @@ test('الرسالة بالعربية: اتجاهٌ ورابطٌ وعنوانٌ 
   assert.match(m.text, /https:\/\/aitchek\.online\/\?r=r1/);
 });
 
+test('أين تقف وماذا تصلح — في الرسالة نفسها، وأسماء الإجابات مهرّبة', () => {
+  const m = digestEmail(
+    {
+      ...DIGEST,
+      headline: { ar: 'noura.sa: ذُكر في 0 من 6 إجابات', en: 'noura.sa: mentioned in 0 of 6 answers' },
+      standing: {
+        mentioned: 0,
+        answers: 6,
+        top: [{ name: '<i>قيود</i>', answers: 4 }],
+        next: { ar: 'خريطة الموقع مفقودة', en: 'Sitemap missing' },
+      },
+    },
+    { to: 'a@b.example', domain: 'noura.sa', url: 'u', locale: 'ar' }
+  );
+  assert.equal(m.subject, 'noura.sa: ذُكر في 0 من 6 إجابات', 'النطاق مرّةً واحدة');
+  for (const body of [m.html, m.text]) {
+    assert.match(body, /0 من 6/);
+    assert.doesNotMatch(body, /إجاباتٌ ذكرتك/, 'الرقم في العنوان، فلا يُعاد تحته');
+    assert.match(body, /خريطة الموقع مفقودة/);
+  }
+  assert.doesNotMatch(m.html, /<i>قيود/);
+
+  const alert = digestEmail(
+    { ...DIGEST, standing: { mentioned: 1, answers: 6, top: [], next: null } },
+    { to: 'a@b.example', domain: 'noura.sa', url: 'u', locale: 'ar' }
+  );
+  assert.match(alert.text, /إجاباتٌ ذكرتك: 1 من 6/, 'والعنوان خبرٌ آخر: الرقم تحته');
+});
+
 test('بالإنجليزية لمن اشترك بها', () => {
   const m = digestEmail(DIGEST, { to: 'a@b.example', domain: 'noura.sa', url: 'u', locale: 'en' });
   assert.match(m.html, /dir="ltr"/);

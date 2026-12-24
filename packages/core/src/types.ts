@@ -224,13 +224,25 @@ export interface RivalReport {
 /**
  * نبرة النشرة الأسبوعية.
  *
- * - `alert`: شيءٌ ساء — اختفاء، أو منافسٌ ظهر، أو قاعدةٌ انكسرت.
- * - `good`: تحسّنٌ بلا سوء.
- * - `quiet`: قورن ولم يتغيّر شيء.
+ * - `alert`: ما يستحقّ القطع — اختفاء، أو قاعدةٌ انكسرت، أو اسمٌ جديد ظهر في
+ *   محرّكين فأكثر. اسمٌ في محرّكٍ واحد تقلّبٌ عاديّ: سطرٌ لا إنذار.
+ * - `good`: تحسّنٌ في ظهورك أو موقعك بلا سوء.
+ * - `quiet`: قورن ولا شيء يستدعي تدخّلاً.
  * - `incomparable`: لم يُقارَن الظهور ولم تتغيّر القواعد — لا يُدّعى هدوء.
  * - `baseline`: أوّل قياس — لا ماضيَ يُقارَن به بعد.
  */
 export type DigestTone = 'alert' | 'good' | 'quiet' | 'incomparable' | 'baseline';
+
+/** أين يقف المتجر الآن — من القياس الأخير وحده، لا من المقارنة. */
+export interface Standing {
+  /** كم إجابةً ذكرته، من كم إجابةٍ قِيست. */
+  mentioned: number;
+  answers: number;
+  /** الأكثر ذكراً، وعددُ إجابات كلّ اسم. فارغةٌ إن لم يتكرّر اسم. */
+  top: readonly { name: string; answers: number }[];
+  /** أثقل ما يُصلَح في الموقع، أو `null` إن نجحت القواعد كلّها. */
+  next: Bilingual | null;
+}
 
 /** ما يقرؤه التاجر عن أسبوعه — تبنيه `weeklyDigest` من `diffScans`. */
 export interface Digest {
@@ -238,6 +250,8 @@ export interface Digest {
   headline: Bilingual;
   /** الأخبار، الأهمّ أولاً. */
   lines: readonly Bilingual[];
+  /** غائبةٌ في النشرات المحفوظة قبل 24 ديسمبر 2026. */
+  standing?: Standing;
   /** على ماذا بُني الحكم — يُعرض دائماً، فلا يُقرأ الخبر بلا مقامه. */
   basis: Bilingual;
 }

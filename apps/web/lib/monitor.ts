@@ -26,11 +26,13 @@ import {
   baselineDigest,
   diffScans,
   runScan,
+  standingOf,
   weeklyDigest,
   type PipelineDeps,
   type ScanOutcome,
   type ScanRequest,
 } from '@wakeelcheck/pipeline';
+import { pickCause } from './cause';
 import { saveResult } from './store';
 
 export interface MonitorDeps {
@@ -96,10 +98,13 @@ export async function runMonitor(m: Monitor, deps: MonitorDeps): Promise<Monitor
 
     await deps.archive.save({ domain: m.domain, result, costMicros: outcome.costMicros, at });
 
+    // قاعدةٌ تعذّر تقييمها عطلٌ عندنا، لا خطوةٌ نطلبها من التاجر.
+    const cause = pickCause(result.rules.filter((r) => r.detail.en !== 'Rule evaluation failed'));
+    const standing = standingOf(result, cause?.detail ?? null);
     const digest =
       previous === undefined
-        ? baselineDigest(m.domain, result.questions.length)
-        : weeklyDigest(diffScans(previous, result), m.domain);
+        ? baselineDigest(m.domain, result.questions.length, standing)
+        : weeklyDigest(diffScans(previous, result), m.domain, standing);
 
     await deps.registry.saveDigest({ reportId, domain: m.domain, digest, at });
     await deps.registry.markRun(m.domain, at, reportId);

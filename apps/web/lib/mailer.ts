@@ -94,6 +94,9 @@ const COPY = {
   ar: {
     week: 'نشرة المتابعة',
     open: 'افتح التقرير الكامل',
+    mentioned: (n: number, of: number) => `إجاباتٌ ذكرتك: ${n} من ${of}`,
+    top: 'الأكثر ذكراً في هذه الإجابات',
+    next: 'أوّل ما يُصلَح في موقعك',
     basis: 'على ماذا بُني هذا',
     why: 'وصلتك لأنك مشترك في متابعة',
     manage: 'لإيقاف الاشتراك: من رابط إدارة الاشتراك في إيصال الدفع.',
@@ -101,6 +104,9 @@ const COPY = {
   en: {
     week: 'Your monitoring digest',
     open: 'Open the full report',
+    mentioned: (n: number, of: number) => `Answers that mention you: ${n} of ${of}`,
+    top: 'Most mentioned in these answers',
+    next: 'Fix this first on your site',
     basis: 'What this is based on',
     why: 'You get this because you subscribe to monitoring for',
     manage: 'To cancel: use the subscription management link in your payment receipt.',
@@ -118,12 +124,22 @@ export function digestEmail(
   const lines = digest.lines.map((line) => line[l]);
   const basis = digest.basis[l];
   const color = TONE_COLOR[digest.tone];
+  const s = digest.standing;
+  // الرقم في كلّ رسالة مرّةً واحدة: في العنوان، أو تحته حين يكون العنوان خبراً آخر.
+  const inHeadline = s !== undefined && headline.includes(l === 'ar' ? `${s.mentioned} من ` : `${s.mentioned} of `);
+  const count = s === undefined || s.answers === 0 || inHeadline ? null : c.mentioned(s.mentioned, s.answers);
+  const top = s?.top ?? [];
+  const next = s?.next?.[l] ?? null;
+  const label = 'margin:0 0 4px;font-size:13px;color:#536780';
 
   const html = `<!doctype html><html lang="${l}" dir="${dir}"><body style="margin:0;background:#f4f7fc;font-family:Tahoma,Arial,sans-serif;color:#10203d">
 <div style="max-width:560px;margin:0 auto;padding:28px 20px">
 <p style="margin:0 0 6px;font-size:13px;color:#536780">${c.week} · <bdi>${escape(opts.domain)}</bdi></p>
 <h1 style="margin:0 0 18px;font-size:22px;line-height:1.5;color:${color}">${escape(headline)}</h1>
+${count === null ? '' : `<p style="margin:0 0 14px;font-size:17px;font-weight:bold">${count}</p>`}
 ${lines.length > 0 ? `<ul style="margin:0 0 20px;padding-inline-start:20px;font-size:15px;line-height:1.8">${lines.map((x) => `<li>${escape(x)}</li>`).join('')}</ul>` : ''}
+${top.length > 0 ? `<p style="${label}">${c.top}</p><p style="margin:0 0 20px;font-size:15px;line-height:1.8">${top.map((t) => `<bdi>${escape(t.name)}</bdi> (${t.answers})`).join(' · ')}</p>` : ''}
+${next === null ? '' : `<div style="margin:0 0 22px;padding:14px 16px;background:#ffffff;border:1px solid #d0ddee;border-radius:10px"><p style="${label}">${c.next}</p><p style="margin:0;font-size:15px;line-height:1.8">${escape(next)}</p></div>`}
 <p style="margin:0 0 24px"><a href="${escape(opts.url)}" style="display:inline-block;background:#2465f5;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold">${c.open}</a></p>
 <p style="margin:0 0 4px;font-size:13px;color:#536780">${c.basis}</p>
 <p style="margin:0 0 24px;font-size:14px;line-height:1.7">${escape(basis)}</p>
@@ -135,7 +151,10 @@ ${lines.length > 0 ? `<ul style="margin:0 0 20px;padding-inline-start:20px;font-
     `${c.week} · ${opts.domain}`,
     '',
     headline,
+    ...(count === null ? [] : [count]),
     ...lines.map((x) => `- ${x}`),
+    ...(top.length > 0 ? ['', `${c.top}: ${top.map((t) => `${t.name} (${t.answers})`).join(' · ')}`] : []),
+    ...(next === null ? [] : ['', `${c.next}: ${next}`]),
     '',
     `${c.open}: ${opts.url}`,
     '',
@@ -144,7 +163,7 @@ ${lines.length > 0 ? `<ul style="margin:0 0 20px;padding-inline-start:20px;font-
     `${c.why} ${opts.domain}. ${c.manage}`,
   ].join('\n');
 
-  return { to: opts.to, subject: `${headline} · ${opts.domain}`, html, text };
+  return { to: opts.to, subject: headline.includes(opts.domain) ? headline : `${headline} · ${opts.domain}`, html, text };
 }
 
 // ── تقرير الفحص الأوّل ───────────────────────────────────────

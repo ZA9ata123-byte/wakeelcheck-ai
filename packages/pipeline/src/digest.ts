@@ -10,10 +10,14 @@
  * - **ما لم يُقَس يُذكر.** محرّكٌ سقط هذا الأسبوع سطرٌ في النشرة، لا صمت —
  *   وإلّا قرأ التاجر غياب الخبر خبراً.
  *
+ * - **العنوان يقول أين أنت.** «تغيّرٌ يستحقّ نظرك» وصلت كلّ ثلاثة أيام لأنّ الأسماء
+ *   تتبدّل دائماً، والإنذار الدائم لا يُقرأ (24 ديسمبر 2026).
+ *
  * والترتيب ترتيب الأهمية: ما يحتاج تدخّلاً أولاً.
  */
 
-import type { Bilingual, Digest, DigestTone, Engine } from '@wakeelcheck/core';
+import type { Bilingual, Digest, DigestTone, Engine, ScanResult, Standing } from '@wakeelcheck/core';
+import { brandGroups, mentionKind } from '@wakeelcheck/visibility';
 import type { CompetitorChange, RuleChange, ScanDiff } from './diff.ts';
 
 const ENGINE: Record<Engine, string> = {
@@ -51,7 +55,47 @@ const RULES_SHOWN = 2;
 
 const NAMES_AR = { one: 'اسمٌ آخر', two: 'اسمان آخران', few: 'أسماء أخرى', many: 'اسماً آخر' };
 
-export function weeklyDigest(diff: ScanDiff, domain: string): Digest {
+const ANSWERS_AR = { one: 'إجابةٍ واحدة', two: 'إجابتين', few: 'إجابات', many: 'إجابة' };
+
+/** اسمٌ جديد في هذا العدد من المحرّكات إنذار، ودونه سطر. */
+const ALERT_ENGINES = 2;
+
+/**
+ * أين يقف المتجر الآن. اسمٌ في إجابةٍ واحدة ليس «الأكثر ذكراً»، فلا يُسمّى إلّا
+ * ما تكرّر — وكتابتا العلامة الواحدة تُعدّان واحدة.
+ */
+export function standingOf(scan: ScanResult, next: Bilingual | null): Standing {
+  const stores = scan.answers.map((a) => a.competitors.filter((c) => mentionKind(c) === 'store').map((c) => c.name));
+  const brand = brandGroups(stores.flat());
+  const counts = new Map<string, { name: string; answers: number }>();
+  for (const names of stores) {
+    const seen = new Set<string>();
+    for (const name of names) {
+      const key = brand(name);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const entry = counts.get(key);
+      if (entry === undefined) counts.set(key, { name, answers: 1 });
+      else entry.answers += 1;
+    }
+  }
+  return {
+    mentioned: scan.answers.filter((a) => a.storeMentioned).length,
+    answers: scan.answers.length,
+    top: [...counts.values()]
+      .filter((c) => c.answers > 1)
+      .sort((a, b) => b.answers - a.answers)
+      .slice(0, NAMED),
+    next,
+  };
+}
+
+const standingHeadline = (domain: string, s: Standing): Bilingual => ({
+  ar: `${domain}: ذُكر في ${s.mentioned} من ${countAr(s.answers, ANSWERS_AR)}`,
+  en: `${domain}: mentioned in ${s.mentioned} of ${s.answers} answer${s.answers === 1 ? '' : 's'}`,
+});
+
+export function weeklyDigest(diff: ScanDiff, domain: string, standing: Standing): Digest {
   const lost = diff.engines.filter((e) => e.direction === 'lost').map((e) => ENGINE[e.engine]);
   const gained = diff.engines.filter((e) => e.direction === 'gained').map((e) => ENGINE[e.engine]);
   // ما قِيس الأسبوع الماضي ولم يُقَس هذا الأسبوع — يُذكر ولا يُفسَّر.
@@ -71,6 +115,20 @@ export function weeklyDigest(diff: ScanDiff, domain: string): Digest {
       ar: `اختفيتَ من إجابات ${list(lost, 'و')}.`,
       en: `You dropped out of ${listEn(lost)}'s answers.`,
     });
+  }
+  // قبل الأسماء: ماذا جرى لك أنت. ويُقال على الإجابات المشتركة وحدها.
+  if (diff.comparedQuestions > 0 && lost.length === 0 && gained.length === 0) {
+    const { mentionsBefore: was, mentionsAfter: is } = diff;
+    lines.push(
+      was !== is
+        ? {
+            ar: `الإجابات التي تذكرك: ${is}، وكانت ${was} في القياس السابق.`,
+            en: `Answers that mention you: ${is}, ${is > was ? 'up' : 'down'} from ${was} last time.`,
+          }
+        : is === 0
+          ? { ar: 'ما زال اسمك غائباً، كما في القياس السابق.', en: 'You are still absent, as in the last measurement.' }
+          : { ar: 'لم يتغيّر عدد الإجابات التي تذكرك منذ القياس السابق.', en: 'The number of answers that mention you has not changed.' }
+    );
   }
   // سطرٌ لكلّ اسم أخرج نشرةً من عشرين سطراً (21 ديسمبر 2026) لا يقرؤها أحد.
   const [first] = appeared;
@@ -113,22 +171,28 @@ export function weeklyDigest(diff: ScanDiff, domain: string): Digest {
     });
   }
 
-  const bad = lost.length + appeared.length + regressed.length;
-  const good = gained.length + fixed.length + vanished.length;
+  const rival = appeared.find((c) => c.after >= ALERT_ENGINES);
+  const bad = lost.length > 0 || regressed.length > 0 || rival !== undefined;
+  const worse = diff.mentionsAfter < diff.mentionsBefore;
+  const good = !worse && (gained.length > 0 || fixed.length > 0 || diff.mentionsAfter > diff.mentionsBefore);
 
-  const tone: DigestTone =
-    bad > 0 ? 'alert' : good > 0 ? 'good' : diff.comparedQuestions > 0 ? 'quiet' : 'incomparable';
+  const tone: DigestTone = bad ? 'alert' : good ? 'good' : diff.comparedQuestions > 0 ? 'quiet' : 'incomparable';
 
   const headline: Bilingual =
-    tone === 'alert'
-      ? lost.length > 0
-        ? { ar: `${domain} اختفى من ${list(lost, 'و')} في آخر قياس`, en: `${domain} dropped out of ${listEn(lost)} in the latest measurement` }
-        : { ar: `تغيّرٌ يستحقّ نظرك في ${domain}`, en: `A change at ${domain} worth your attention` }
-      : tone === 'good'
-        ? { ar: `أخبارٌ طيّبة عن ${domain}`, en: `Good news for ${domain}` }
-        : tone === 'quiet'
-          ? { ar: `لا تغيّر في ${domain} منذ القياس السابق`, en: `No change at ${domain} since the last measurement` }
-          : { ar: `لم نستطع مقارنة ${domain} هذه المرّة`, en: `We could not compare ${domain} this time` };
+    lost.length > 0
+      ? { ar: `${domain} اختفى من ${list(lost, 'و')} في آخر قياس`, en: `${domain} dropped out of ${listEn(lost)} in the latest measurement` }
+      : regressed.length > 0
+        ? { ar: `انكسر شيءٌ في موقع ${domain}`, en: `Something broke on ${domain}` }
+        : rival !== undefined
+          ? {
+              ar: `اسمٌ جديد في إجابات ${countAr(rival.after, ENGINES_AR)}: «${rival.name}» · ${domain}`,
+              en: `A new name in ${rival.after} engines: “${rival.name}” · ${domain}`,
+            }
+          : gained.length > 0
+            ? { ar: `${domain} ظهر في إجابات ${list(gained, 'و')}`, en: `${domain} now appears in ${listEn(gained)}'s answers` }
+            : tone === 'incomparable' || standing.answers === 0
+              ? { ar: `لم نستطع مقارنة ${domain} هذه المرّة`, en: `We could not compare ${domain} this time` }
+              : standingHeadline(domain, standing);
 
   const engines = diff.comparableEngines.length;
   const basis: Bilingual =
@@ -142,7 +206,7 @@ export function weeklyDigest(diff: ScanDiff, domain: string): Digest {
           en: `We compared ${diff.comparedQuestions} question${diff.comparedQuestions === 1 ? '' : 's'} across ${engines} engine${engines === 1 ? '' : 's'} — the same question both times.`,
         };
 
-  return { tone, headline, lines, basis };
+  return { tone, headline, lines, basis, standing };
 }
 
 /** «أ»، «ب» و«ج»، و4 أسماء أخرى. */
@@ -167,7 +231,7 @@ function pushRules(lines: Bilingual[], rules: readonly RuleChange[], verb: Bilin
  *
  * لا يُقال فيها «لا تغيّر» ولا «اختفيت» — لم يكن قبلها شيء. تقول ما سيحدث.
  */
-export function baselineDigest(domain: string, questions: number): Digest {
+export function baselineDigest(domain: string, questions: number, standing?: Standing): Digest {
   return {
     tone: 'baseline',
     headline: {
@@ -175,6 +239,7 @@ export function baselineDigest(domain: string, questions: number): Digest {
       en: `We have started monitoring ${domain}`,
     },
     lines: [],
+    ...(standing === undefined ? {} : { standing }),
     basis: {
       ar: `هذا أوّل قياس. نعيد ${countAr(questions, QUESTIONS_AR)} نفسها كلّ 3 أيام، ونخبرك بما تغيّر.`,
       en: `This is the first measurement. We will ask the same ${questions} question${questions === 1 ? '' : 's'} every 3 days and tell you what changed.`,

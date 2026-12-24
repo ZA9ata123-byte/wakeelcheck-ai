@@ -64,6 +64,9 @@ export interface ScanDiff {
    * فلا خبر عنه، والقواعد وحدها تُقارَن.
    */
   comparedQuestions: number;
+  /** كم إجابةً ذكرت المتجر قبلُ والآن — على الإجابات المشتركة وحدها. */
+  mentionsBefore: number;
+  mentionsAfter: number;
   competitors: readonly CompetitorChange[];
   rules: readonly RuleChange[];
   scoreBefore: number;
@@ -231,6 +234,8 @@ export function diffScans(before: ScanResult, after: ScanResult): ScanDiff {
     engines,
     comparableEngines: [...comparable],
     comparedQuestions,
+    mentionsBefore: common.filter((k) => was.get(k)?.storeMentioned === true).length,
+    mentionsAfter: common.filter((k) => now.get(k)?.storeMentioned === true).length,
     competitors: competitors.sort((a, b) => b.after - a.after || a.name.localeCompare(b.name, 'ar')),
     rules,
     scoreBefore: weightedScore(before.rules),

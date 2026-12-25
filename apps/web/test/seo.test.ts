@@ -27,7 +27,7 @@ test('واجهات البرمجة خارج الفهرسة، والصفحات د�
 test('الخريطة: كلّ صفحة بلغتيها، بلا /api ولا تكرار', () => {
   const urls = sitemapEntries(new Date('2026-11-11T00:00:00Z')).map((e) => e.url);
   // صفحات سلة وزد عربية فقط: رابطٌ واحد لكلّ منها، والباقي بلغتيه.
-  const expected = PAGES.reduce((n, p) => n + (p.en === null ? 1 : 2), 0);
+  const expected = PAGES.reduce((n, p) => n + (p.en === null || p.ar === null ? 1 : 2), 0);
   assert.equal(urls.length, expected);
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.includes(SITE));
@@ -213,8 +213,8 @@ test('تذييل كل صفحة يربط كلّ صفحة في خريطة المو
   for (const lang of ['ar', 'en'] as const) {
     const hrefs = new Set(footerLinks(lang).map((l) => l.href));
     for (const p of PAGES) {
-      const path = lang === 'ar' ? p.ar : (p.en ?? p.ar);
-      if (path === '/' || path === '/en' || /\/guides\//.test(path)) continue;
+      const path = lang === 'ar' ? (p.ar ?? p.en) : (p.en ?? p.ar);
+      if (path === null || path === '/' || path === '/en' || /\/guides\//.test(path)) continue;
       assert.ok(hrefs.has(path), `${lang}: ${path}`);
     }
   }

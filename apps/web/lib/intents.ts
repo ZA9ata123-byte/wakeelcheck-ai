@@ -7,13 +7,16 @@
  * - «هل Semrush يقيس ظهور متجري في ChatGPT؟ وش الأداة اللي تكمّله؟»
  *
  * كلّ صفحة تجيب عن السؤال بكلماته في أوّل فقرة، وعليها الفحص المجاني.
- * بالعربية وحدها، مثل صفحتَي سلة وزد. ولا رقم عن أداةٍ أخرى إلا من صفحتها هي،
+ * نظيرتاهما بالإنجليزية في lib/intents-en.ts (25 ديسمبر 2026). ولا رقم عن أداةٍ أخرى إلا من صفحتها هي،
  * بتاريخ قراءته، ومصدره في `sources` (القاعدة 6). ونقول أين نقصر.
  */
 
 export interface IntentPage {
   slug: string;
+  lang: 'ar' | 'en';
   path: string;
+  /** مسار نظيرتها باللغة الأخرى، أو `null`. */
+  other: string | null;
   published: string;
   updated: string;
   title: string;
@@ -28,7 +31,8 @@ export interface IntentPage {
 }
 
 const PEEC_PRICING = { label: 'Peec AI — Pricing', url: 'https://peec.ai/pricing' };
-const OTTERLY_PRICING = { label: 'Otterly.AI — Plans and pricing', url: 'https://help.otterly.ai/pricing-of-otterlyai' };
+const OTTERLY_PRICING = { label: 'OtterlyAI — Pricing', url: 'https://otterly.ai/pricing' };
+const OTTERLY_NEW_PRICING = { label: 'OtterlyAI — New pricing: same price, more prompts, your engines (Nov 2026)', url: 'https://otterly.ai/blog/new-pricing-choose-your-ai-search-engines/' };
 const SEMRUSH_KB = { label: 'Semrush Knowledge Base — AI Visibility Toolkit', url: 'https://www.semrush.com/kb/1493-ai-visibility-toolkit' };
 const OPENAI_BOTS = { label: 'OpenAI — Overview of OpenAI crawlers', url: 'https://platform.openai.com/docs/bots' };
 
@@ -44,9 +48,11 @@ const WHAT_WE_DO = [
 export const INTENTS: readonly IntentPage[] = [
   {
     slug: 'peec-otterly-alternative',
+    lang: 'ar',
     path: '/alternatives/peec-ai-otterly',
+    other: '/en/alternatives/peec-ai-otterly',
     published: '2026-12-18',
-    updated: '2026-12-18',
+    updated: '2026-12-25',
     title: 'بديل عربي لـ Peec AI وOtterly لمتاجر الخليج — وكيل تشيك',
     description:
       'تبحث عن بديل عربي لـ Peec AI أو Otterly لمتجرك في السعودية أو الخليج؟ وكيل تشيك يريك جواب ChatGPT وGoogle AI Mode حرفياً، ومن رُشّح بدلاً منك، والإصلاح.',
@@ -65,8 +71,8 @@ export const INTENTS: readonly IntentPage[] = [
       {
         h2: 'الأسعار كما أعلنتها كلّ أداة',
         items: [
-          'Otterly.AI: الخطة Lite بـ29 دولاراً شهرياً لـ15 سؤالاً، كما أعلنت في نوفمبر 2026. وGoogle AI Mode إضافةٌ مدفوعة.',
-          'Peec AI: الخطة Starter بـ95 دولاراً شهرياً لـ50 سؤالاً، كما أعلنت في نوفمبر 2026.',
+          'Otterly.AI: الخطة Lite بـ29 دولاراً شهرياً، وتكفي 16 سؤالاً على أربعة محرّكات. ومنذ 10 نوفمبر 2026 صارت محرّكاتها كلّها، ومنها Google AI Mode، ضمن كلّ خطّة.',
+          'Peec AI: الخطة Starter بـ95 دولاراً شهرياً لـ50 سؤالاً على ثلاثة نماذج، كما في صفحة أسعارها في ديسمبر 2026.',
           'وكيل تشيك: فحصٌ أوّل مجاني، والمتابعة 39 دولاراً شهرياً أو 390 دولاراً سنوياً لمتجرٍ واحد.',
           'الأسعار تتغيّر: راجع صفحة كلّ أداة قبل الشراء، والروابط في المصادر أسفل الصفحة.',
         ],
@@ -95,13 +101,15 @@ export const INTENTS: readonly IntentPage[] = [
       { href: '/semrush-ai-visibility', text: 'هل يقيس Semrush ظهور متجرك في ChatGPT؟' },
       { href: '/salla', text: 'هل يظهر متجرك في سلة في ChatGPT؟' },
     ],
-    sources: [PEEC_PRICING, OTTERLY_PRICING, OPENAI_BOTS],
+    sources: [PEEC_PRICING, OTTERLY_PRICING, OTTERLY_NEW_PRICING, OPENAI_BOTS],
   },
   {
     slug: 'semrush-ai-visibility',
+    lang: 'ar',
     path: '/semrush-ai-visibility',
+    other: '/en/semrush-ai-visibility',
     published: '2026-12-18',
-    updated: '2026-12-18',
+    updated: '2026-12-25',
     title: 'هل يقيس Semrush ظهور متجرك في ChatGPT؟ — وكيل تشيك',
     description:
       'Semrush أضاف أداةً لظهورك في ChatGPT وGoogle AI Mode. ما الذي تقيسه، وما الذي يكمّلها لمتجرٍ في السعودية والخليج: الجواب حرفياً، وفحص المتجر، والإصلاح.',

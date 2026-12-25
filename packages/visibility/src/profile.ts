@@ -122,7 +122,8 @@ interface Country {
   code: string;
   ar: string;
   en: string;
-  phone: string;
+  /** `null`: لا يُستدلّ بالهاتف — ‎+1 مشترك، والبادئات القصيرة تطابق أرقام المعرّفات. */
+  phone: string | null;
   /** `null` حين تتشاركها بلدان (اليورو): العملة وحدها لا تدلّ على بلد. */
   currency: string | null;
 }
@@ -151,9 +152,38 @@ const COUNTRIES: readonly Country[] = [
   { code: 'es', ar: 'إسبانيا', en: 'Spain', phone: '34', currency: null },
   { code: 'de', ar: 'ألمانيا', en: 'Germany', phone: '49', currency: null },
   { code: 'uk', ar: 'بريطانيا', en: 'the UK', phone: '44', currency: 'GBP' },
+  // 25 ديسمبر 2026: «يعمل لأيّ موقع في العالم» تصدق حين يُسأل Google من بلد الموقع.
+  { code: 'us', ar: 'أمريكا', en: 'the US', phone: null, currency: null },
+  { code: 'ca', ar: 'كندا', en: 'Canada', phone: null, currency: null },
+  { code: 'au', ar: 'أستراليا', en: 'Australia', phone: null, currency: null },
+  { code: 'nz', ar: 'نيوزيلندا', en: 'New Zealand', phone: null, currency: null },
+  { code: 'ie', ar: 'أيرلندا', en: 'Ireland', phone: null, currency: null },
+  { code: 'nl', ar: 'هولندا', en: 'the Netherlands', phone: null, currency: null },
+  { code: 'be', ar: 'بلجيكا', en: 'Belgium', phone: null, currency: null },
+  { code: 'at', ar: 'النمسا', en: 'Austria', phone: null, currency: null },
+  { code: 'ch', ar: 'سويسرا', en: 'Switzerland', phone: null, currency: null },
+  { code: 'pt', ar: 'البرتغال', en: 'Portugal', phone: null, currency: null },
+  { code: 'se', ar: 'السويد', en: 'Sweden', phone: null, currency: null },
+  { code: 'no', ar: 'النرويج', en: 'Norway', phone: null, currency: null },
+  { code: 'dk', ar: 'الدنمارك', en: 'Denmark', phone: null, currency: null },
+  { code: 'fi', ar: 'فنلندا', en: 'Finland', phone: null, currency: null },
+  { code: 'pl', ar: 'بولندا', en: 'Poland', phone: null, currency: null },
+  { code: 'gr', ar: 'اليونان', en: 'Greece', phone: null, currency: null },
+  { code: 'in', ar: 'الهند', en: 'India', phone: null, currency: null },
+  { code: 'pk', ar: 'باكستان', en: 'Pakistan', phone: null, currency: null },
+  { code: 'id', ar: 'إندونيسيا', en: 'Indonesia', phone: null, currency: null },
+  { code: 'my', ar: 'ماليزيا', en: 'Malaysia', phone: null, currency: null },
+  { code: 'sg', ar: 'سنغافورة', en: 'Singapore', phone: null, currency: null },
+  { code: 'za', ar: 'جنوب أفريقيا', en: 'South Africa', phone: null, currency: null },
+  { code: 'ng', ar: 'نيجيريا', en: 'Nigeria', phone: null, currency: null },
+  { code: 'br', ar: 'البرازيل', en: 'Brazil', phone: null, currency: null },
+  { code: 'mx', ar: 'المكسيك', en: 'Mexico', phone: null, currency: null },
 ];
 
-const COUNTRY_ALIASES: Readonly<Record<string, string>> = { gb: 'uk', 'united kingdom': 'uk', uae: 'ae', ksa: 'sa' };
+const COUNTRY_ALIASES: Readonly<Record<string, string>> = {
+  gb: 'uk', 'united kingdom': 'uk', england: 'uk', uae: 'ae', 'united arab emirates': 'ae', ksa: 'sa',
+  usa: 'us', 'united states': 'us', 'united states of america': 'us',
+};
 
 /** «الكويت» ← «kw». */
 export function countryCode(country: string | null): string | null {
@@ -212,6 +242,7 @@ export function detectCountry(html: string, domain: string, lang: string | null,
 
   let best: { c: Country; n: number } | null = null;
   for (const c of COUNTRIES) {
+    if (c.phone === null) continue;
     // مصر (+20) بلا تكملةٍ صارمة تطابق أيّ رقم: تُشترط صيغة الجوال المصريّ.
     const tail = c.phone === '20' ? String.raw`1\d{9}` : c.phone.length === 2 ? String.raw`\d{8,10}` : String.raw`\d{7,9}`;
     const re = new RegExp(String.raw`(?:\+|%2B|00|wa\.me/|phone=)\s?${c.phone}[\s-]?${tail}`, 'g');
@@ -221,7 +252,8 @@ export function detectCountry(html: string, domain: string, lang: string | null,
   if (best !== null) return best.c.ar;
 
   const region = lang?.split(/[-_]/)[1]?.toLowerCase();
-  const byLang = COUNTRIES.find((c) => c.code === region);
+  // `en-US` قيمةٌ افتراضية في قوالب كثيرة، فليست دليلاً على أمريكا.
+  const byLang = region === 'us' ? undefined : COUNTRIES.find((c) => c.code === region);
   if (byLang !== undefined) return byLang.ar;
 
   if (currency === null) return null;
@@ -436,7 +468,8 @@ export function addressesSeller(text: string): boolean {
 
 /** السؤال الذي لا يخطئ: إن لم يبقَ من أسئلة النموذج شيءٌ صالح. */
 export function fallbackQuestion(profile: StoreProfile): BuyingQuestion {
-  const english = profile.locale.toLowerCase().startsWith('en');
+  // الاحتياط بالعربية للعربيّ وحده: موقعٌ فرنسيّ لا يُسأل عنه بلهجة الخليج.
+  const english = !profile.locale.toLowerCase().startsWith('ar');
   const country = profile.country === null ? null : countryName(profile.country, english ? 'en' : 'ar');
   const place = profile.city ?? country;
   const where = place === null ? '' : english ? ` in ${place}` : ` في ${place}`;
@@ -479,7 +512,7 @@ export async function generateQuestions(
       `البلد: ${
         profile.country === null
           ? 'غير معروف — لا تذكر بلداً ولا مدينة'
-          : countryName(profile.country, profile.locale.toLowerCase().startsWith('en') ? 'en' : 'ar')
+          : countryName(profile.country, profile.locale.toLowerCase().startsWith('ar') ? 'ar' : 'en')
       }`,
       `المدينة: ${profile.city ?? 'غير معروفة — لا تخترع مدينة'}`,
       `اللغة: ${profile.locale}`,

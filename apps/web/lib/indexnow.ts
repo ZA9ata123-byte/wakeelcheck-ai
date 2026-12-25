@@ -21,7 +21,7 @@ export function changedUrls(now: Date, days: number): string[] {
   return PAGES.filter((p) => {
     const t = Date.parse(`${p.updated}T00:00:00Z`);
     return t >= since && t <= now.getTime();
-  }).flatMap((p) => (p.en === null ? [abs(p.ar)] : [abs(p.ar), abs(p.en)]));
+  }).flatMap((p) => [p.ar, p.en].filter((x): x is string => x !== null).map(abs));
 }
 
 export interface IndexNowDeps {

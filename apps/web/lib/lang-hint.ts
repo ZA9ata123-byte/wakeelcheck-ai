@@ -8,8 +8,16 @@
 
 export type Lang = 'ar' | 'en';
 
-/** مسار الصفحة نفسها باللغة الأخرى. */
+/**
+ * صفحاتٌ بلغةٍ واحدة. من اختار الإنجليزية وفتح `/fix` كان يُحوَّل إلى `/en/fix`
+ * فيقع على 404 (25 ديسمبر 2026). لا تحويل منها، ومبدّل اللغة يقود إلى الرئيسية.
+ * اختبارٌ يطابقها بخريطة الموقع.
+ */
+export const SINGLE_LANG_PATHS: readonly string[] = ['/fix', '/salla', '/zid', '/en/alternatives/otterly', '/en/alternatives/peec-ai'];
+
+/** مسار الصفحة نفسها باللغة الأخرى، أو رئيسيّتها إن لم يكن لها نظير. */
 export function counterpartPath(pathname: string, lang: Lang): string {
+  if (SINGLE_LANG_PATHS.includes(pathname)) return lang === 'ar' ? '/en' : '/';
   if (lang === 'ar') return pathname === '/' ? '/en' : `/en${pathname}`;
   const rest = pathname.replace(/^\/en(?=\/|$)/, '');
   return rest === '' ? '/' : rest;
@@ -51,4 +59,4 @@ export function langAction(pageLang: Lang, languages: readonly string[], chosen:
  * Googlebot لا يحمل تخزيناً، فلا يُحوَّل أبداً — كلّ لغةٍ تبقى مفهرسةً على رابطها.
  * منطق المسار هنا نسخةٌ من `counterpartPath`، ويحرس اختبارٌ تطابقهما.
  */
-export const LANG_BOOT = `(function(){try{var k='${LANG_KEY}',d=document,l=d.documentElement.lang;d.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem(k,a.getAttribute('hreflang'))}catch(_){}}},true);var c=localStorage.getItem(k);if((c==='ar'||c==='en')&&c!==l){var p=location.pathname,t=l==='ar'?(p==='/'?'/en':'/en'+p):(p.replace(/^\\/en(?=\\/|$)/,'')||'/');if(t!==p)location.replace(t+location.search+location.hash)}}catch(e){}})();`;
+export const LANG_BOOT = `(function(){try{var k='${LANG_KEY}',d=document,l=d.documentElement.lang;d.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem(k,a.getAttribute('hreflang'))}catch(_){}}},true);var c=localStorage.getItem(k);if((c==='ar'||c==='en')&&c!==l&&${JSON.stringify(SINGLE_LANG_PATHS)}.indexOf(location.pathname)<0){var p=location.pathname,t=l==='ar'?(p==='/'?'/en':'/en'+p):(p.replace(/^\\/en(?=\\/|$)/,'')||'/');if(t!==p)location.replace(t+location.search+location.hash)}}catch(e){}})();`;

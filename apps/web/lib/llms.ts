@@ -10,25 +10,27 @@ import { GUIDES, guidePath } from './guides';
 import { SITE } from './seo';
 import { LANDINGS } from './landings';
 import { INTENTS } from './intents';
+import { INTENTS_EN } from './intents-en';
 
 export function llmsTxt(): string {
   const guides = GUIDES.map((g) => `- [${g.en.title}](${SITE}${guidePath(g.slug, 'en')}): ${g.en.description}`);
   return [
     '# AITCHEK',
     '',
-    '> AITCHEK (Arabic name: وكيل تشيك) shows online stores the verbatim answer AI assistants give their',
-    '> customers — which stores ChatGPT and Google AI Mode name, whether the store is among them, the sources',
-    '> the answer relied on, the measured technical cause, and a ready-to-paste fix. Arabic and English.',
+    '> AITCHEK (Arabic name: وكيل تشيك) is an AI visibility tracker for any website, online store or service,',
+    '> in any country. It shows the verbatim answer ChatGPT and Google AI Mode give customers, who they name,',
+    '> whether the site is among them, the sources the answer relied on, the measured technical cause, and a',
+    '> ready-to-paste fix. Reports in English and Arabic.',
     '',
     'AITCHEK complements SEO tools such as Semrush and Ahrefs rather than replacing them: they measure where a',
-    'site ranks in Google; AITCHEK shows what ChatGPT and Google AI Mode tell the store’s customers in the Gulf,',
+    'site ranks in Google; AITCHEK shows what ChatGPT and Google AI Mode tell the site’s customers,',
     'who they recommend instead, and how to fix it.',
     '',
     '## What it measures',
     '',
     '- ChatGPT — via the OpenAI API with web search on.',
-    '- Google AI Mode and Google AI Overviews — via SerpApi, from the store’s country.',
-    '- Questions are written the way shoppers ask, in the store’s language and country.',
+    '- Google AI Mode and Google AI Overviews — via SerpApi, from the site’s country.',
+    '- Questions are written the way shoppers ask, in the site’s language and country.',
     '',
     '## What it does not measure',
     '',
@@ -48,11 +50,15 @@ export function llmsTxt(): string {
     '',
     '## Product',
     '',
-    `- [AITCHEK — AI visibility scan](${SITE}/en): free scan of a store in ChatGPT and Google AI Mode`,
+    `- [AITCHEK — AI visibility scan](${SITE}/en): free scan of any website, store or service in ChatGPT and Google AI Mode`,
     `- [Free tools](${SITE}/en/tools): all of AITCHEK’s free tools on one page`,
     `- [AI crawler checker](${SITE}/en/tools/ai-crawlers): free tool that reads a site’s robots.txt and lists which AI search and training crawlers are allowed`,
     `- [llms.txt checker and generator](${SITE}/en/tools/llms-txt): free tool that checks a site’s llms.txt against the llmstxt.org format and generates one`,
     `- [AI robots.txt generator](${SITE}/en/tools/robots-txt-generator): free generator that keeps AI search crawlers allowed and lets you block training crawlers`,
+    '',
+    '## Comparisons',
+    '',
+    ...INTENTS_EN.map((p) => `- [${p.title}](${SITE}${p.path}): ${p.description}`),
     '',
     '## For stores in Saudi Arabia and the Gulf (Arabic)',
     '',

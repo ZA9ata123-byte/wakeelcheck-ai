@@ -13,21 +13,22 @@ import { checkDomain } from '@/lib/domain-input';
 import { stashScan } from '@/lib/scan-handoff';
 import { track } from '@/lib/track';
 
-export default function ScanHandoff({ cta, error, note }: { cta: string; error: string; note: string }) {
+export default function ScanHandoff({ cta, error, note, lang = 'ar' }: { cta: string; error: string; note: string; lang?: 'ar' | 'en' }) {
+  const home = lang === 'ar' ? '/' : '/en';
   const [value, setValue] = useState('');
   const [bad, setBad] = useState(false);
 
   return (
     <form
       className="scan-form landing-form"
-      action="/"
+      action={home}
       method="get"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
         const checked = checkDomain(value);
         if (!checked.ok) {
-          track('scan_invalid', { reason: checked.reason, lang: 'ar' });
+          track('scan_invalid', { reason: checked.reason, lang });
           setBad(true);
           return;
         }
@@ -39,11 +40,11 @@ export default function ScanHandoff({ cta, error, note }: { cta: string; error: 
           store = undefined;
         }
         // تخزينٌ محجوب: النطاق في الرابط، فيُملأ الحقل في الرئيسية ويضغط الزائر مرّة.
-        window.location.href = stashScan(store, domain) ? '/' : `/?domain=${encodeURIComponent(domain)}`;
+        window.location.href = stashScan(store, domain) ? home : `${home}?domain=${encodeURIComponent(domain)}`;
       }}
     >
       <label htmlFor="landing-domain" className="sr-only">
-        رابط متجرك
+        {lang === 'ar' ? 'رابط متجرك' : 'Your website'}
       </label>
       <div className="input-shell">
         <input
@@ -60,7 +61,7 @@ export default function ScanHandoff({ cta, error, note }: { cta: string; error: 
             setValue(e.target.value);
             if (bad) setBad(false);
           }}
-          placeholder="yourstore.com"
+          placeholder={lang === 'ar' ? 'yourstore.com' : 'yoursite.com'}
           aria-describedby="landing-domain-error landing-note"
         />
         <button className="button primary" type="submit">

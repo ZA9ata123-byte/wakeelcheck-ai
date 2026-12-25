@@ -78,7 +78,13 @@ const PROFOUND_CHANGE = {
   url: 'https://www.eclincher.com/articles/profound-alternatives-8-ai-visibility-tools-after-profounds-pricing-change',
 };
 const PEEC_PRICING = { label: 'Peec AI — Pricing', url: 'https://peec.ai/pricing' };
-const OTTERLY_PRICING = { label: 'Otterly.AI — Plans and pricing', url: 'https://help.otterly.ai/pricing-of-otterlyai' };
+const OTTERLY_PRICING = { label: 'OtterlyAI — Pricing', url: 'https://otterly.ai/pricing' };
+const OTTERLY_NEW_PRICING = { label: 'OtterlyAI — New pricing: same price, more prompts, your engines (Nov 2026)', url: 'https://otterly.ai/blog/new-pricing-choose-your-ai-search-engines/' };
+const OPENAI_AGENT_ACCESS = { label: 'OpenAI — Help ensure cloud browser access to your site', url: 'https://developers.openai.com/commerce/agent-access' };
+const OPENAI_BOTS_DOC = { label: 'OpenAI — Overview of OpenAI crawlers (ChatGPT-User and robots.txt)', url: 'https://developers.openai.com/api/docs/bots' };
+const OPENAI_DISCOVERY = { label: 'OpenAI — Powering product discovery in ChatGPT', url: 'https://openai.com/index/powering-product-discovery-in-chatgpt/' };
+const GOOGLE_UCP_HELP = { label: 'Google Merchant Center Help — UCP-powered checkout on Google', url: 'https://support.google.com/merchants/answer/16837055' };
+const RETAILDIVE_COMET = { label: 'Retail Dive — Amazon sues Perplexity over AI shopping agents (Nov 2025)', url: 'https://www.retaildive.com/news/amazon-sues-perplexity-ai-shop-ping-agents/804871/' };
 const GOOGLE_FEATURED_SNIPPETS = {
   label: 'Google Search Central — Featured snippets and your website',
   url: 'https://developers.google.com/search/docs/appearance/featured-snippets',
@@ -431,6 +437,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'أو اكتب نطاق متجرك في فاحص الزواحف المجاني تحت: يقرا robots.txt المنشور بالمجموعات حسب معيار RFC 9309، ويقول لك في ثواني أي زواحف البحث وأي زواحف التدريب مسموحة أو محجوبة.',
         },
+        { kind: 'link', text: 'وكلاء التسوّق بالذكاء الاصطناعي: كيف يختارون المتجر، وكيف تتأكّد أنك لا تحظرهم', href: '/guides/ai-shopping-agents' },
       ],
     },
     en: {
@@ -510,6 +517,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'Or type your store’s domain into the free crawler checker below: it reads your published robots.txt by groups following RFC 9309, and tells you in seconds which search and training crawlers are allowed or blocked.',
         },
+        { kind: 'link', text: 'AI shopping agents: examples, and how to get your store ready', href: '/en/guides/ai-shopping-agents' },
       ],
     },
   },
@@ -565,6 +573,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'AITCHEK يقيس هذه الخطوة: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، ويفحص بيانات منتجك وزواحف البحث. الفحص الأوّل مجاني.',
         },
+        { kind: 'link', text: 'وكلاء التسوّق بالذكاء الاصطناعي: كيف يختارون المتجر، وكيف تتأكّد أنك لا تحظرهم', href: '/guides/ai-shopping-agents' },
       ],
     },
     en: {
@@ -614,6 +623,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'AITCHEK measures that step: it asks ChatGPT and Google AI Mode your customers’ questions, shows the answer verbatim and who was named instead of you, and checks your product data and search crawlers. The first scan is free.',
         },
+        { kind: 'link', text: 'AI shopping agents: examples, and how to get your store ready', href: '/en/guides/ai-shopping-agents' },
       ],
     },
   },
@@ -656,6 +666,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'AITCHEK يسأل ChatGPT وGoogle AI Mode أسئلة زبونك، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، ويفحص robots.txt وبيانات المنتج في متجرك على Shopify. الفحص الأوّل مجاني.',
         },
+        { kind: 'link', text: 'وكلاء التسوّق بالذكاء الاصطناعي: كيف يختارون المتجر، وكيف تتأكّد أنك لا تحظرهم', href: '/guides/ai-shopping-agents' },
       ],
     },
     en: {
@@ -692,6 +703,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'AITCHEK asks ChatGPT and Google AI Mode your customers’ questions, shows the answer verbatim and who was named instead of you, and checks robots.txt and product data on your Shopify store. The first scan is free.',
         },
+        { kind: 'link', text: 'AI shopping agents: examples, and how to get your store ready', href: '/en/guides/ai-shopping-agents' },
       ],
     },
   },
@@ -825,6 +837,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'لهذا بنينا AITCHEK: يسأل Google AI Mode أسئلة زبونك من بلد متجرك، ويعرض الجواب حرفياً ومن ذُكر فيه، ويقارنه بـChatGPT. الفحص الأوّل مجاني.',
         },
+        { kind: 'link', text: 'وكلاء التسوّق بالذكاء الاصطناعي: كيف يختارون المتجر، وكيف تتأكّد أنك لا تحظرهم', href: '/guides/ai-shopping-agents' },
       ],
     },
     en: {
@@ -867,26 +880,27 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'That is why we built AITCHEK: it asks Google AI Mode your customers’ questions from your store’s country, shows the answer verbatim and who was named, and compares it with ChatGPT. The first scan is free.',
         },
+        { kind: 'link', text: 'AI shopping agents: examples, and how to get your store ready', href: '/en/guides/ai-shopping-agents' },
       ],
     },
   },
   {
     slug: 'ai-visibility-tools-compared',
     published: '2026-11-28',
-    updated: '2026-11-30',
-    sources: [PROFOUND_PRICING, PROFOUND_CHANGE, PEEC_PRICING, OTTERLY_PRICING],
+    updated: '2026-12-25',
+    sources: [PROFOUND_PRICING, PROFOUND_CHANGE, PEEC_PRICING, OTTERLY_PRICING, OTTERLY_NEW_PRICING],
     ar: {
       title: 'أفضل أدوات GEO وAEO للمتاجر (2026): Profound وPeec AI وOtterly وAITCHEK',
       description:
-        'مقارنة صادقة لأدوات GEO وAEO التي تقيس ظهورك في ChatGPT وGoogle AI: الأسعار المعلنة في نوفمبر 2026، وعدد الأسئلة، ولمن تصلح كلّ أداة — ومتى لا نكون نحن الخيار الأنسب.',
+        'مقارنة صادقة لأدوات GEO وAEO التي تقيس ظهورك في ChatGPT وGoogle AI: الأسعار المعلنة في أواخر 2026، وعدد الأسئلة، ولمن تصلح كلّ أداة — ومتى لا نكون نحن الخيار الأنسب.',
       answer:
-        'لفرقٍ تسويقية تريد مئات الأسئلة ولوحات للعملاء: Peec AI (من 95$ شهرياً لـ50 سؤالاً) أو Otterly (من 29$ لـ15 سؤالاً). وللشركات الكبيرة: Profound بعرض سعرٍ خاص. ولمتجرٍ واحد يريد أن يرى الجواب حرفياً، بالعربية أو الإنجليزية، مع السبب التقني والإصلاح: AITCHEK بـ39$ شهرياً وفحصٍ أوّل مجاني.',
+        'لفرقٍ تسويقية تريد مئات الأسئلة ولوحات للعملاء: Peec AI (من 95$ شهرياً لـ50 سؤالاً) أو Otterly (من 29$ لـ16 سؤالاً على أربعة محرّكات). وللشركات الكبيرة: Profound بعرض سعرٍ خاص. ولمتجرٍ واحد يريد أن يرى الجواب حرفياً، بالعربية أو الإنجليزية، مع السبب التقني والإصلاح: AITCHEK بـ39$ شهرياً وفحصٍ أوّل مجاني.',
       blocks: [
-        { kind: 'h2', text: 'الأسعار كما أُعلنت في نوفمبر 2026' },
+        { kind: 'h2', text: 'الأسعار كما أُعلنت في أواخر 2026' },
         {
           kind: 'ul',
           items: [
-            'Otterly.AI — Lite 29$ شهرياً (15 سؤالاً)، وStandard 189$ (100 سؤال)، وPremium أعلى منه. Google AI Mode وGemini إضافةٌ مدفوعة.',
+            'Otterly.AI — Lite 29$ شهرياً (16 سؤالاً على أربعة محرّكات)، وStandard 189$ (120)، وPremium 489$ (400). ومنذ 10 نوفمبر 2026 صارت محرّكاتها كلّها، ومنها Google AI Mode وGemini، ضمن كلّ خطّة.',
             'Peec AI — Starter 95$ شهرياً (50 سؤالاً)، وPro 245$ (150)، وAdvanced 495$ (350). ثلاثة محرّكات في الخطط العادية، وPerplexity إضافة.',
             'Profound — حذفت خطّتيها الذاتيتين (99$ و399$) في سبتمبر 2026 حسب تقارير منشورة؛ والأسعار الآن بعرضٍ من فريق المبيعات.',
             'AITCHEK — فحصٌ أوّل مجاني بلا تسجيل. والمتابعة 39$ شهرياً أو 390$ سنوياً: متجرٌ واحد، سؤالا فحصك على 3 محرّكات كلّ 3 أيام، ونشرة بالبريد.',
@@ -921,15 +935,15 @@ export const GUIDES: readonly Guide[] = [
     en: {
       title: 'Best GEO tools for online stores (2026): Profound vs Peec AI vs Otterly vs AITCHEK',
       description:
-        'An honest comparison of GEO and AEO tools that track your visibility in ChatGPT and Google AI: prices as published in November 2026, prompt limits, who each tool fits — and when we are not the right choice.',
+        'An honest comparison of GEO and AEO tools that track your visibility in ChatGPT and Google AI: prices as published in late 2026, prompt limits, who each tool fits — and when we are not the right choice.',
       answer:
-        'For marketing teams that want hundreds of prompts and client dashboards: Peec AI (from $95/month for 50 prompts) or Otterly (from $29 for 15 prompts). For large companies: Profound, priced by quote. For a single store that wants to see the answer verbatim, in Arabic or English, with the technical cause and the fix: AITCHEK at $39/month with a free first scan.',
+        'For marketing teams that want hundreds of prompts and client dashboards: Peec AI (from $95/month for 50 prompts) or Otterly (from $29 for 16 prompts on four engines). For large companies: Profound, priced by quote. For a single website or store, anywhere, that wants to see the answer verbatim, in English or Arabic, with the technical cause and the fix: AITCHEK at $39/month with a free first scan.',
       blocks: [
-        { kind: 'h2', text: 'Prices as published in November 2026' },
+        { kind: 'h2', text: 'Prices as published in late 2026' },
         {
           kind: 'ul',
           items: [
-            'Otterly.AI — Lite $29/month (15 prompts), Standard $189 (100 prompts), Premium above that. Google AI Mode and Gemini are paid add-ons.',
+            'Otterly.AI — Lite $29/month (16 prompts on four engines), Standard $189 (120), Premium $489 (400). Since November 10, 2026 every plan includes all its engines, Google AI Mode and Gemini among them.',
             'Peec AI — Starter $95/month (50 prompts), Pro $245 (150), Advanced $495 (350). Three engines on standard plans; Perplexity is an add-on.',
             'Profound — removed its self-serve plans ($99 and $399) in September 2026 according to published reports; pricing is now by quote from sales.',
             'AITCHEK — free first scan with no signup. Monitoring is $39/month or $390/year: one store, your scan’s 2 questions across 3 engines every 3 days, and an email digest.',
@@ -949,12 +963,16 @@ export const GUIDES: readonly Guide[] = [
         {
           kind: 'ul',
           items: [
-            'An Arabic, Gulf or Maghreb store: we ask in your store’s language and from its country, and the whole interface and report are in Arabic.',
+            'You have one website, store or service, in any country: we ask in your customers’ language and from your country, and the report reads in English or Arabic.',
             'You want the evidence, not a score: we show the ChatGPT and Google AI Mode answer verbatim, and who was named instead of you.',
             'You want to know why: we check which crawlers are allowed, your product data and price consistency, and give you the fix ready to paste.',
             'You want to try before you pay: the first scan is free, and the trial is 14 days for $1.',
           ],
         },
+        { kind: 'link', text: 'Peec AI vs Otterly: prices and prompts side by side', href: '/en/alternatives/peec-ai-otterly' },
+        { kind: 'link', text: 'A Peec AI alternative for a single website', href: '/en/alternatives/peec-ai' },
+        { kind: 'link', text: 'An Otterly alternative that also checks your site', href: '/en/alternatives/otterly' },
+        { kind: 'link', text: 'Does Semrush track AI visibility?', href: '/en/semrush-ai-visibility' },
         {
           kind: 'p',
           text: 'We wrote this comparison as one of the tools in it, so we relied on what each tool publishes about itself, cited the source, and said where we fall short.',
@@ -1280,6 +1298,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'AITCHEK يفعل هذا القياس عنك: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك من بلده وبلغته، ويعرض الجواب حرفياً ومن ذُكر بدلاً منك، ويقول لك إن كانت المشكلة تقنية. الفحص الأوّل مجاني.',
         },
+        { kind: 'link', text: 'وكلاء التسوّق بالذكاء الاصطناعي: كيف يختارون المتجر، وكيف تتأكّد أنك لا تحظرهم', href: '/guides/ai-shopping-agents' },
       ],
     },
     en: {
@@ -1335,6 +1354,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'AITCHEK runs this measurement for you: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer word for word and who was named instead, and tells you when the problem is technical. The first scan is free.',
         },
+        { kind: 'link', text: 'AI shopping agents: examples, and how to get your store ready', href: '/en/guides/ai-shopping-agents' },
       ],
     },
   },
@@ -1393,6 +1413,7 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'AITCHEK يكمّل Business Hub ولا ينافسه: يسأل ChatGPT وGoogle AI Mode أسئلة زبونك من بلده وبلغته، ويعرض الجواب حرفياً، ومن ذُكر بدلاً منك، ويفحص إن كان متجرك يحظر زواحف الذكاء الاصطناعي. الفحص الأوّل مجاني.',
         },
+        { kind: 'link', text: 'وكلاء التسوّق بالذكاء الاصطناعي: كيف يختارون المتجر، وكيف تتأكّد أنك لا تحظرهم', href: '/guides/ai-shopping-agents' },
       ],
     },
     en: {
@@ -1445,14 +1466,15 @@ export const GUIDES: readonly Guide[] = [
           kind: 'note',
           text: 'AITCHEK complements Business Hub rather than competing with it: it asks ChatGPT and Google AI Mode your customers’ questions from their country and language, shows the answer word for word and who was named instead of you, and checks whether your store blocks AI crawlers. The first scan is free.',
         },
+        { kind: 'link', text: 'AI shopping agents: examples, and how to get your store ready', href: '/en/guides/ai-shopping-agents' },
       ],
     },
   },
   {
     slug: 'ai-shopping-agents',
     published: '2026-12-09',
-    updated: '2026-12-09',
-    sources: [TC_WALLET, DIGIDAY_AGENTS, FORBES_AI_SHOPPERS, QZ_CIRP, OPENAI_BOTS],
+    updated: '2026-12-25',
+    sources: [OPENAI_BOTS_DOC, OPENAI_AGENT_ACCESS, OPENAI_DISCOVERY, OPENAI_INSTANT, GOOGLE_UCP_HELP, TC_WALLET, DIGIDAY_AGENTS, RETAILDIVE_COMET, FORBES_AI_SHOPPERS, QZ_CIRP],
     ar: {
       title: 'وكلاء التسوّق بالذكاء الاصطناعي: أمازون تحظرهم عن قصد، فهل يحظرهم متجرك بالغلط؟ (2026)',
       description:
@@ -1480,13 +1502,19 @@ export const GUIDES: readonly Guide[] = [
           kind: 'ul',
           items: [
             'OAI-SearchBot: يقرأ الويب لبحث ChatGPT. حظره يخفيك من الأجوبة.',
-            'ChatGPT-User: يفتح صفحة بطلب مستخدم أثناء المحادثة. حظره يمنع الوكيل من قراءة صفحة منتجك حين يُطلب منه.',
+            'ChatGPT-User: يفتح صفحة لأن مستخدماً طلبها. وتقول OpenAI إن قواعد robots.txt قد لا تنطبق على هذه الزيارات، فلا تعتمد عليه في ضبطها.',
             'GPTBot: يجمع بيانات التدريب. حظره قرارك، ولا يخفيك من الأجوبة.',
           ],
         },
         {
           kind: 'code',
           text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\n# التدريب: قرارك\nUser-agent: GPTBot\nDisallow: /',
+        },
+        { kind: 'link', text: 'افحص مجاناً أيّ زواحف الذكاء الاصطناعي يحظرها متجرك', href: '/tools/ai-crawlers' },
+        { kind: 'h2', text: 'حظرٌ لا تراه في robots.txt' },
+        {
+          kind: 'p',
+          text: 'قد يكون robots.txt سليماً ويُردّ الوكيل مع ذلك. جدار الحماية، مثل Cloudflare، يقف أمام المتجر وقد يوقف كلّ ما ليس متصفّحاً عادياً. وتوضّح OpenAI أن زيارات ChatGPT من متصفّحه السحابي نيابةً عن المستخدم منفصلة عن زواحفها، ويسمح بها صاحب الموقع في جدار الحماية لا في robots.txt. إن كنت تستعمل حمايةً من البوتات، فراجع قاعدتها لبوتات الذكاء الاصطناعي.',
         },
         { kind: 'h2', text: 'ما يحتاجه الوكيل من صفحة منتجك' },
         {
@@ -1505,13 +1533,29 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
     en: {
-      title: 'AI shopping agents: Amazon blocks them on purpose. Is your store blocking them by accident? (2026)',
+      title: 'AI shopping agents: what they are, examples, and how to get your store ready (2026)',
       description:
-        'ChatGPT now picks products and completes the purchase, and Amazon blocks AI agents to steer shoppers to its own assistant. What changed in November and December 2026, why a small store cannot afford to block, and how to make sure yours is open to them.',
+        'What AI shopping agents are, how ChatGPT, Google AI Mode and Perplexity shop for a customer, who blocks them, and a 15-minute checklist to open your store to them.',
       answer:
-        'AI shopping agents are programs that search, compare and buy on a shopper’s behalf. In November 2026 OpenAI launched ChatGPT Wallet so the agent can complete the purchase, and Amazon chose to block these agents to push its shoppers toward its own assistant, Alexa. Amazon blocks on purpose and has an alternative; a small store may block them by accident with one line in robots.txt, so the agent never reads its pages and never recommends them.',
+        'AI shopping agents are programs that search, compare and buy on a shopper’s behalf. Examples are ChatGPT, Google AI Mode and Gemini, and Perplexity’s Comet browser. To be recommended, a store needs three things: search crawlers allowed in robots.txt, a firewall that does not turn agents away, and product pages whose price and availability can be read without JavaScript. Amazon blocks these agents on purpose; many small stores block them by accident.',
       blocks: [
-        { kind: 'h2', text: 'What changed' },
+        { kind: 'h2', text: 'What is an AI shopping agent?' },
+        {
+          kind: 'p',
+          text: 'A search engine gives the shopper a list and leaves the work to them. An agent does the work: it takes a request such as “running shoes for flat feet under $100, delivered by Friday”, reads several stores, compares price, stock and delivery, and comes back with one or two choices. Some agents stop at the recommendation and send the shopper to your site; others can go as far as filling in the checkout.',
+        },
+        { kind: 'h2', text: 'Examples of AI shopping agents in 2026' },
+        {
+          kind: 'ul',
+          items: [
+            'ChatGPT: researches and compares products from the web and from merchant feeds. OpenAI says it now lets merchants use their own checkout while it focuses on product discovery, so your own site still closes the sale.',
+            'Google AI Mode and Gemini: recommend products inside the answer, and show a checkout button on eligible listings through the Universal Commerce Protocol (UCP). It started in the US with participating merchants.',
+            'Perplexity Comet: a browser with an assistant that can act on a page for the user. Amazon sued Perplexity over it in November 2025.',
+            'Alexa for Shopping: Amazon’s own assistant, inside Amazon’s store.',
+          ],
+        },
+        { kind: 'link', text: 'ACP, UCP and AP2: the protocols behind agent checkout, explained', href: '/en/guides/agentic-commerce' },
+        { kind: 'h2', text: 'What changed at the end of 2026' },
         {
           kind: 'ul',
           items: [
@@ -1520,6 +1564,11 @@ export const GUIDES: readonly Guide[] = [
             'Shoppers are choosing: in a CIRP survey, Amazon shoppers who use AI pick ChatGPT and Gemini about twice as often as Alexa for Shopping.',
             'The visitor is worth more: Forbes (December 4) cited Salesforce data showing shoppers arriving from AI referrals were twice as likely to convert as typical shoppers.',
           ],
+        },
+        { kind: 'h2', text: 'How does an agent choose which store to recommend?' },
+        {
+          kind: 'p',
+          text: 'Nobody outside these companies knows the full recipe, but OpenAI has published part of it: product results are organic, not paid, and when several merchants sell the same item, ChatGPT considers availability, price, quality and whether the merchant is the primary seller. All of these are facts the agent has to read somewhere. If your page does not state them clearly, a store that does has the advantage.',
         },
         { kind: 'h2', text: 'Why your store cannot afford to block' },
         {
@@ -1531,13 +1580,19 @@ export const GUIDES: readonly Guide[] = [
           kind: 'ul',
           items: [
             'OAI-SearchBot: reads the web for ChatGPT search. Blocking it hides you from answers.',
-            'ChatGPT-User: opens a page when a user asks during a conversation. Blocking it stops the agent from reading your product page when asked to.',
+            'ChatGPT-User: opens a page because a user asked for it. OpenAI says robots.txt rules may not apply to these visits, so do not rely on robots.txt to control it either way.',
             'GPTBot: collects training data. Blocking it is your call, and it does not hide you from answers.',
           ],
         },
         {
           kind: 'code',
           text: 'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\n# Training: your call\nUser-agent: GPTBot\nDisallow: /',
+        },
+        { kind: 'link', text: 'Check for free which AI crawlers your robots.txt blocks', href: '/en/tools/ai-crawlers' },
+        { kind: 'h2', text: 'The block you cannot see in robots.txt' },
+        {
+          kind: 'p',
+          text: 'Your robots.txt can be perfect and the agent still gets turned away. Firewalls and bot protection, such as Cloudflare’s, often sit in front of the store and challenge anything that is not an ordinary browser. OpenAI documents this case: when ChatGPT browses for a user from its cloud browser, those visits are separate from its crawlers, and the site owner allows them in the firewall, not in robots.txt. If you use bot protection, look for its rule on AI bots or verified bots and read what it does today.',
         },
         { kind: 'h2', text: 'What the agent needs from your product page' },
         {
@@ -1547,6 +1602,32 @@ export const GUIDES: readonly Guide[] = [
             'The description and price in the HTML, not only after JavaScript.',
             'Product structured data with a price and availability that match the page.',
             'An answer at the top of the page: what it is, who it is for, the price, and when it arrives.',
+            'Shipping, returns and sizes written as text. An agent can miss what exists only inside an image.',
+          ],
+        },
+        { kind: 'link', text: 'How to write a product page AI can read, with an example', href: '/en/guides/product-page-for-ai' },
+        { kind: 'h2', text: 'A 15-minute checklist to get your store ready' },
+        {
+          kind: 'ol',
+          items: [
+            'Open yourstore.com/robots.txt and make sure OAI-SearchBot, Googlebot and PerplexityBot are not blocked.',
+            'Open your firewall or CDN settings and check what they do with AI bots.',
+            'Open your best-selling product, choose “View page source”, and search for the price. If it is not there, an agent that does not run JavaScript will not see it.',
+            'Test the same page in Google’s Rich Results Test and fix any missing price or availability.',
+            'Compare the price in the structured data with the price on the page. They must match.',
+            'Ask ChatGPT and Google AI Mode for what you sell, without your store’s name. Write down who is recommended.',
+            'Fix the first problem you found, then ask the same question again in a few days.',
+          ],
+        },
+        { kind: 'link', text: 'On Shopify? See what is open by default and what to check', href: '/en/guides/shopify-ai-visibility' },
+        { kind: 'h2', text: 'Common questions' },
+        {
+          kind: 'ul',
+          items: [
+            'Should I allow AI shopping agents? For most small stores, yes. An agent that cannot read you recommends someone else. The exception is a business that sells access to its content.',
+            'If I block GPTBot, do I disappear from ChatGPT? No. GPTBot is for training. OAI-SearchBot is the one that decides whether you can appear in ChatGPT search answers.',
+            'Do I have to join a program? Not to be recommended: ChatGPT and Google also read the open web. Checkout inside the assistant is different, and is limited to participating merchants and countries.',
+            'Can I pay to be recommended? OpenAI says product results are not sponsored. Ads are labelled and separate.',
           ],
         },
         {

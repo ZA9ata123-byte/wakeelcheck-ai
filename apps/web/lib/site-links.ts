@@ -29,8 +29,11 @@ export function footerLinks(lang: Lang): SiteLink[] {
     { href: '/fix', label: L(lang, 'خطة الإصلاح: نصلحه لك', 'Fix Plan: we fix it for you (Arabic)') },
     { href: '/salla', label: L(lang, 'متاجر سلة في ChatGPT', 'Salla stores (Arabic)') },
     { href: '/zid', label: L(lang, 'متاجر زد في ChatGPT', 'Zid stores (Arabic)') },
-    { href: '/alternatives/peec-ai-otterly', label: L(lang, 'بديل عربي لـ Peec AI وOtterly', 'Peec AI and Otterly alternative (Arabic)') },
-    { href: '/semrush-ai-visibility', label: L(lang, 'Semrush وظهورك في ChatGPT', 'Semrush and ChatGPT visibility (Arabic)') },
+    { href: P(lang, '/alternatives/peec-ai-otterly'), label: L(lang, 'بديل عربي لـ Peec AI وOtterly', 'Peec AI vs Otterly') },
+    // بالإنجليزية وحدهما: سؤالان إنجليزيان (25 ديسمبر 2026).
+    { href: '/en/alternatives/peec-ai', label: L(lang, 'بديل Peec AI (بالإنجليزية)', 'Peec AI alternative') },
+    { href: '/en/alternatives/otterly', label: L(lang, 'بديل Otterly (بالإنجليزية)', 'Otterly alternative') },
+    { href: P(lang, '/semrush-ai-visibility'), label: L(lang, 'Semrush وظهورك في ChatGPT', 'Semrush and AI visibility') },
     { href: P(lang, '/tools/ai-crawlers'), label: L(lang, 'فاحص زواحف الذكاء الاصطناعي', 'AI crawler checker') },
     { href: P(lang, '/tools/llms-txt'), label: L(lang, 'فاحص llms.txt', 'llms.txt checker') },
     { href: P(lang, '/tools/robots-txt-generator'), label: L(lang, 'مولّد robots.txt', 'robots.txt generator') },

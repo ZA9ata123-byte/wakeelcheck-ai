@@ -12,7 +12,7 @@ type Lang = 'ar' | 'en';
 
 const NAV = {
   ar: { guides: 'الأدلة', home: 'افحص متجرك', tool: 'الأدوات المجانية' },
-  en: { guides: 'Guides', home: 'Scan my store', tool: 'Free tools' },
+  en: { guides: 'Guides', home: 'Scan my site', tool: 'Free tools' },
 } as const;
 
 export const homeOf = (lang: Lang): string => (lang === 'ar' ? '/' : '/en');

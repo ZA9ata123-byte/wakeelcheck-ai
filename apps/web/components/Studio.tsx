@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { EngineAnswer, MatrixRow, ScanResult } from '@wakeelcheck/core';
-import { buildMatrix, countryCode, mentionKind } from '@wakeelcheck/visibility';
+import { buildMatrix, countryCode, countryName, mentionKind } from '@wakeelcheck/visibility';
 import { forBusiness, noCountryNote, studioCopy, type StudioCopy, type StudioLocale } from '@/lib/studio-copy';
 import { answerSources } from '@/lib/sources';
 import { citeHost, parseAnswer, type Inline } from '@/lib/answer-format';
@@ -151,6 +151,16 @@ type Failure = 'error' | 'quota' | 'human' | 'gone';
  * يدخل محتوى الأدلة حزمة المتصفّح. الرئيسية أقوى صفحة، ورابطٌ منها إلى كلّ دليل
  * يساعد Google على الزحف إلى ما وجده ولم يفهرسه.
  */
+/** «fr-FR» ← «French». لغةٌ غير معروفة لا تُسمّى عربيةً. */
+function languageName(of: string | undefined, ui: StudioLocale): string | null {
+  if (of === undefined) return null;
+  try {
+    return new Intl.DisplayNames([ui], { type: 'language' }).of(of.split(/[-_]/)[0] ?? of) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Studio({ locale, guides = [], featured = [] }: { locale: StudioLocale; guides?: readonly { href: string; title: string }[]; featured?: readonly { href: string; title: string }[] }) {
   const base: StudioCopy = studioCopy[locale];
   const ar = locale === 'ar';
@@ -564,9 +574,9 @@ export default function Studio({ locale, guides = [], featured = [] }: { locale:
   const needsCount = rules.length - passedCount;
   const country = scan?.profile?.country ?? null;
   const localeLine = [
-    country === null ? null : ar ? country : t.countries[countryCode(country) ?? ''] ?? country,
+    country === null ? null : ar ? country : t.countries[(countryCode(country) ?? '').toUpperCase()] ?? countryName(country, 'en').replace(/^the /, ''),
     // لغة المتجر بلغة الواجهة: «العربية» في الصفحة العربية، «Arabic» في الإنجليزية.
-    scan?.profile?.locale?.startsWith('en') ? (ar ? 'الإنجليزية' : 'English') : ar ? 'العربية' : 'Arabic',
+    languageName(scan?.profile?.locale, locale),
   ]
     .filter((x): x is string => x !== null)
     .join(' · ');

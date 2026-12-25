@@ -180,3 +180,24 @@ test('النموذج يُطلب منه سؤالٌ بنوع النشاط وبال
   assert.match(seen.user, /البلد: Italy/);
   assert.match(seen.user, /النوع: service/);
 });
+
+// ── أيّ بلد (25 ديسمبر 2026) ─────────────────────────────────
+
+test('أمريكا وكندا وأستراليا: تُعرف من العنوان والنطاق، ويُسأل Google من هناك', () => {
+  const address = (c: string) => `<script>{"address":{"addressCountry":"${c}"}}</script>`;
+  assert.equal(countryCode(detectCountry(address('US'), 'x.com', 'en', 'USD')), 'us');
+  assert.equal(countryCode(detectCountry(address('United States'), 'x.com', 'en', null)), 'us');
+  assert.equal(countryCode(detectCountry('', 'shop.com.au', 'en', null)), 'au');
+  assert.equal(countryCode(detectCountry('', 'x.com', 'en-CA', null)), 'ca');
+  assert.equal(regionalLocale('en', detectCountry(address('US'), 'x.com', 'en', null)), 'en-US');
+});
+
+test('en-US الافتراضية في القوالب لا تجعل متجراً كويتياً أمريكياً، والدولار ليس بلداً', () => {
+  assert.equal(detectCountry('', 'x.com', 'en-US', 'KWD'), 'الكويت');
+  assert.equal(detectCountry('', 'x.com', 'en-US', 'USD'), null);
+});
+
+test('السؤال الاحتياطيّ لموقعٍ فرنسيّ بالإنجليزية لا بالعربية', () => {
+  const profile = { locale: 'fr', country: 'فرنسا', city: null, type: 'store', category: 'parfums' } as unknown as Parameters<typeof fallbackQuestion>[0];
+  assert.equal(fallbackQuestion(profile).text, 'What is the best online store for parfums in France?');
+});

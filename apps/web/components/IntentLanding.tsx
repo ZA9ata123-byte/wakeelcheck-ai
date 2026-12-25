@@ -5,22 +5,29 @@
 
 import { SiteFooter, SiteHeader } from '@/components/Chrome';
 import ScanHandoff from '@/components/ScanHandoff';
-import { POSITIONING } from '@/lib/landings';
+import { POSITIONING_TEXT } from '@/lib/positioning';
 import type { IntentPage } from '@/lib/intents';
 import { landingJsonLd } from '@/lib/seo';
 import { FOUNDER } from '@/lib/about-copy';
 
+const T = {
+  ar: { cta: 'افحص متجري مجاناً', error: 'اكتب رابط متجرك، مثل yourstore.com', note: 'الفحص الأوّل مجاني وبلا تسجيل. قد يستغرق دقيقة.', faq: 'أسئلة شائعة', again: 'افحص متجرك مجاناً', relatedLabel: 'صفحات مرتبطة', related: 'اقرأ أيضاً', sources: 'المصادر', by: 'كتبها', updated: 'آخر تحديث', about: '/about' },
+  en: { cta: 'Scan my site free', error: 'Enter your website, such as yoursite.com', note: 'The first scan is free, with no signup. It can take a minute.', faq: 'Frequently asked questions', again: 'Scan your site for free', relatedLabel: 'Related pages', related: 'Read next', sources: 'Sources', by: 'Written by', updated: 'Last updated', about: '/en/about' },
+} as const;
+
 export default function IntentLanding({ page }: { page: IntentPage }) {
+  const { lang } = page;
+  const t = T[lang];
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(landingJsonLd(page)).replace(/</g, '\\u003c') }} />
-      <SiteHeader lang="ar" other="/en" />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(landingJsonLd(page, lang)).replace(/</g, '\\u003c') }} />
+      <SiteHeader lang={lang} other={page.other ?? (lang === 'ar' ? '/en' : '/')} />
       <main id="main" className="container legal-page guide-page landing-page">
         <span className="eyebrow">AITCHEK</span>
         <h1>{page.h1}</h1>
         <p className="landing-lead">{page.lead}</p>
-        <ScanHandoff cta="افحص متجري مجاناً" error="اكتب رابط متجرك، مثل yourstore.com" note="الفحص الأوّل مجاني وبلا تسجيل. قد يستغرق دقيقة." />
-        <p className="guide-note landing-positioning">{POSITIONING}</p>
+        <ScanHandoff lang={lang} cta={t.cta} error={t.error} note={t.note} />
+        <p className="guide-note landing-positioning">{POSITIONING_TEXT[lang]}</p>
 
         {page.sections.map((s) => (
           <section key={s.h2}>
@@ -33,7 +40,7 @@ export default function IntentLanding({ page }: { page: IntentPage }) {
           </section>
         ))}
 
-        <h2>أسئلة شائعة</h2>
+        <h2>{t.faq}</h2>
         <div className="landing-faq">
           {page.faq.map((f) => (
             <section key={f.q}>
@@ -44,11 +51,11 @@ export default function IntentLanding({ page }: { page: IntentPage }) {
         </div>
 
         <a className="button primary guide-cta" href="#landing-domain">
-          افحص متجرك مجاناً
+          {t.again}
         </a>
 
-        <nav className="guide-related" aria-label="صفحات مرتبطة">
-          <h2>اقرأ أيضاً</h2>
+        <nav className="guide-related" aria-label={t.relatedLabel}>
+          <h2>{t.related}</h2>
           <ul>
             {page.related.map((r) => (
               <li key={r.href}>
@@ -59,7 +66,7 @@ export default function IntentLanding({ page }: { page: IntentPage }) {
         </nav>
 
         <section className="guide-sources">
-          <h2>المصادر</h2>
+          <h2>{t.sources}</h2>
           <ol>
             {page.sources.map((s) => (
               <li key={s.url}>
@@ -71,14 +78,14 @@ export default function IntentLanding({ page }: { page: IntentPage }) {
           </ol>
         </section>
         <p className="micro">
-          كتبها{' '}
-          <a href="/about" rel="author">
+          {t.by}{' '}
+          <a href={t.about} rel="author">
             <bdi dir="ltr">{FOUNDER.name}</bdi>
           </a>
-          {' · '}آخر تحديث: <time dateTime={page.updated}>{page.updated}</time>
+          {' · '}{t.updated}: <time dateTime={page.updated}>{page.updated}</time>
         </p>
       </main>
-      <SiteFooter lang="ar" />
+      <SiteFooter lang={lang} />
     </>
   );
 }

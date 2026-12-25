@@ -10,7 +10,7 @@ import { PAGES, SEO_DESCRIPTION, SITE, alternatesFor } from '@/lib/seo';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: 'AI visibility tracker for online stores — AITCHEK',
+  title: 'AI visibility tracker for any website or store — AITCHEK',
   description: SEO_DESCRIPTION.en,
   alternates: alternatesFor(PAGES[0]!, 'en'),
   icons: {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'AITCHEK',
     locale: 'en_US',
-    title: 'AI visibility tracker for online stores — AITCHEK',
+    title: 'AI visibility tracker for any website or store — AITCHEK',
     description: SEO_DESCRIPTION.en,
     url: alternatesFor(PAGES[0]!, 'en').canonical,
     images: [{ url: '/brand/og-en.png', width: 1200, height: 630, alt: 'AITCHEK — Be the answer. ChatGPT · Google AI Mode' }],

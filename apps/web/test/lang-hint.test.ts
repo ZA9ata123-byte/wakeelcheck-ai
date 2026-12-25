@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LANG_BOOT, LANG_KEY, counterpartPath, langAction, preferredLang } from '../lib/lang-hint';
+import { LANG_BOOT, LANG_KEY, SINGLE_LANG_PATHS, counterpartPath, langAction, preferredLang } from '../lib/lang-hint';
 
 /**
  * سلوكٌ تغيّر في 4 ديسمبر بطلب الرئيس: كان الشريط يقترح اللغة فقط حين تختلف
@@ -73,4 +73,14 @@ test('نقرة على رابط لغة تحفظ الاختيار قبل الان�
   const link = { getAttribute: () => 'en' };
   listeners[0]?.({ target: { closest: () => link } });
   assert.equal(store.get(LANG_KEY), 'en');
+});
+
+test('صفحةٌ بلغةٍ واحدة: لا تحويل إلى نظيرٍ غير موجود، والقائمة تطابق خريطة الموقع', async () => {
+  const { PAGES } = await import('../lib/seo');
+  const single = PAGES.flatMap((p) => (p.en === null ? [p.ar] : p.ar === null ? [p.en] : []));
+  assert.deepEqual([...single].sort(), [...SINGLE_LANG_PATHS].sort());
+  assert.equal(boot('ar', '/fix', 'en').to, null, 'كانت /en/fix: 404');
+  assert.equal(boot('en', '/en/alternatives/peec-ai', 'ar').to, null);
+  assert.equal(counterpartPath('/fix', 'ar'), '/en');
+  assert.equal(counterpartPath('/en/alternatives/peec-ai', 'en'), '/');
 });

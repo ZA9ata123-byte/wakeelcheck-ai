@@ -13,7 +13,8 @@ import { GUIDES, guidePath, type Guide } from './guides';
 import { FOUNDER } from './about-copy';
 import { POSITIONING_TEXT } from './positioning';
 import { LANDINGS, type Landing } from './landings';
-import { INTENTS } from './intents';
+import { INTENTS, type IntentPage } from './intents';
+import { INTENTS_EN } from './intents-en';
 
 export const SITE = 'https://aitchek.online';
 
@@ -37,21 +38,27 @@ export const SOCIAL: readonly { name: string; url: string }[] = [
  * بالعربية وحدها، كصفحتَي سلة وزد)، وتاريخ آخر تعديلٍ حقيقيّ: Google يتجاهل
  * lastmod إن كان «الآن» دائماً.
  */
-export type SitePage = { ar: string; en: string | null; priority: number; updated: string };
+export type SitePage = { priority: number; updated: string } & ({ ar: string; en: string | null } | { ar: null; en: string });
+
+/** صفحات النيّة: الإنجليزية نظيرة العربية حين تشير إليها، ووحدها حين لا نظير. */
+const INTENT_PAGES: readonly SitePage[] = [
+  ...INTENTS.map((p) => ({ ar: p.path, en: p.other, priority: 0.9, updated: p.updated })),
+  ...INTENTS_EN.filter((p) => p.other === null).map((p) => ({ ar: null, en: p.path, priority: 0.9, updated: p.updated })),
+];
 
 export const PAGES: readonly SitePage[] = [
-  { ar: '/', en: '/en', priority: 1, updated: '2026-12-22' },
+  { ar: '/', en: '/en', priority: 1, updated: '2026-12-25' },
   ...LANDINGS.map((l) => ({ ar: l.path, en: null, priority: 0.9, updated: l.updated })),
   // صفحة خطة الإصلاح (20 ديسمبر 2026) — بالعربية وحدها.
   { ar: '/fix', en: null, priority: 0.8, updated: '2026-12-20' },
-  ...INTENTS.map((p) => ({ ar: p.path, en: null, priority: 0.9, updated: p.updated })),
+  ...INTENT_PAGES,
   { ar: '/tools', en: '/en/tools', priority: 0.9, updated: '2026-12-21' },
   { ar: '/tools/ai-crawlers', en: '/en/tools/ai-crawlers', priority: 0.9, updated: '2026-12-21' },
   { ar: '/tools/llms-txt', en: '/en/tools/llms-txt', priority: 0.9, updated: '2026-12-21' },
   { ar: '/tools/robots-txt-generator', en: '/en/tools/robots-txt-generator', priority: 0.9, updated: '2026-12-21' },
   { ar: '/guides', en: '/en/guides', priority: 0.8, updated: GUIDES.map((g) => g.updated).sort().at(-1) ?? '2026-11-11' },
   ...GUIDES.map((g) => ({ ar: guidePath(g.slug, 'ar'), en: guidePath(g.slug, 'en'), priority: 0.8, updated: g.updated })),
-  { ar: '/about', en: '/en/about', priority: 0.5, updated: '2026-11-28' },
+  { ar: '/about', en: '/en/about', priority: 0.5, updated: '2026-12-25' },
   { ar: '/partners', en: '/en/partners', priority: 0.5, updated: '2026-11-28' },
   { ar: '/terms', en: '/en/terms', priority: 0.3, updated: '2026-11-28' },
   { ar: '/privacy', en: '/en/privacy', priority: 0.3, updated: '2026-12-23' },
@@ -65,8 +72,12 @@ const abs = (path: string): string => `${SITE}${path === '/' ? '' : path}` || SI
  * العالم، وزائرٌ بلغةٍ ليست عندنا (فرنسية، إسبانية…) يقرأ الإنجليزية أغلب الظنّ.
  * وصفحةٌ بالعربية وحدها: canonical لنفسها، ولا hreflang يشير إلى صفحةٍ غير موجودة.
  */
-export function alternatesFor(page: { ar: string; en: string | null }, lang: Lang): { canonical: string; languages: Record<string, string> } {
-  if (page.en === null) return { canonical: abs(page.ar), languages: { ar: abs(page.ar), 'x-default': abs(page.ar) } };
+export function alternatesFor(page: { ar: string | null; en: string | null }, lang: Lang): { canonical: string; languages: Record<string, string> } {
+  if (page.ar === null || page.en === null) {
+    const only: Lang = page.ar === null ? 'en' : 'ar';
+    const url = abs(page.ar ?? page.en ?? '/');
+    return { canonical: url, languages: { [only]: url, 'x-default': url } };
+  }
   return {
     canonical: abs(lang === 'ar' ? page.ar : page.en),
     languages: { ar: abs(page.ar), en: abs(page.en), 'x-default': abs(page.en) },
@@ -107,16 +118,18 @@ export function robotsRules() {
 export function sitemapEntries(now: Date) {
   return PAGES.flatMap((page) => {
     const lastModified = new Date(Math.min(Date.parse(`${page.updated}T00:00:00Z`), now.getTime()));
-    const en = page.en;
-    if (en === null) {
-      return [{ url: abs(page.ar), lastModified, changeFrequency: 'weekly' as const, priority: page.priority, alternates: { languages: { ar: abs(page.ar) } } }];
+    const { ar, en } = page;
+    if (ar === null || en === null) {
+      const url = abs(ar ?? en ?? '/');
+      const languages: Record<string, string> = ar === null ? { en: url } : { ar: url };
+      return [{ url, lastModified, changeFrequency: 'weekly' as const, priority: page.priority, alternates: { languages } }];
     }
     return (['ar', 'en'] as const).map((lang) => ({
-      url: abs(lang === 'ar' ? page.ar : en),
+      url: abs(lang === 'ar' ? ar : en),
       lastModified,
       changeFrequency: 'weekly' as const,
       priority: page.priority,
-      alternates: { languages: { ar: abs(page.ar), en: abs(en) } },
+      alternates: { languages: { ar: abs(ar), en: abs(en) } as Record<string, string> },
     }));
   });
 }
@@ -125,7 +138,8 @@ const DESCRIPTION: Record<Lang, string> = {
   // جملة التموقع نفسها (20 ديسمبر 2026) — lib/positioning.ts.
   ar: POSITIONING_TEXT.ar,
   // «AI search visibility»: 480 شهرياً، +82% (DataForSEO، 7 ديسمبر) — تقرير 14 ديسمبر.
-  en: 'Track your AI search visibility: the exact answer ChatGPT and Google AI Mode give your customers, who they name instead of you, and the fix. Free scan.',
+  // «لأيّ موقع في العالم»: الإجابات الإنجليزية كانت تقدّمنا أداةً خليجية (قياس 25 ديسمبر).
+  en: 'Track your AI search visibility: what ChatGPT and Google AI Mode tell your customers, and who they name instead. Any website, store or service, worldwide. Free scan.',
 };
 
 /**
@@ -145,6 +159,7 @@ export function jsonLd(lang: Lang) {
         url: SITE,
         logo: `${SITE}/brand/logo-512.png`,
         email: 'support@aitchek.online',
+        areaServed: lang === 'ar' ? 'العالم' : 'Worldwide',
         sameAs: SOCIAL.map((x) => x.url),
         founder: { '@type': 'Person', name: FOUNDER.name, url: `${SITE}${lang === 'ar' ? '/about' : '/en/about'}`, sameAs: [FOUNDER.x] },
       },
@@ -221,7 +236,7 @@ export function breadcrumbJsonLd(guide: Guide, lang: Lang) {
  * صفحة منصّة (سلة، زد) أو صفحة نيّة (lib/intents): FAQPage بالأسئلة الظاهرة في الصفحة حرفاً — لا سؤال في
  * البيانات لا يراه القارئ — ومسارها من الرئيسية.
  */
-export function landingJsonLd(landing: Pick<Landing, 'path' | 'title' | 'description' | 'published' | 'updated' | 'h1' | 'faq'>) {
+export function landingJsonLd(landing: Pick<Landing, 'path' | 'title' | 'description' | 'published' | 'updated' | 'h1' | 'faq'>, lang: Lang = 'ar') {
   const url = abs(landing.path);
   return {
     '@context': 'https://schema.org',
@@ -232,7 +247,7 @@ export function landingJsonLd(landing: Pick<Landing, 'path' | 'title' | 'descrip
         url,
         name: landing.title,
         description: landing.description,
-        inLanguage: 'ar',
+        inLanguage: lang,
         datePublished: landing.published,
         dateModified: landing.updated,
         isPartOf: { '@id': `${SITE}/#site` },
@@ -242,16 +257,37 @@ export function landingJsonLd(landing: Pick<Landing, 'path' | 'title' | 'descrip
       {
         '@type': 'FAQPage',
         '@id': `${url}#faq`,
-        inLanguage: 'ar',
+        inLanguage: lang,
         mainEntity: landing.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: SITE },
+          { '@type': 'ListItem', position: 1, name: lang === 'ar' ? 'الرئيسية' : 'Home', item: abs(lang === 'ar' ? '/' : '/en') },
           { '@type': 'ListItem', position: 2, name: landing.h1, item: url },
         ],
       },
     ],
+  };
+}
+
+/** وصف صفحة نيّة (بديل، مكمّل) بلغتها — للعربية والإنجليزية معاً. */
+export function intentMetadata(page: IntentPage) {
+  const images = [{ url: `/brand/og-${page.lang}.png`, width: 1200, height: 630 }];
+  const pair = page.lang === 'ar' ? { ar: page.path, en: page.other } : { ar: page.other, en: page.path };
+  return {
+    title: { absolute: page.title },
+    description: page.description,
+    alternates: alternatesFor(pair, page.lang),
+    openGraph: {
+      type: 'website' as const,
+      siteName: 'AITCHEK',
+      locale: page.lang === 'ar' ? 'ar_AR' : 'en_US',
+      title: page.title,
+      description: page.description,
+      url: `${SITE}${page.path}`,
+      images,
+    },
+    twitter: { card: 'summary_large_image' as const, title: page.title, description: page.description, images: images.map((i) => i.url) },
   };
 }

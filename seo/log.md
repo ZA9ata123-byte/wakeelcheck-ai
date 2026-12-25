@@ -34,3 +34,10 @@
 - **أكثر صفحة ظهوراً: agentic-commerce (28)** — بحث عن `acp vs ap2 vs ucp` (7) و`what is acp agentic commerce protocol` (7) ← دليل مقارنة مخصّص.
 - ai-citations (25): `citations in ai responses` (5)، `ai cited pages` (3)…
 - البلدان: أمريكا 39 · بريطانيا 11 · الإمارات 8.
+
+## 2026-12-25 — الإنجليزية
+- قياس: Google AI Mode ذكرنا في 6 من 14 سؤالاً بالعربية و0 من 6 بالإنجليزية.
+- أربع صفحات إنجليزية: /en/alternatives/peec-ai و/en/alternatives/otterly و/en/alternatives/peec-ai-otterly و/en/semrush-ai-visibility.
+- الرئيسية الإنجليزية: «أيّ موقع أو متجر أو خدمة، في العالم». و25 بلداً جديداً يُسأل Google منها.
+- ai-shopping-agents: عنوان ووصف جديدان، وأمثلة، وقائمة 15 دقيقة، وروابط من نصّ 6 أدلة.
+- أسعار Otterly حُدّثت (تغيّرت في 10 نوفمبر). الأسعار قُرئت من نتائج بحثٍ في مواقع الأدوات، لا بفتح الصفحات.

@@ -35,7 +35,7 @@ export const ABOUT = {
       {
         h: 'من نخدم',
         p: [
-          'المتاجر الإلكترونية في العالم العربي أولاً — الخليج والمغرب العربي — ثم كلّ متجرٍ بالإنجليزية يريد أن يعرف ما يقوله الذكاء الاصطناعي عنه.',
+          'المتاجر الإلكترونية في العالم العربي أولاً — الخليج والمغرب العربي — وكلّ موقعٍ أو متجرٍ أو خدمةٍ في أيّ بلد يريد أن يعرف ما يقوله الذكاء الاصطناعي عنه.',
         ],
       },
     ],
@@ -60,13 +60,13 @@ export const ABOUT = {
         p: [
           'We show the answer verbatim: no cleaning, trimming or rewording, because it is the evidence.',
           'No number without a source, and no promise of appearing. We say what we measured, and stay silent on what we did not.',
-          'We complement what merchants already use, not compete with it: we work alongside Shopify, Salla and Zid, and the SEO tools they know. We are the layer that measures their visibility in AI answers, Arabic first.',
+          'We complement what merchants already use, not compete with it: we work alongside Shopify, Salla and Zid, and the SEO tools they know. We are the layer that measures their visibility in AI answers, in English and Arabic alike.',
         ],
       },
       {
         h: 'Who we serve',
         p: [
-          'Online stores in the Arab world first — the Gulf and the Maghreb — and then any English-language store that wants to know what AI says about it.',
+          'Any website, online store or service, in any country, that wants to know what AI says about it. We ask in the language of its customers and from its country, and the report reads in English or Arabic.',
         ],
       },
     ],

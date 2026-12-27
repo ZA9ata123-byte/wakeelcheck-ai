@@ -113,6 +113,10 @@ const COPY = {
   },
 } as const;
 
+/*
+ * الاتجاه على <div> لا على <html> وحدها: Gmail يحذف <html> و<body>، فوصلت نشرة
+ * 25 ديسمبر 2026 معكوسة — نقاطٌ وأقواس في الجهة الخطأ.
+ */
 export function digestEmail(
   digest: Digest,
   opts: { to: string; domain: string; url: string; locale: 'ar' | 'en' }
@@ -133,7 +137,7 @@ export function digestEmail(
   const label = 'margin:0 0 4px;font-size:13px;color:#536780';
 
   const html = `<!doctype html><html lang="${l}" dir="${dir}"><body style="margin:0;background:#f4f7fc;font-family:Tahoma,Arial,sans-serif;color:#10203d">
-<div style="max-width:560px;margin:0 auto;padding:28px 20px">
+<div dir="${dir}" style="direction:${dir};text-align:${dir === 'rtl' ? 'right' : 'left'};max-width:560px;margin:0 auto;padding:28px 20px">
 <p style="margin:0 0 6px;font-size:13px;color:#536780">${c.week} · <bdi>${escape(opts.domain)}</bdi></p>
 <h1 style="margin:0 0 18px;font-size:22px;line-height:1.5;color:${color}">${escape(headline)}</h1>
 ${count === null ? '' : `<p style="margin:0 0 14px;font-size:17px;font-weight:bold">${count}</p>`}
@@ -216,7 +220,7 @@ export function reportEmail(
   const rivals = summary.rivals.slice(0, 5);
 
   const html = `<!doctype html><html lang="${l}" dir="${dir}"><body style="margin:0;background:#f4f7fc;font-family:Tahoma,Arial,sans-serif;color:#10203d">
-<div style="max-width:560px;margin:0 auto;padding:28px 20px">
+<div dir="${dir}" style="direction:${dir};text-align:${dir === 'rtl' ? 'right' : 'left'};max-width:560px;margin:0 auto;padding:28px 20px">
 <p style="margin:0 0 6px;font-size:13px;color:#536780">${c.title} · <bdi>${escape(summary.domain)}</bdi></p>
 ${lead === '' ? '' : `<h1 style="margin:0 0 18px;font-size:22px;line-height:1.5;color:#215fc8">${escape(lead)}</h1>`}
 ${rivals.length > 0 ? `<p style="margin:0 0 6px;font-size:14px;color:#536780">${c.instead}</p><p style="margin:0 0 18px;font-size:16px;line-height:1.8">${rivals.map((r) => `<bdi>${escape(r)}</bdi>`).join(' · ')}</p>` : ''}

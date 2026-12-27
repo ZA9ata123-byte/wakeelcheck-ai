@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Digest } from '@wakeelcheck/core';
 import type { Recipient, SubscriptionLedger } from '@wakeelcheck/db';
-import { MailUnavailableError, digestEmail, mailerFromEnv, reportUrl, resendMailer, type Mail } from '../lib/mailer';
+import { MailUnavailableError, digestEmail, mailerFromEnv, reportEmail, reportUrl, resendMailer, type Mail } from '../lib/mailer';
 import { notifyDigest } from '../lib/notify';
 
 /**
@@ -65,6 +65,17 @@ test('بالإنجليزية لمن اشترك بها', () => {
   const m = digestEmail(DIGEST, { to: 'a@b.example', domain: 'noura.sa', url: 'u', locale: 'en' });
   assert.match(m.html, /dir="ltr"/);
   assert.match(m.subject, /You dropped out/);
+});
+
+test('الاتجاه على الحاوية نفسها: Gmail يحذف <html> و<body>', () => {
+  const inner = (html: string) => /<body[^>]*>([\s\S]*)<\/body>/.exec(html)?.[1]?.trim() ?? '';
+  const opts = { to: 'a@b.example', domain: 'noura.sa', url: 'u' };
+  const summary = { domain: 'noura.sa', mentioned: 0, answers: 2, rivals: [], fix: null };
+  for (const [locale, dir, side] of [['ar', 'rtl', 'right'], ['en', 'ltr', 'left']] as const) {
+    for (const m of [digestEmail(DIGEST, { ...opts, locale }), reportEmail(summary, { to: 'a@b.example', url: 'u', locale })]) {
+      assert.match(inner(m.html), new RegExp(`^<div dir="${dir}" style="direction:${dir};text-align:${side};`));
+    }
+  }
 });
 
 test('النصّ من القياس يُهرَّب — لا وسوم تمرّ إلى البريد', () => {

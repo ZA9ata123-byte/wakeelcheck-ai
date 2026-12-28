@@ -120,3 +120,9 @@ export function systematicSample<T extends Record<string, string>>(stores: reado
   const sorted = [...stores].sort((a, b) => (key(a) < key(b) ? -1 : 1));
   return Array.from({ length: n }, (_, i) => sorted[Math.floor(((i + 0.5) * sorted.length) / n)] as T).sort((a, b) => ((a['id'] ?? '') < (b['id'] ?? '') ? -1 : 1));
 }
+
+// ── الاستئناف ────────────────────────────────────────────────
+
+/** مفتاح الجواب الواحد: لا يُسأل السؤال نفسه في المرّة نفسها مرّتين. */
+export const answerKey = (a: { round: number; storeId: string; questionId: string; engine: string }): string =>
+  [a.round, a.storeId, a.questionId, a.engine].join('|');

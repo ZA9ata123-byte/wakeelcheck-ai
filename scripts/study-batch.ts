@@ -7,6 +7,7 @@
  *   pnpm run study --all --max-usd 15           ← العيّنة كاملة
  *   pnpm run study --pilot --engines chatgpt    ← ChatGPT وحده؛ لا تُقارَن بنتائج محرّكين
  *   pnpm run study --sample 30 --repeat 3 --engines chatgpt --max-usd 10
+ *   … --resume docs/study/out/<ملف>.json       ← يكمل ما توقّف، بلا دفعٍ مرّتين
  *   … --dry-run                                 ← الخطّة وكلفتها، بلا نداء
  *   pnpm run study --all --robots-only          ← robots.txt وحده: بلا مفاتيح ولا كلفة
  *
@@ -37,7 +38,7 @@ import { extractCompetitors } from '../packages/visibility/src/index.ts';
 import { oxAlpha, deepSeekFlash, openAiLight, withFallback, type LlmProvider } from '../packages/llm/src/index.ts';
 import { buildEngines, type EngineClient } from '../packages/engines/src/index.ts';
 import {
-  FailureStreak, affordable, citesDomain, mentionOf, namesOf, parseEngines, rankRivals, robotsReading, systematicSample, withoutSelf,
+  FailureStreak, affordable, answerKey, citesDomain, mentionOf, namesOf, parseEngines, rankRivals, robotsReading, systematicSample, withoutSelf,
   type Mention, type StoreIdentity,
 } from './study-lib.ts';
 
@@ -391,13 +392,22 @@ interface Job {
 }
 
 // المرّة كاملةً قبل التي بعدها: إن بلغنا السقف بقيت المرّات السابقة صالحة.
+const resumePath = flag('--resume');
+if (resumePath !== undefined) {
+  const before = JSON.parse(readFileSync(resumePath, 'utf8')) as { answers: AnswerRow[] };
+  const ids = new Set(selected.map((s) => s['id']));
+  answers.push(...before.answers.filter((a) => a.ok && ids.has(a.storeId) && a.round <= REPEAT && ENGINES.includes(a.engine)));
+  console.log(`استُؤنف: ${answers.length} جواباً محفوظاً`);
+}
+const have = new Set(answers.map(answerKey));
+
 const jobs: Job[] = ROBOTS_ONLY
   ? []
   : Array.from({ length: REPEAT }, (_, i) => i + 1).flatMap((round) =>
       selected.flatMap((store) =>
         questions.filter((q) => q['store_id'] === store['id']).flatMap((q) => engines.map((client) => ({ round, store, q, client })))
       )
-    );
+    ).filter((j) => !have.has(answerKey({ round: j.round, storeId: j.store['id'] ?? '', questionId: j.q['question_id'] ?? '', engine: j.client.engine })));
 
 let inFlight = 0;
 let done = 0;

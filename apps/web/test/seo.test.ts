@@ -165,6 +165,12 @@ test('صفحة المقارنة: أسماء المنافسين في العنوا
   assert.ok(g);
   // «geo tools» 1,000 بحث شهرياً (+166%) و«aeo tools» 480 — الصنف قبل الأسماء.
   assert.match(g.en.title, /GEO tools/);
+  // «generative engine optimization tools» 880 شهرياً، +59% (DataForSEO، 7 ديسمبر 2026)
+  // و«llm visibility» 320، +53%. وأوّل 60 حرفاً هي ما يعرضه Google.
+  assert.match(g.en.title.slice(0, 60), /GEO tools.*generative engine optimization/i);
+  assert.doesNotMatch(g.en.title, /online stores/, 'لأيّ موقع، لا للمتاجر وحدها');
+  assert.match(JSON.stringify(g.en.blocks), /What does a generative engine optimization tool do\?/);
+  assert.match(JSON.stringify(g.en.blocks), /LLM visibility/);
   assert.match(g.ar.title, /GEO/);
   for (const name of ['Profound', 'Peec AI', 'Otterly']) {
     assert.ok(g.en.title.includes(name), name);

@@ -887,7 +887,7 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: 'ai-visibility-tools-compared',
     published: '2026-11-28',
-    updated: '2026-12-25',
+    updated: '2026-12-28',
     sources: [PROFOUND_PRICING, PROFOUND_CHANGE, PEEC_PRICING, OTTERLY_PRICING, OTTERLY_NEW_PRICING],
     ar: {
       title: 'أفضل أدوات GEO وAEO للمتاجر (2026): Profound وPeec AI وOtterly وAITCHEK',
@@ -933,12 +933,17 @@ export const GUIDES: readonly Guide[] = [
       ],
     },
     en: {
-      title: 'Best GEO tools for online stores (2026): Profound vs Peec AI vs Otterly vs AITCHEK',
+      title: 'Best GEO tools (generative engine optimization) in 2026: Profound, Peec AI, Otterly and AITCHEK',
       description:
         'An honest comparison of GEO and AEO tools that track your visibility in ChatGPT and Google AI: prices as published in late 2026, prompt limits, who each tool fits — and when we are not the right choice.',
       answer:
         'For marketing teams that want hundreds of prompts and client dashboards: Peec AI (from $95/month for 50 prompts) or Otterly (from $29 for 16 prompts on four engines). For large companies: Profound, priced by quote. For a single website or store, anywhere, that wants to see the answer verbatim, in English or Arabic, with the technical cause and the fix: AITCHEK at $39/month with a free first scan.',
       blocks: [
+        { kind: 'h2', text: 'What does a generative engine optimization tool do?' },
+        {
+          kind: 'p',
+          text: 'It asks AI engines such as ChatGPT and Google AI Mode the questions your customers ask, then records whether your brand is named, who is named instead, and which sources the answer used. You will see the same thing sold as an AI visibility tool, an LLM visibility tracker or an AEO tool. What separates them is how many prompts and engines they track, how often they ask, whether you can read the full answer, and whether they tell you what to fix.',
+        },
         { kind: 'h2', text: 'Prices as published in late 2026' },
         {
           kind: 'ul',

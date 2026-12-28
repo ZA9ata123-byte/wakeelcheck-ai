@@ -9,6 +9,7 @@
     "build:docs": "node scripts/build-docs.cjs",
     "specimen": "tsx scripts/make-specimen.ts && tsx scripts/render-specimen.ts",
     "review": "tsx scripts/review-batch.ts",
+    "study": "tsx scripts/study-batch.ts",
     "verify": "bash scripts/verify.sh"
   },
   "devDependencies": {

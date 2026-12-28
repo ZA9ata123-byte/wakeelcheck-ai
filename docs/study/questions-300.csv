@@ -1,0 +1,301 @@
+store_id,domain,question_id,lang,intent,text
+S001,clarahair.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع أجهزة ومنتجات العناية بالشعر في السعودية؟
+S001,clarahair.com,q2,ar,price,وين أشتري أجهزة ومنتجات العناية بالشعر أونلاين بسعر معقول في السعودية؟
+S001,clarahair.com,q3,en,comparison,What are the most trusted online stores to buy hair devices and hair care in Saudi Arabia?
+S002,daralamirat.com.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع مكياج وعناية بالبشرة في السعودية؟
+S002,daralamirat.com.sa,q2,ar,price,وين أشتري مكياج وعناية بالبشرة أونلاين بسعر معقول في السعودية؟
+S002,daralamirat.com.sa,q3,en,comparison,What are the most trusted online stores to buy makeup and skincare in Saudi Arabia?
+S003,vaneersa.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع منتجات العناية بالبشرة والمكياج في السعودية؟
+S003,vaneersa.com,q2,ar,price,وين أشتري منتجات العناية بالبشرة والمكياج أونلاين بسعر معقول في السعودية؟
+S003,vaneersa.com,q3,en,comparison,What are the most trusted online stores to buy skincare and makeup in Saudi Arabia?
+S004,al-hazmi.net,q1,ar,discovery,وش أفضل متجر أونلاين يبيع جوالات وإكسسوارات في السعودية؟
+S004,al-hazmi.net,q2,ar,price,وين أشتري جوالات وإكسسوارات أونلاين بسعر معقول في السعودية؟
+S004,al-hazmi.net,q3,en,comparison,What are the most trusted online stores to buy phones and accessories in Saudi Arabia?
+S005,aorgn.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع شواحن وإكسسوارات جوال في السعودية؟
+S005,aorgn.com,q2,ar,price,وين أشتري شواحن وإكسسوارات جوال أونلاين بسعر معقول في السعودية؟
+S005,aorgn.com,q3,en,comparison,What are the most trusted online stores to buy phone chargers and accessories in Saudi Arabia?
+S006,hdf.com.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع جوالات ولابتوبات في السعودية؟
+S006,hdf.com.sa,q2,ar,price,وين أشتري جوالات ولابتوبات أونلاين بسعر معقول في السعودية؟
+S006,hdf.com.sa,q3,en,comparison,What are the most trusted online stores to buy phones and laptops in Saudi Arabia?
+S007,alshiaka.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع ثياب وأشمغة رجالية في السعودية؟
+S007,alshiaka.com,q2,ar,price,وين أشتري ثياب وأشمغة رجالية أونلاين بسعر معقول في السعودية؟
+S007,alshiaka.com,q3,en,comparison,What are the most trusted online stores to buy men's thobes and shemaghs in Saudi Arabia?
+S008,darsonbol.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع فساتين وعبايات في السعودية؟
+S008,darsonbol.com,q2,ar,price,وين أشتري فساتين وعبايات أونلاين بسعر معقول في السعودية؟
+S008,darsonbol.com,q3,en,comparison,What are the most trusted online stores to buy dresses and abayas in Saudi Arabia?
+S009,hourisa.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع فساتين وعبايات نسائية في السعودية؟
+S009,hourisa.com,q2,ar,price,وين أشتري فساتين وعبايات نسائية أونلاين بسعر معقول في السعودية؟
+S009,hourisa.com,q3,en,comparison,What are the most trusted online stores to buy women's dresses and abayas in Saudi Arabia?
+S010,itsminesa.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع فساتين نسائية في السعودية؟
+S010,itsminesa.com,q2,ar,price,وين أشتري فساتين نسائية أونلاين بسعر معقول في السعودية؟
+S010,itsminesa.com,q3,en,comparison,What are the most trusted online stores to buy women's dresses in Saudi Arabia?
+S011,khdress.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع فساتين سهرة في السعودية؟
+S011,khdress.com,q2,ar,price,وين أشتري فساتين سهرة أونلاين بسعر معقول في السعودية؟
+S011,khdress.com,q3,en,comparison,What are the most trusted online stores to buy evening dresses in Saudi Arabia?
+S012,btw.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع قهوة مختصة في السعودية؟
+S012,btw.sa,q2,ar,price,وين أشتري قهوة مختصة أونلاين بسعر معقول في السعودية؟
+S012,btw.sa,q3,en,comparison,What are the most trusted online stores to buy specialty coffee beans in Saudi Arabia?
+S013,fyfaa.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع أعشاب وبهارات وعسل في السعودية؟
+S013,fyfaa.com,q2,ar,price,وين أشتري أعشاب وبهارات وعسل أونلاين بسعر معقول في السعودية؟
+S013,fyfaa.com,q3,en,comparison,"What are the most trusted online stores to buy herbs, spices and honey in Saudi Arabia?"
+S014,mathaqshafi.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عسل وتمور في السعودية؟
+S014,mathaqshafi.com,q2,ar,price,وين أشتري عسل وتمور أونلاين بسعر معقول في السعودية؟
+S014,mathaqshafi.com,q3,en,comparison,What are the most trusted online stores to buy honey and dates in Saudi Arabia?
+S015,naturespirit.com.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع زيوت طبيعية وعسل في السعودية؟
+S015,naturespirit.com.sa,q2,ar,price,وين أشتري زيوت طبيعية وعسل أونلاين بسعر معقول في السعودية؟
+S015,naturespirit.com.sa,q3,en,comparison,What are the most trusted online stores to buy natural oils and honey in Saudi Arabia?
+S016,villagemarket.com.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع مقاضي وبقالة أونلاين في السعودية؟
+S016,villagemarket.com.sa,q2,ar,price,وين أشتري مقاضي وبقالة أونلاين أونلاين بسعر معقول في السعودية؟
+S016,villagemarket.com.sa,q3,en,comparison,What are the most trusted online stores to buy online groceries in Saudi Arabia?
+S017,wtr.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع قهوة مختصة وأدوات تحضير في السعودية؟
+S017,wtr.sa,q2,ar,price,وين أشتري قهوة مختصة وأدوات تحضير أونلاين بسعر معقول في السعودية؟
+S017,wtr.sa,q3,en,comparison,What are the most trusted online stores to buy specialty coffee and brewing gear in Saudi Arabia?
+S018,adel-online.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع منتجات صيدلية في السعودية؟
+S018,adel-online.com,q2,ar,price,وين أشتري منتجات صيدلية أونلاين بسعر معقول في السعودية؟
+S018,adel-online.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy products in Saudi Arabia?
+S019,balsamalula.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع منتجات صيدلية في السعودية؟
+S019,balsamalula.com,q2,ar,price,وين أشتري منتجات صيدلية أونلاين بسعر معقول في السعودية؟
+S019,balsamalula.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy products in Saudi Arabia?
+S020,ghayaonline.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع منتجات صيدلية وتجميل في السعودية؟
+S020,ghayaonline.com,q2,ar,price,وين أشتري منتجات صيدلية وتجميل أونلاين بسعر معقول في السعودية؟
+S020,ghayaonline.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy and beauty products in Saudi Arabia?
+S021,outletpharmacyonline.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع منتجات صيدلية وعناية في السعودية؟
+S021,outletpharmacyonline.sa,q2,ar,price,وين أشتري منتجات صيدلية وعناية أونلاين بسعر معقول في السعودية؟
+S021,outletpharmacyonline.sa,q3,en,comparison,What are the most trusted online stores to buy pharmacy and skincare products in Saudi Arabia?
+S022,taifalmasia.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع منتجات صيدلية في السعودية؟
+S022,taifalmasia.com,q2,ar,price,وين أشتري منتجات صيدلية أونلاين بسعر معقول في السعودية؟
+S022,taifalmasia.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy products in Saudi Arabia?
+S023,alamalhazazy.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع أدوات مطبخ ومنزل في السعودية؟
+S023,alamalhazazy.com,q2,ar,price,وين أشتري أدوات مطبخ ومنزل أونلاين بسعر معقول في السعودية؟
+S023,alamalhazazy.com,q3,en,comparison,What are the most trusted online stores to buy kitchen and household products in Saudi Arabia?
+S024,alhabibshop.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع مفارش وفوط في السعودية؟
+S024,alhabibshop.com,q2,ar,price,وين أشتري مفارش وفوط أونلاين بسعر معقول في السعودية؟
+S024,alhabibshop.com,q3,en,comparison,What are the most trusted online stores to buy bedding and towels in Saudi Arabia?
+S025,aloyayri.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع مفارش ومراتب في السعودية؟
+S025,aloyayri.sa,q2,ar,price,وين أشتري مفارش ومراتب أونلاين بسعر معقول في السعودية؟
+S025,aloyayri.sa,q3,en,comparison,What are the most trusted online stores to buy bedding and mattresses in Saudi Arabia?
+S026,alammarigold.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع ذهب ومجوهرات في السعودية؟
+S026,alammarigold.com,q2,ar,price,وين أشتري ذهب ومجوهرات أونلاين بسعر معقول في السعودية؟
+S026,alammarigold.com,q3,en,comparison,What are the most trusted online stores to buy gold jewellery in Saudi Arabia?
+S027,cardial.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع ساعات في السعودية؟
+S027,cardial.sa,q2,ar,price,وين أشتري ساعات أونلاين بسعر معقول في السعودية؟
+S027,cardial.sa,q3,en,comparison,What are the most trusted online stores to buy watches in Saudi Arabia?
+S028,baby-story.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع ألعاب ومستلزمات أطفال في السعودية؟
+S028,baby-story.com,q2,ar,price,وين أشتري ألعاب ومستلزمات أطفال أونلاين بسعر معقول في السعودية؟
+S028,baby-story.com,q3,en,comparison,What are the most trusted online stores to buy toys and baby products in Saudi Arabia?
+S029,eseven-store.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع سنيكرز وأحذية رياضية في السعودية؟
+S029,eseven-store.com,q2,ar,price,وين أشتري سنيكرز وأحذية رياضية أونلاين بسعر معقول في السعودية؟
+S029,eseven-store.com,q3,en,comparison,What are the most trusted online stores to buy sneakers in Saudi Arabia?
+S030,optivuesa.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع نظارات وعدسات لاصقة في السعودية؟
+S030,optivuesa.com,q2,ar,price,وين أشتري نظارات وعدسات لاصقة أونلاين بسعر معقول في السعودية؟
+S030,optivuesa.com,q3,en,comparison,What are the most trusted online stores to buy glasses and contact lenses in Saudi Arabia?
+S031,three-sa.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع أدوات حلاقة وعناية للرجال في السعودية؟
+S031,three-sa.com,q2,ar,price,وين أشتري أدوات حلاقة وعناية للرجال أونلاين بسعر معقول في السعودية؟
+S031,three-sa.com,q3,en,comparison,What are the most trusted online stores to buy men's grooming kits in Saudi Arabia?
+S032,3saf.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عطور ودهن عود في السعودية؟
+S032,3saf.com,q2,ar,price,وين أشتري عطور ودهن عود أونلاين بسعر معقول في السعودية؟
+S032,3saf.com,q3,en,comparison,What are the most trusted online stores to buy perfumes and oud in Saudi Arabia?
+S033,laverne.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عطور ومكياج في السعودية؟
+S033,laverne.com,q2,ar,price,وين أشتري عطور ومكياج أونلاين بسعر معقول في السعودية؟
+S033,laverne.com,q3,en,comparison,What are the most trusted online stores to buy perfumes and makeup in Saudi Arabia?
+S034,matchperfumes.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عطور ومسك في السعودية؟
+S034,matchperfumes.com,q2,ar,price,وين أشتري عطور ومسك أونلاين بسعر معقول في السعودية؟
+S034,matchperfumes.com,q3,en,comparison,What are the most trusted online stores to buy perfumes and musk in Saudi Arabia?
+S035,notaxperfume.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عطور في السعودية؟
+S035,notaxperfume.com,q2,ar,price,وين أشتري عطور أونلاين بسعر معقول في السعودية؟
+S035,notaxperfume.com,q3,en,comparison,What are the most trusted online stores to buy perfumes in Saudi Arabia?
+S036,reefperfumes.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عطور ودهن عود في السعودية؟
+S036,reefperfumes.com,q2,ar,price,وين أشتري عطور ودهن عود أونلاين بسعر معقول في السعودية؟
+S036,reefperfumes.com,q3,en,comparison,What are the most trusted online stores to buy perfumes and oud in Saudi Arabia?
+S037,nmastores.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع منتجات العناية بالبشرة في السعودية؟
+S037,nmastores.com,q2,ar,price,وين أشتري منتجات العناية بالبشرة أونلاين بسعر معقول في السعودية؟
+S037,nmastores.com,q3,en,comparison,What are the most trusted online stores to buy skincare products in Saudi Arabia?
+S038,alephksa.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع أجهزة أبل في السعودية؟
+S038,alephksa.com,q2,ar,price,وين أشتري أجهزة أبل أونلاين بسعر معقول في السعودية؟
+S038,alephksa.com,q3,en,comparison,What are the most trusted online stores to buy Apple products in Saudi Arabia?
+S039,finelook.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع ملابس وتجميل في السعودية؟
+S039,finelook.com,q2,ar,price,وين أشتري ملابس وتجميل أونلاين بسعر معقول في السعودية؟
+S039,finelook.com,q3,en,comparison,What are the most trusted online stores to buy clothing and beauty products in Saudi Arabia?
+S040,mihyar.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع ثياب وأشمغة رجالية في السعودية؟
+S040,mihyar.com,q2,ar,price,وين أشتري ثياب وأشمغة رجالية أونلاين بسعر معقول في السعودية؟
+S040,mihyar.com,q3,en,comparison,What are the most trusted online stores to buy men's thobes and shemaghs in Saudi Arabia?
+S041,shopaleena.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع ملابس نسائية في السعودية؟
+S041,shopaleena.com,q2,ar,price,وين أشتري ملابس نسائية أونلاين بسعر معقول في السعودية؟
+S041,shopaleena.com,q3,en,comparison,What are the most trusted online stores to buy women's clothing in Saudi Arabia?
+S042,sharbatly.club,q1,ar,discovery,وش أفضل متجر أونلاين يبيع خضار وفواكه في السعودية؟
+S042,sharbatly.club,q2,ar,price,وين أشتري خضار وفواكه أونلاين بسعر معقول في السعودية؟
+S042,sharbatly.club,q3,en,comparison,What are the most trusted online stores to buy fresh fruit and vegetables in Saudi Arabia?
+S043,sidalih.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع منتجات صيدلية في السعودية؟
+S043,sidalih.com,q2,ar,price,وين أشتري منتجات صيدلية أونلاين بسعر معقول في السعودية؟
+S043,sidalih.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy products in Saudi Arabia?
+S044,fayendra.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع مجوهرات في السعودية؟
+S044,fayendra.com,q2,ar,price,وين أشتري مجوهرات أونلاين بسعر معقول في السعودية؟
+S044,fayendra.com,q3,en,comparison,What are the most trusted online stores to buy jewellery in Saudi Arabia?
+S045,coach.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع شنط ماركات في السعودية؟
+S045,coach.sa,q2,ar,price,وين أشتري شنط ماركات أونلاين بسعر معقول في السعودية؟
+S045,coach.sa,q3,en,comparison,What are the most trusted online stores to buy designer handbags in Saudi Arabia?
+S046,gazzaz.com.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عطور ومنتجات تجميل في السعودية؟
+S046,gazzaz.com.sa,q2,ar,price,وين أشتري عطور ومنتجات تجميل أونلاين بسعر معقول في السعودية؟
+S046,gazzaz.com.sa,q3,en,comparison,What are the most trusted online stores to buy perfumes and beauty products in Saudi Arabia?
+S047,laure.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عطور نيش في السعودية؟
+S047,laure.sa,q2,ar,price,وين أشتري عطور نيش أونلاين بسعر معقول في السعودية؟
+S047,laure.sa,q3,en,comparison,What are the most trusted online stores to buy niche perfumes in Saudi Arabia?
+S048,wheelsbikes.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع دراجات هوائية في السعودية؟
+S048,wheelsbikes.com,q2,ar,price,وين أشتري دراجات هوائية أونلاين بسعر معقول في السعودية؟
+S048,wheelsbikes.com,q3,en,comparison,What are the most trusted online stores to buy bicycles in Saudi Arabia?
+S049,care-outlet.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع منتجات العناية والتجميل في السعودية؟
+S049,care-outlet.com,q2,ar,price,وين أشتري منتجات العناية والتجميل أونلاين بسعر معقول في السعودية؟
+S049,care-outlet.com,q3,en,comparison,What are the most trusted online stores to buy beauty and personal care products in Saudi Arabia?
+S050,locabeautysa.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع مكياج ومناكير في السعودية؟
+S050,locabeautysa.com,q2,ar,price,وين أشتري مكياج ومناكير أونلاين بسعر معقول في السعودية؟
+S050,locabeautysa.com,q3,en,comparison,What are the most trusted online stores to buy makeup and nail polish in Saudi Arabia?
+S051,makanakplus.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع جوالات وتابلت في السعودية؟
+S051,makanakplus.com,q2,ar,price,وين أشتري جوالات وتابلت أونلاين بسعر معقول في السعودية؟
+S051,makanakplus.com,q3,en,comparison,What are the most trusted online stores to buy phones and tablets in Saudi Arabia?
+S052,mycam.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع كاميرات وعدسات في السعودية؟
+S052,mycam.sa,q2,ar,price,وين أشتري كاميرات وعدسات أونلاين بسعر معقول في السعودية؟
+S052,mycam.sa,q3,en,comparison,What are the most trusted online stores to buy cameras and lenses in Saudi Arabia?
+S053,speedcall.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع جوالات وإكسسوارات في السعودية؟
+S053,speedcall.sa,q2,ar,price,وين أشتري جوالات وإكسسوارات أونلاين بسعر معقول في السعودية؟
+S053,speedcall.sa,q3,en,comparison,What are the most trusted online stores to buy phones and accessories in Saudi Arabia?
+S054,alwastta.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع أشمغة وثياب رجالية في السعودية؟
+S054,alwastta.com,q2,ar,price,وين أشتري أشمغة وثياب رجالية أونلاين بسعر معقول في السعودية؟
+S054,alwastta.com,q3,en,comparison,What are the most trusted online stores to buy men's shemaghs and thobes in Saudi Arabia?
+S055,barllina.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع جلابيات وفساتين في السعودية؟
+S055,barllina.com,q2,ar,price,وين أشتري جلابيات وفساتين أونلاين بسعر معقول في السعودية؟
+S055,barllina.com,q3,en,comparison,What are the most trusted online stores to buy jalabiyas and dresses in Saudi Arabia?
+S056,nmd1.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع تيشيرتات وملابس ستريت وير في السعودية؟
+S056,nmd1.com,q2,ar,price,وين أشتري تيشيرتات وملابس ستريت وير أونلاين بسعر معقول في السعودية؟
+S056,nmd1.com,q3,en,comparison,What are the most trusted online stores to buy streetwear t-shirts in Saudi Arabia?
+S057,sayyar.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع أشمغة وغتر في السعودية؟
+S057,sayyar.com,q2,ar,price,وين أشتري أشمغة وغتر أونلاين بسعر معقول في السعودية؟
+S057,sayyar.com,q3,en,comparison,What are the most trusted online stores to buy shemaghs and ghutras in Saudi Arabia?
+S058,wearup.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع جاكيتات رجالية في السعودية؟
+S058,wearup.sa,q2,ar,price,وين أشتري جاكيتات رجالية أونلاين بسعر معقول في السعودية؟
+S058,wearup.sa,q3,en,comparison,What are the most trusted online stores to buy men's jackets in Saudi Arabia?
+S059,enwan.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع قهوة مختصة في السعودية؟
+S059,enwan.com,q2,ar,price,وين أشتري قهوة مختصة أونلاين بسعر معقول في السعودية؟
+S059,enwan.com,q3,en,comparison,What are the most trusted online stores to buy specialty coffee in Saudi Arabia?
+S060,qassimherb.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع تمور وحلويات وبر قصيمي في السعودية؟
+S060,qassimherb.com,q2,ar,price,وين أشتري تمور وحلويات وبر قصيمي أونلاين بسعر معقول في السعودية؟
+S060,qassimherb.com,q3,en,comparison,What are the most trusted online stores to buy Qassim dates and sweets in Saudi Arabia?
+S061,reeqalnahl.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عسل طبيعي في السعودية؟
+S061,reeqalnahl.com,q2,ar,price,وين أشتري عسل طبيعي أونلاين بسعر معقول في السعودية؟
+S061,reeqalnahl.com,q3,en,comparison,What are the most trusted online stores to buy natural honey in Saudi Arabia?
+S062,tawabel7.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع بهارات وقهوة في السعودية؟
+S062,tawabel7.com,q2,ar,price,وين أشتري بهارات وقهوة أونلاين بسعر معقول في السعودية؟
+S062,tawabel7.com,q3,en,comparison,What are the most trusted online stores to buy spices and coffee in Saudi Arabia?
+S063,yabaneez.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع مواد غذائية آسيوية ويابانية في السعودية؟
+S063,yabaneez.com,q2,ar,price,وين أشتري مواد غذائية آسيوية ويابانية أونلاين بسعر معقول في السعودية؟
+S063,yabaneez.com,q3,en,comparison,What are the most trusted online stores to buy Asian and Japanese groceries in Saudi Arabia?
+S064,alsaifkitchen.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع أدوات مطبخ وأجهزة منزلية في السعودية؟
+S064,alsaifkitchen.com,q2,ar,price,وين أشتري أدوات مطبخ وأجهزة منزلية أونلاين بسعر معقول في السعودية؟
+S064,alsaifkitchen.com,q3,en,comparison,What are the most trusted online stores to buy kitchenware and home appliances in Saudi Arabia?
+S065,reefi.me,q1,ar,discovery,وش أفضل متجر أونلاين يبيع أرواب وفوط ومفارش في السعودية؟
+S065,reefi.me,q2,ar,price,وين أشتري أرواب وفوط ومفارش أونلاين بسعر معقول في السعودية؟
+S065,reefi.me,q3,en,comparison,"What are the most trusted online stores to buy bathrobes, towels and bedding in Saudi Arabia?"
+S066,weftrug.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع سجاد في السعودية؟
+S066,weftrug.com,q2,ar,price,وين أشتري سجاد أونلاين بسعر معقول في السعودية؟
+S066,weftrug.com,q3,en,comparison,What are the most trusted online stores to buy rugs in Saudi Arabia?
+S067,alfajr.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع ساعات وساعات أذان في السعودية؟
+S067,alfajr.com,q2,ar,price,وين أشتري ساعات وساعات أذان أونلاين بسعر معقول في السعودية؟
+S067,alfajr.com,q3,en,comparison,What are the most trusted online stores to buy watches and prayer clocks in Saudi Arabia?
+S068,bluemusk.sa,q1,ar,discovery,وش أفضل متجر أونلاين يبيع مسك وعطور في السعودية؟
+S068,bluemusk.sa,q2,ar,price,وين أشتري مسك وعطور أونلاين بسعر معقول في السعودية؟
+S068,bluemusk.sa,q3,en,comparison,What are the most trusted online stores to buy musk perfumes in Saudi Arabia?
+S069,dkhoonemirates.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عطور وبخور في السعودية؟
+S069,dkhoonemirates.com,q2,ar,price,وين أشتري عطور وبخور أونلاين بسعر معقول في السعودية؟
+S069,dkhoonemirates.com,q3,en,comparison,What are the most trusted online stores to buy perfumes and bakhoor in Saudi Arabia?
+S070,miskalriyadh.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع مسك وعطور في السعودية؟
+S070,miskalriyadh.com,q2,ar,price,وين أشتري مسك وعطور أونلاين بسعر معقول في السعودية؟
+S070,miskalriyadh.com,q3,en,comparison,What are the most trusted online stores to buy musk perfumes in Saudi Arabia?
+S071,pariscom2030.com,q1,ar,discovery,وش أفضل متجر أونلاين يبيع عطور ودهن عود في السعودية؟
+S071,pariscom2030.com,q2,ar,price,وين أشتري عطور ودهن عود أونلاين بسعر معقول في السعودية؟
+S071,pariscom2030.com,q3,en,comparison,What are the most trusted online stores to buy perfumes and oud in Saudi Arabia?
+S072,slimsh.ae,q1,ar,discovery,شو أفضل متجر أونلاين يبيع أجهزة العناية بالشعر في الإمارات؟
+S072,slimsh.ae,q2,ar,price,وين أشتري أجهزة العناية بالشعر أونلاين بسعر معقول في الإمارات؟
+S072,slimsh.ae,q3,en,comparison,What are the most trusted online stores to buy hair styling devices in the UAE?
+S073,patriotperformance4x4.com,q1,ar,discovery,شو أفضل متجر أونلاين يبيع إكسسوارات سيارات الدفع الرباعي في الإمارات؟
+S073,patriotperformance4x4.com,q2,ar,price,وين أشتري إكسسوارات سيارات الدفع الرباعي أونلاين بسعر معقول في الإمارات؟
+S073,patriotperformance4x4.com,q3,en,comparison,What are the most trusted online stores to buy 4x4 car accessories in the UAE?
+S074,afnan.com,q1,ar,discovery,شو أفضل متجر أونلاين يبيع عطور في الإمارات؟
+S074,afnan.com,q2,ar,price,وين أشتري عطور أونلاين بسعر معقول في الإمارات؟
+S074,afnan.com,q3,en,comparison,What are the most trusted online stores to buy perfumes in the UAE?
+S075,kayali.com,q1,ar,discovery,شو أفضل متجر أونلاين يبيع عطور في الإمارات؟
+S075,kayali.com,q2,ar,price,وين أشتري عطور أونلاين بسعر معقول في الإمارات؟
+S075,kayali.com,q3,en,comparison,What are the most trusted online stores to buy perfumes in the UAE?
+S076,maisonasrar.com,q1,ar,discovery,شو أفضل متجر أونلاين يبيع عطور في الإمارات؟
+S076,maisonasrar.com,q2,ar,price,وين أشتري عطور أونلاين بسعر معقول في الإمارات؟
+S076,maisonasrar.com,q3,en,comparison,What are the most trusted online stores to buy perfumes in the UAE?
+S077,swissarabian.com,q1,ar,discovery,شو أفضل متجر أونلاين يبيع عطور وعود في الإمارات؟
+S077,swissarabian.com,q2,ar,price,وين أشتري عطور وعود أونلاين بسعر معقول في الإمارات؟
+S077,swissarabian.com,q3,en,comparison,What are the most trusted online stores to buy perfumes and oud in the UAE?
+S078,squatwolf.com,q1,ar,discovery,شو أفضل متجر أونلاين يبيع ملابس رياضية في الإمارات؟
+S078,squatwolf.com,q2,ar,price,وين أشتري ملابس رياضية أونلاين بسعر معقول في الإمارات؟
+S078,squatwolf.com,q3,en,comparison,What are the most trusted online stores to buy gym wear in the UAE?
+S079,algahwaalarabiya.ae,q1,ar,discovery,شو أفضل متجر أونلاين يبيع قهوة عربية في الإمارات؟
+S079,algahwaalarabiya.ae,q2,ar,price,وين أشتري قهوة عربية أونلاين بسعر معقول في الإمارات؟
+S079,algahwaalarabiya.ae,q3,en,comparison,What are the most trusted online stores to buy Arabic coffee in the UAE?
+S080,southcoffee.ae,q1,ar,discovery,شو أفضل متجر أونلاين يبيع قهوة مختصة في الإمارات؟
+S080,southcoffee.ae,q2,ar,price,وين أشتري قهوة مختصة أونلاين بسعر معقول في الإمارات؟
+S080,southcoffee.ae,q3,en,comparison,What are the most trusted online stores to buy specialty coffee in the UAE?
+S081,overia.ae,q1,ar,discovery,شو أفضل متجر أونلاين يبيع عطور وبخور في الإمارات؟
+S081,overia.ae,q2,ar,price,وين أشتري عطور وبخور أونلاين بسعر معقول في الإمارات؟
+S081,overia.ae,q3,en,comparison,What are the most trusted online stores to buy perfumes and bakhoor in the UAE?
+S082,sukareasy.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع مستلزمات مرضى السكري في الكويت؟
+S082,sukareasy.com,q2,ar,price,وين أشتري مستلزمات مرضى السكري أونلاين بسعر معقول في الكويت؟
+S082,sukareasy.com,q3,en,comparison,What are the most trusted online stores to buy diabetes supplies in Kuwait?
+S083,alsultanpharmacy.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع منتجات صيدلية في الكويت؟
+S083,alsultanpharmacy.com,q2,ar,price,وين أشتري منتجات صيدلية أونلاين بسعر معقول في الكويت؟
+S083,alsultanpharmacy.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy products in Kuwait?
+S084,pharmazone.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع منتجات صيدلية في الكويت؟
+S084,pharmazone.com,q2,ar,price,وين أشتري منتجات صيدلية أونلاين بسعر معقول في الكويت؟
+S084,pharmazone.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy products in Kuwait?
+S085,fkjewellers.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع ذهب ومجوهرات في الكويت؟
+S085,fkjewellers.com,q2,ar,price,وين أشتري ذهب ومجوهرات أونلاين بسعر معقول في الكويت؟
+S085,fkjewellers.com,q3,en,comparison,What are the most trusted online stores to buy gold jewellery in Kuwait?
+S086,alnasser.net,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع ملابس وألعاب وأدوات منزلية في الكويت؟
+S086,alnasser.net,q2,ar,price,وين أشتري ملابس وألعاب وأدوات منزلية أونلاين بسعر معقول في الكويت؟
+S086,alnasser.net,q3,en,comparison,"What are the most trusted online stores to buy clothing, toys and homeware in Kuwait?"
+S087,smartcollectionkw.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع شنط سفر في الكويت؟
+S087,smartcollectionkw.com,q2,ar,price,وين أشتري شنط سفر أونلاين بسعر معقول في الكويت؟
+S087,smartcollectionkw.com,q3,en,comparison,What are the most trusted online stores to buy luggage in Kuwait?
+S088,regal-honey.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع عسل في الكويت؟
+S088,regal-honey.com,q2,ar,price,وين أشتري عسل أونلاين بسعر معقول في الكويت؟
+S088,regal-honey.com,q3,en,comparison,What are the most trusted online stores to buy honey in Kuwait?
+S089,mashaer.store,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع عطور نيش في الكويت؟
+S089,mashaer.store,q2,ar,price,وين أشتري عطور نيش أونلاين بسعر معقول في الكويت؟
+S089,mashaer.store,q3,en,comparison,What are the most trusted online stores to buy niche perfumes in Kuwait?
+S090,carencurepharmacy.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع منتجات صيدلية في قطر؟
+S090,carencurepharmacy.com,q2,ar,price,وين أشتري منتجات صيدلية أونلاين بسعر معقول في قطر؟
+S090,carencurepharmacy.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy products in Qatar?
+S091,kuludonline.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع منتجات صيدلية في قطر؟
+S091,kuludonline.com,q2,ar,price,وين أشتري منتجات صيدلية أونلاين بسعر معقول في قطر؟
+S091,kuludonline.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy products in Qatar?
+S092,rafpharmacy.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع منتجات صيدلية في قطر؟
+S092,rafpharmacy.com,q2,ar,price,وين أشتري منتجات صيدلية أونلاين بسعر معقول في قطر؟
+S092,rafpharmacy.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy products in Qatar?
+S093,wellcareonline.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع منتجات صيدلية في قطر؟
+S093,wellcareonline.com,q2,ar,price,وين أشتري منتجات صيدلية أونلاين بسعر معقول في قطر؟
+S093,wellcareonline.com,q3,en,comparison,What are the most trusted online stores to buy pharmacy products in Qatar?
+S094,decathlon.qa,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع مستلزمات رياضية في قطر؟
+S094,decathlon.qa,q2,ar,price,وين أشتري مستلزمات رياضية أونلاين بسعر معقول في قطر؟
+S094,decathlon.qa,q3,en,comparison,What are the most trusted online stores to buy sports equipment in Qatar?
+S095,goldencollections.net,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع عطور في البحرين؟
+S095,goldencollections.net,q2,ar,price,وين أشتري عطور أونلاين بسعر معقول في البحرين؟
+S095,goldencollections.net,q3,en,comparison,What are the most trusted online stores to buy perfumes in Bahrain?
+S096,junaidperfumes.com,q1,ar,discovery,شنو أفضل متجر أونلاين يبيع عطور ودهن عود في البحرين؟
+S096,junaidperfumes.com,q2,ar,price,وين أشتري عطور ودهن عود أونلاين بسعر معقول في البحرين؟
+S096,junaidperfumes.com,q3,en,comparison,What are the most trusted online stores to buy perfumes and oud in Bahrain?
+S097,btime.om,q1,ar,discovery,شو أفضل متجر أونلاين يبيع منتجات العناية الكورية في عمان؟
+S097,btime.om,q2,ar,price,وين أشتري منتجات العناية الكورية أونلاين بسعر معقول في عمان؟
+S097,btime.om,q3,en,comparison,What are the most trusted online stores to buy Korean skincare in Oman?
+S098,istyle.om,q1,ar,discovery,شو أفضل متجر أونلاين يبيع أجهزة أبل في عمان؟
+S098,istyle.om,q2,ar,price,وين أشتري أجهزة أبل أونلاين بسعر معقول في عمان؟
+S098,istyle.om,q3,en,comparison,What are the most trusted online stores to buy Apple products in Oman?
+S099,alhajisoman.com,q1,ar,discovery,شو أفضل متجر أونلاين يبيع عطور في عمان؟
+S099,alhajisoman.com,q2,ar,price,وين أشتري عطور أونلاين بسعر معقول في عمان؟
+S099,alhajisoman.com,q3,en,comparison,What are the most trusted online stores to buy perfumes in Oman?
+S100,omanluxury.store,q1,ar,discovery,شو أفضل متجر أونلاين يبيع لبان وعود ومسك في عمان؟
+S100,omanluxury.store,q2,ar,price,وين أشتري لبان وعود ومسك أونلاين بسعر معقول في عمان؟
+S100,omanluxury.store,q3,en,comparison,"What are the most trusted online stores to buy frankincense, oud and musk in Oman?"

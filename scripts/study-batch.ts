@@ -6,6 +6,12 @@
  *   pnpm run study --ids S007,S046 --max-usd 1
  *   pnpm run study --all --max-usd 15           ← العيّنة كاملة
  *   pnpm run study --pilot --engines chatgpt    ← ChatGPT وحده؛ لا تُقارَن بنتائج محرّكين
+ *   pnpm run study --sample 30 --repeat 3 --engines chatgpt --max-usd 10
+ *   … --dry-run                                 ← الخطّة وكلفتها، بلا نداء
+ *   pnpm run study --all --robots-only          ← robots.txt وحده: بلا مفاتيح ولا كلفة
+ *
+ * `--repeat 3`: الجواب يتبدّل بين مرّةٍ وأخرى (تجربة 28 ديسمبر 2026: متجرٌ ذُكر في
+ * سؤال، وبعد دقيقة في سؤالٍ غيره). فالرقم نسبةٌ من مرّات، لا مرّةٌ واحدة.
  *
  * المدخلات في docs/study/: `stores-100.csv` و`questions-300.csv` (ثلاثة أسئلة
  * ثابتة لكل موقع). المخرجات في docs/study/out/ — خارج git، أثر تشغيل لا مصدر.
@@ -27,10 +33,13 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import type { Engine, Platform, StoreProfile, CompetitorMention } from '../packages/core/src/index.ts';
 import { safeFetch } from '../packages/fetcher/src/index.ts';
 import { parseRobots, isAllowed, isNamed } from '../packages/readiness/src/index.ts';
-import { detectStoreMention, extractCompetitors } from '../packages/visibility/src/index.ts';
+import { extractCompetitors } from '../packages/visibility/src/index.ts';
 import { oxAlpha, deepSeekFlash, openAiLight, withFallback, type LlmProvider } from '../packages/llm/src/index.ts';
 import { buildEngines, type EngineClient } from '../packages/engines/src/index.ts';
-import { FailureStreak, affordable, parseEngines, robotsReading } from './study-lib.ts';
+import {
+  FailureStreak, affordable, citesDomain, mentionOf, namesOf, parseEngines, rankRivals, robotsReading, systematicSample, withoutSelf,
+  type Mention, type StoreIdentity,
+} from './study-lib.ts';
 
 // ── الإعداد ──────────────────────────────────────────────────
 
@@ -70,6 +79,17 @@ if (!Number.isFinite(MAX_USD) || MAX_USD <= 0) {
   console.error('--max-usd يلزمه رقمٌ موجب.');
   process.exit(1);
 }
+const REPEAT = Number(flag('--repeat') ?? 1);
+if (!Number.isInteger(REPEAT) || REPEAT < 1 || REPEAT > 5) {
+  console.error('--repeat من 1 إلى 5.');
+  process.exit(1);
+}
+const DRY = args.includes('--dry-run');
+const ROBOTS_ONLY = args.includes('--robots-only');
+/** نداءاتٌ متوازية: تسعون سؤالاً بثلاث مرّات تأخذ ربع ساعة لا ساعة. */
+const WORKERS = 4;
+/** متوسّط نداء ChatGPT في التجربة (0.956$ لثلاثين)، وAI Mode من سعر DataForSEO. */
+const AVERAGE_USD: Record<(typeof ALL_ENGINES)[number], number> = { chatgpt: 0.032, ai_mode: 0.005 };
 const storesPath = flag('--stores') ?? 'docs/study/stores-100.csv';
 const questionsPath = flag('--questions') ?? 'docs/study/questions-300.csv';
 
@@ -109,14 +129,27 @@ const questions = parseCsv(readFileSync(questionsPath, 'utf8'));
 function select(): Record<string, string>[] {
   if (args.includes('--all')) return stores;
   if (args.includes('--pilot')) return stores.filter((s) => PILOT_IDS.includes(s['id'] ?? ''));
+  if (args.includes('--sample')) {
+    const n = Number(flag('--sample'));
+    return Number.isInteger(n) && n > 0 ? systematicSample(stores, n) : [];
+  }
   const ids = flag('--ids')?.split(',').map((s) => s.trim()) ?? [];
   return stores.filter((s) => ids.includes(s['id'] ?? ''));
 }
 
 const selected = select();
 if (selected.length === 0) {
-  console.error('الاستعمال: pnpm run study (--pilot | --all | --ids S001,S002) [--max-usd 2]');
+  console.error('الاستعمال: pnpm run study (--pilot | --all | --sample 30 | --ids S001,S002) [--repeat 3] [--engines chatgpt] [--max-usd 2] [--dry-run | --robots-only]');
   process.exit(1);
+}
+
+const asked = selected.flatMap((s) => questions.filter((q) => q['store_id'] === s['id']));
+if (DRY) {
+  const calls = asked.length * REPEAT * ENGINES.length;
+  const usd = ENGINES.reduce((sum, e) => sum + asked.length * REPEAT * AVERAGE_USD[e as (typeof ALL_ENGINES)[number]], 0);
+  console.log(selected.map((s) => `${s['id']}  ${(s['domain'] ?? '').padEnd(28)} ${s['size_tier']}  ${s['platform']}  ${s['country']}${s['ambiguous'] === 'yes' ? '  (اسمٌ ملتبس)' : ''}`).join('\n'));
+  console.log(`\n${selected.length} موقعاً · ${asked.length} سؤالاً × ${REPEAT} × ${ENGINES.join('، ')} = ${calls} نداءً · نحو $${usd.toFixed(2)} · السقف $${MAX_USD.toFixed(2)}`);
+  process.exit(0);
 }
 
 // ── التبعيات ─────────────────────────────────────────────────
@@ -124,7 +157,7 @@ if (selected.length === 0) {
 const openrouter = process.env['OPENROUTER_API_KEY'] ?? null;
 const deepseek = process.env['DEEPSEEK_API_KEY'] ?? null;
 const openai = process.env['OPENAI_API_KEY'] ?? null;
-if (openrouter === null && deepseek === null && openai === null) {
+if (!ROBOTS_ONLY && openrouter === null && deepseek === null && openai === null) {
   console.error('يلزم OPENROUTER_API_KEY أو DEEPSEEK_API_KEY أو OPENAI_API_KEY لاستخراج المنافسين.');
   process.exit(1);
 }
@@ -138,7 +171,7 @@ const engines: EngineClient[] = buildEngines({
 }).filter((e) => ENGINES.includes(e.engine) && e.available);
 
 const missing = ENGINES.filter((e) => !engines.some((c) => c.engine === e));
-if (missing.length > 0) {
+if (!ROBOTS_ONLY && missing.length > 0) {
   // الدراسة تقارن محرّكين؛ تشغيلها بواحد يُنتج أرقاماً لا تُقارَن بما يُنشر.
   console.error(`محرّك غير مُعدّ: ${missing.join('، ')} — يلزم OPENAI_API_KEY وDATAFORSEO_LOGIN/DATAFORSEO_PASSWORD.`);
   process.exit(1);
@@ -184,6 +217,8 @@ interface AnswerRow {
   domain: string;
   engine: Engine;
   questionId: string;
+  /** المرّة: 1 إلى `--repeat`. */
+  round: number;
   lang: string;
   intent: string;
   question: string;
@@ -191,6 +226,8 @@ interface AnswerRow {
   ok: boolean;
   error?: string;
   mentioned: boolean;
+  /** `review`: كلمةٌ عادية تشبه اسم المتجر بلا نطاقه — لا تُحسب حتى تُقرأ. */
+  mention: Mention;
   competitors: CompetitorMention[];
   /** الجواب محفوظ، والاستخراج فشل: `competitors` فارغة لأنّها لم تُقَس. */
   extractionError?: string;
@@ -211,21 +248,11 @@ interface StoreRow {
   robots: RobotsCheck;
 }
 
-/** الاسم الأوّل من «كلارا / Clara» — لاستبعاد الموقع نفسه من المنافسين. */
-function brandOf(storeName: string): string {
-  return storeName.split('/')[0]?.trim() ?? storeName;
-}
-
-function mentions(text: string, profile: StoreProfile, storeName: string): boolean {
-  const names = storeName.split('/').map((n) => n.trim()).filter((n) => n.length > 0);
-  if (names.length === 0) return detectStoreMention(text, profile);
-  return names.some((n) => detectStoreMention(text, profile, n));
-}
-
 const storeRows: StoreRow[] = [];
 const answers: AnswerRow[] = [];
 let spentMicros = 0;
-let stopped: false | 'cap' | 'engine_down' = false;
+type Stop = false | 'cap' | 'engine_down';
+let stopped = false as Stop;
 /** أغلى نداءٍ حتى الآن — تقديرٌ أوّليّ قبل أوّل نداء. */
 let priciestMicros = 60_000;
 const streak = new FailureStreak();
@@ -240,23 +267,28 @@ function summarize() {
   const readable = storeRows.filter((r) => r.robots.fetched);
   const oaiBlocked = readable.filter((r) => r.robots.bots['OAI-SearchBot'] !== 'allowed');
 
-  const rivalCount = new Map<string, number>();
-  for (const a of ok) for (const c of a.competitors) {
-    const key = c.name.trim();
-    rivalCount.set(key, (rivalCount.get(key) ?? 0) + 1);
-  }
-  const topRivals = [...rivalCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const topRivals = rankRivals(ok.map((a) => a.competitors));
+  // لكلّ متجر: في كم مرّةٍ من مرّات القياس ذُكر. «دائماً» غير «مرّةً بالصدفة».
+  const perStore = storeRows.map((r) => {
+    const mine = ok.filter((a) => a.storeId === r.id);
+    const rounds = new Set(mine.filter((a) => a.mentioned).map((a) => a.round)).size;
+    return { id: r.id, answers: mine.length, mentioned: mine.filter((a) => a.mentioned).length, roundsMentioned: rounds };
+  });
 
   const summary = {
     stores: storeRows.length,
+    repeat: REPEAT,
     answers: answers.length,
     failedAnswers: failed,
     failedExtractions: ok.filter((a) => a.extractionError !== undefined).length,
     storesMentionedAnywhere: storesMentioned(),
     // `null`: محرّكٌ لم يُسأل، لا محرّكٌ لم يذكر أحداً.
-    storesMentionedChatgpt: ENGINES.includes('chatgpt') ? storesMentioned('chatgpt') : null,
-    storesMentionedAiMode: ENGINES.includes('ai_mode') ? storesMentioned('ai_mode') : null,
+    storesMentionedChatgpt: !ROBOTS_ONLY && ENGINES.includes('chatgpt') ? storesMentioned('chatgpt') : null,
+    storesMentionedAiMode: !ROBOTS_ONLY && ENGINES.includes('ai_mode') ? storesMentioned('ai_mode') : null,
     answersMentioning: ok.filter((a) => a.mentioned).length,
+    answersToReview: ok.filter((a) => a.mention === 'review').length,
+    storesMentionedEveryRound: perStore.filter((p) => p.roundsMentioned === REPEAT).length,
+    perStore,
     robotsReadable: readable.length,
     oaiSearchBotBlocked: oaiBlocked.map((r) => ({ id: r.id, domain: r.domain, how: r.robots.bots['OAI-SearchBot'] })),
     topRivals,
@@ -269,8 +301,8 @@ function summarize() {
   return { summary, ok, failed, oaiBlocked, readable, topRivals };
 }
 
-const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
-const tag = `${args.includes('--pilot') ? 'pilot' : args.includes('--all') ? 'all' : 'ids'}${ENGINES.length < ALL_ENGINES.length ? `-${ENGINES.join('-')}` : ''}`;
+const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+const tag = `${args.includes('--pilot') ? 'pilot' : args.includes('--all') ? 'all' : args.includes('--sample') ? `sample${selected.length}` : 'ids'}${ROBOTS_ONLY ? '-robots' : ENGINES.length < ALL_ENGINES.length ? `-${ENGINES.join('-')}` : ''}${REPEAT > 1 ? `-x${REPEAT}` : ''}`;
 mkdirSync('docs/study/out', { recursive: true });
 
 const base = `docs/study/out/${stamp}-${tag}`;
@@ -278,18 +310,23 @@ const esc = (v: string | number | boolean) => {
   const t = String(v);
   return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 };
-/** يُكتب بعد كلّ موقع: انقطاعٌ في المنتصف لا يُضيع ما دُفع ثمنه. */
+/** يُكتب بعد كلّ جواب: انقطاعٌ في المنتصف لا يُضيع ما دُفع ثمنه. */
 function save(): void {
   const { summary } = summarize();
   writeFileSync(
     `${base}.json`,
     JSON.stringify({ generatedAt: new Date().toISOString(), engines: ENGINES, summary, stores: storeRows, answers }, null, 2) + '\n'
   );
-  const header = ['store_id', 'domain', 'engine', 'question_id', 'lang', 'ok', 'mentioned', 'cites_store', 'competitors', 'oai_searchbot', 'cost_usd', 'error'];
+  if (ROBOTS_ONLY) {
+    const rows = storeRows.map((r) => [r.id, r.domain, r.robots.status ?? 'unreachable', ...BOTS.map((b) => (r.robots.fetched ? (r.robots.bots[b] ?? '') : 'unreadable'))].map(esc).join(','));
+    writeFileSync(`${base}.csv`, [['store_id', 'domain', 'status', ...BOTS].join(','), ...rows].join('\n') + '\n');
+    return;
+  }
+  const header = ['store_id', 'domain', 'engine', 'question_id', 'round', 'lang', 'ok', 'mention', 'cites_store', 'competitors', 'oai_searchbot', 'cost_usd', 'error'];
   const lines = answers.map((a) => {
     const r = storeRows.find((x) => x.id === a.storeId);
     return [
-      a.storeId, a.domain, a.engine, a.questionId, a.lang, a.ok, a.mentioned, a.citesStoreDomain,
+      a.storeId, a.domain, a.engine, a.questionId, a.round, a.lang, a.ok, a.mention, a.citesStoreDomain,
       a.competitors.map((c) => c.name).join(' | '),
       r?.robots.fetched ? (r.robots.bots['OAI-SearchBot'] ?? '') : 'unreadable',
       (a.costMicros / 1e6).toFixed(5), a.error ?? '',
@@ -298,100 +335,128 @@ function save(): void {
   writeFileSync(`${base}.csv`, [header.join(','), ...lines].join('\n') + '\n');
 }
 
-console.log(`${selected.length} موقعاً · محرّكات: ${ENGINES.join('، ')} · سقف $${MAX_USD.toFixed(2)}\n`);
+console.log(`${selected.length} موقعاً · ${ROBOTS_ONLY ? 'robots.txt وحده' : `محرّكات: ${ENGINES.join('، ')} · ${REPEAT} مرّة · سقف $${MAX_USD.toFixed(2)}`}\n`);
 
-for (const [i, s] of selected.entries()) {
-  const id = s['id'] ?? '';
-  const domain = (s['domain'] ?? '').replace(/^www\./, '');
+/** يوزّع العمل على عددٍ ثابت من العمّال، بالترتيب. */
+async function pool<T>(items: readonly T[], workers: number, work: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(workers, items.length) }, async () => {
+      for (let i = next++; i < items.length; i = next++) await work(items[i] as T);
+    })
+  );
+}
+
+const identities = new Map<string, StoreIdentity>();
+for (const s of selected) {
   const country = COUNTRY[s['country'] ?? ''] ?? null;
-  const storeName = s['store_name'] ?? '';
-
-  if (stopped !== false) break;
-
-  process.stdout.write(`${String(i + 1).padStart(3)}  ${id}  ${domain.padEnd(28)}`);
-
-  const robots = await checkRobots(domain);
-  storeRows.push({
-    id, domain, storeName,
-    platform: s['platform'] ?? '',
-    country: s['country'] ?? '',
-    category: s['category'] ?? '',
-    sizeTier: s['size_tier'] ?? '',
-    robots,
+  identities.set(s['id'] ?? '', {
+    names: namesOf(s['store_name'] ?? '', s['aliases']),
+    ambiguous: s['ambiguous'] === 'yes',
+    profile: {
+      domain: (s['domain'] ?? '').replace(/^www\./, ''),
+      type: 'store',
+      platform: (s['platform'] ?? 'custom') as Platform,
+      category: s['product_ar'] ?? '',
+      city: null,
+      country: country?.ar ?? null,
+      locale: `ar-${country?.code ?? 'SA'}`,
+      currency: null,
+      productUrls: [],
+    },
   });
+}
 
-  const profile: StoreProfile = {
-    domain,
-    type: 'store',
-    platform: (s['platform'] ?? 'custom') as Platform,
-    category: s['product_ar'] ?? '',
-    city: null,
-    country: country?.ar ?? null,
-    locale: `ar-${country?.code ?? 'SA'}`,
-    currency: null,
-    productUrls: [],
+// robots.txt أوّلاً: طلبٌ واحد لكلّ موقع.
+const robotsOf = new Map<string, RobotsCheck>();
+await pool(selected, WORKERS, async (s) => {
+  const id = s['id'] ?? '';
+  robotsOf.set(id, await checkRobots(identities.get(id)?.profile.domain ?? ''));
+});
+for (const s of selected) {
+  const id = s['id'] ?? '';
+  storeRows.push({
+    id, domain: identities.get(id)?.profile.domain ?? '', storeName: s['store_name'] ?? '',
+    platform: s['platform'] ?? '', country: s['country'] ?? '', category: s['category'] ?? '', sizeTier: s['size_tier'] ?? '',
+    robots: robotsOf.get(id) ?? { fetched: false, status: null, bots: {} },
+  });
+}
+save();
+
+interface Job {
+  round: number;
+  store: Record<string, string>;
+  q: Record<string, string>;
+  client: EngineClient;
+}
+
+// المرّة كاملةً قبل التي بعدها: إن بلغنا السقف بقيت المرّات السابقة صالحة.
+const jobs: Job[] = ROBOTS_ONLY
+  ? []
+  : Array.from({ length: REPEAT }, (_, i) => i + 1).flatMap((round) =>
+      selected.flatMap((store) =>
+        questions.filter((q) => q['store_id'] === store['id']).flatMap((q) => engines.map((client) => ({ round, store, q, client })))
+      )
+    );
+
+let inFlight = 0;
+let done = 0;
+
+await pool(jobs, WORKERS, async ({ round, store, q, client }) => {
+  if (stopped === false && !affordable(spentMicros + inFlight * priciestMicros, priciestMicros, MAX_USD)) stopped = 'cap';
+  if (stopped !== false) return;
+
+  const storeId = store['id'] ?? '';
+  const identity = identities.get(storeId) as StoreIdentity;
+  const { profile } = identity;
+  const lang = q['lang'] ?? 'ar';
+  const locale = `${lang}-${COUNTRY[store['country'] ?? '']?.code ?? 'SA'}`;
+  const base = {
+    storeId, domain: profile.domain, engine: client.engine, round,
+    questionId: q['question_id'] ?? '', lang, intent: q['intent'] ?? '', question: q['text'] ?? '', locale,
   };
 
-  const qs = questions.filter((q) => q['store_id'] === id);
-  let hits = 0;
-
-  for (const q of qs) {
-    const lang = q['lang'] ?? 'ar';
-    const locale = `${lang}-${country?.code ?? 'SA'}`;
-
-    for (const client of engines) {
-      if (stopped === false && !affordable(spentMicros, priciestMicros, MAX_USD)) stopped = 'cap';
-      if (stopped !== false) break;
-      const base = {
-        storeId: id, domain, engine: client.engine,
-        questionId: q['question_id'] ?? '', lang, intent: q['intent'] ?? '',
-        question: q['text'] ?? '', locale,
-      };
-      try {
-        const reply = await client.ask(base.question, locale);
-        const fee = client.engine === 'chatgpt' ? WEB_SEARCH_FEE_MICROS : 0;
-        streak.record(client.engine, true);
-        // الجواب دُفع ثمنه: يُحسب ويُحفظ ولو فشل الاستخراج بعده.
-        spentMicros += reply.costMicros + fee;
-        let extracted: { competitors: CompetitorMention[]; costMicros: number } = { competitors: [], costMicros: 0 };
-        let extractionError: string | undefined;
-        try {
-          extracted = await extractCompetitors(reply.text, profile, llm, brandOf(storeName));
-        } catch (err) {
-          extractionError = err instanceof Error ? err.message : String(err);
-        }
-        spentMicros += extracted.costMicros;
-        const cost = reply.costMicros + fee + extracted.costMicros;
-        priciestMicros = Math.max(priciestMicros, cost);
-
-        const mentioned = mentions(reply.text, profile, storeName);
-        if (mentioned) hits++;
-        answers.push({
-          ...base, ok: true, mentioned,
-          competitors: extracted.competitors,
-          ...(extractionError === undefined ? {} : { extractionError }),
-          citedUrls: reply.citedUrls,
-          citesStoreDomain: reply.citedUrls.some((u) => u.includes(domain)),
-          answerText: reply.text,
-          costMicros: cost,
-        });
-      } catch (err) {
-        answers.push({
-          ...base, ok: false, error: err instanceof Error ? err.message : String(err),
-          mentioned: false, competitors: [], citedUrls: [], citesStoreDomain: false, answerText: '', costMicros: 0,
-        });
-        if (streak.record(client.engine, false)) stopped = 'engine_down';
-      }
+  inFlight++;
+  try {
+    const reply = await client.ask(base.question, locale);
+    streak.record(client.engine, true);
+    // الجواب دُفع ثمنه: يُحسب ويُحفظ ولو فشل الاستخراج بعده.
+    let cost = reply.costMicros + (client.engine === 'chatgpt' ? WEB_SEARCH_FEE_MICROS : 0);
+    let competitors: CompetitorMention[] = [];
+    let extractionError: string | undefined;
+    try {
+      const extracted = await extractCompetitors(reply.text, profile, llm, identity.names[0]);
+      competitors = withoutSelf(extracted.competitors, identity);
+      cost += extracted.costMicros;
+    } catch (err) {
+      extractionError = err instanceof Error ? err.message : String(err);
     }
+    spentMicros += cost;
+    priciestMicros = Math.max(priciestMicros, cost);
+
+    const mention = mentionOf(reply.text, reply.citedUrls, identity);
+    answers.push({
+      ...base, ok: true, mentioned: mention === 'yes', mention, competitors,
+      ...(extractionError === undefined ? {} : { extractionError }),
+      citedUrls: reply.citedUrls,
+      citesStoreDomain: citesDomain(reply.citedUrls, profile.domain),
+      answerText: reply.text,
+      costMicros: cost,
+    });
+  } catch (err) {
+    answers.push({
+      ...base, ok: false, error: err instanceof Error ? err.message : String(err),
+      mentioned: false, mention: 'no', competitors: [], citedUrls: [], citesStoreDomain: false, answerText: '', costMicros: 0,
+    });
+    if (streak.record(client.engine, false)) stopped = 'engine_down';
+  } finally {
+    inFlight--;
+    done++;
+    save();
+    if (done % 10 === 0 || done === jobs.length) console.log(`${done}/${jobs.length} · $${(spentMicros / 1e6).toFixed(4)}`);
   }
-
-  save();
-  const oai = robots.fetched ? (robots.bots['OAI-SearchBot'] ?? '—') : 'robots غير مقروء';
-  console.log(`ذُكر ${hits}/${qs.length * engines.length}  ·  OAI-SearchBot: ${oai}  ·  $${(spentMicros / 1e6).toFixed(4)}`);
-
-  // لا نضغط على مواقع الناس ولا على المزوّدين.
-  await new Promise((r) => setTimeout(r, 1200));
-}
+});
+answers.sort((a, b) => a.round - b.round || a.storeId.localeCompare(b.storeId) || a.questionId.localeCompare(b.questionId));
 
 // ── الخلاصة ──────────────────────────────────────────────────
 
@@ -400,11 +465,16 @@ const { summary, ok, failed, oaiBlocked, readable, topRivals } = summarize();
 if (stopped === 'cap') console.log(`⏹  توقّفنا قبل السقف — $${(spentMicros / 1e6).toFixed(4)}`);
 if (stopped === 'engine_down') console.log('⏹  توقّفنا: محرّكٌ فشل ثلاث مرّات متتالية.');
 console.log('\n' + '─'.repeat(64));
+if (!ROBOTS_ONLY) {
 console.log(`إجابات: ${ok.length}/${answers.length} (فشل ${failed})`);
 console.log(`مواقع ذُكرت مرّة على الأقل: ${summary.storesMentionedAnywhere}/${storeRows.length} · ChatGPT ${summary.storesMentionedChatgpt ?? 'لم يُقَس'} · AI Mode ${summary.storesMentionedAiMode ?? 'لم يُقَس'}`);
+if (summary.answersToReview > 0) console.log(`تحتاج قراءةً بالعين (اسمٌ ملتبس): ${summary.answersToReview}`);
+}
 console.log(`يحجب OAI-SearchBot: ${oaiBlocked.length}/${readable.length} ممّن قُرئ robots.txt عندهم`);
+if (!ROBOTS_ONLY) {
 console.log(`أكثر من يُذكر بدلهم: ${topRivals.slice(0, 5).map(([n, c]) => `${n} (${c})`).join('، ')}`);
 console.log(`الكلفة التقديرية: $${summary.estimatedCostUsd} — راجِع لوحتي OpenAI وDataForSEO للرقم الحقيقي`);
 
+}
 console.log(`\n→ ${base}.json\n→ ${base}.csv`);
 if (stopped === 'engine_down') process.exitCode = 1;
